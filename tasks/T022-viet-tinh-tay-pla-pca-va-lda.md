@@ -1,0 +1,43 @@
+---
+id: T022
+title: Tính tay PLA, PCA và LDA
+phase: P3
+checklist: B7.1,B7.3
+owner: viet
+status: todo
+due: 12/12/2026
+files: src/hand_calc_viet.py,tests/test_hand_calc_viet.py,results/tables,results/figures,docs/trace_viet.md
+depends: -
+---
+# T022 — Tính tay PLA, PCA và LDA
+
+> Phi tạo task. Người làm chỉ đổi `status` và điền mục "Kết quả". Chỉ sửa các file ghi ở `files:` ở trên.
+
+## Mục tiêu
+B7.1(b): một epoch PLA trên 6 mẫu. B7.3: PCA 6×2 và LDA hai lớp.
+
+## Đầu vào cần đọc
+- `TEAM.md`, `docs/VIET.md`, `docs/CONVENTIONS.md`, `src/config.py`, `docs/CHECKLIST.md` (dòng B7.1,B7.3)
+- `docs/DE3.md` mục B7; `hand_calc.select_six_samples`.
+
+## Không được làm
+- AI không làm thay phần tính tay và không sinh số cho Phụ lục A (đề mục 7).
+- AI được viết mã, nhưng bạn phải giải thích được từng dòng, qua "Tự kiểm hiểu" (TEAM.md mục 8) và ghi `docs/ai_usage_log.md`.
+- Không sửa file ngoài `files:`.
+- Không tự đặt thông số ngoài `src/config.py`; thiếu thông số thì ghi giá trị đề xuất vào task và báo Phi.
+- Không đọc nhãn tập kiểm tra; chọn siêu tham số chỉ trên train/val.
+
+## Xong khi
+- Tính tay từng bước khớp mã ≤ 10⁻⁴; đúng quy ước dấu véc tơ riêng và ‖w‖ = 1.
+- Mỗi hình/bảng có một dòng trong `docs/trace_viet.md`.
+- `python -m pytest` không có test đỏ.
+
+## Tôi giải thích được
+- ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
+
+## Kết quả (người làm điền)
+(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
+
+## Ghi chú AI đã dùng
+Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".
