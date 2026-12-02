@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|---|
 | B1.1 | Phát biểu bài toán nghiệp vụ: ai dùng, ra quyết định gì, chi phí từng loại sai; biến mục tiêu; chỉ số chính (MAPE trung bình các tuần) và lý do chọn | Chỉ số chính phù hợp bài toán; nêu chi phí sai lầm bằng ví dụ cụ thể | 0,25 | Huấn | Báo cáo Chương 1; `docs/trace_huan.md` | ☐ |
 | B1.2 | Mô tả dữ liệu: nguồn, giấy phép (CC BY 4.0), trích dẫn bài báo gốc [7] và dữ liệu [8], ngày tải, kích thước tệp; từ điển dữ liệu (tên biến, ý nghĩa, đơn vị, kiểu, thang đo) | Đủ thông tin; từ điển bao phủ mọi biến được dùng | 0,25 | Huấn | `docs/DATA_DICTIONARY.md`; README (ngày tải, kích thước/SHA-256); Chương 1 | ☐ |
-| B1.4 | Tiền xử lý và chia dữ liệu: xử lý thiếu, ngoại lai (giờ tải < 50% trung vị), mã hóa; chia theo tuần Thứ Bảy → Thứ Sáu 209/26/37/14 tuần; bảng kích thước và tỉ lệ nhãn "giờ cao điểm" từng tập | SEED = 2044; không mẫu nào thuộc hai tập; mọi phép biến đổi chỉ fit trên train | 0,25 | Phi | `src/data_prep.py`; `results/tables/1_*_split_sizes.csv` (tên theo CONVENTIONS mục 5) | ☐ |
+| B1.4 | Tiền xử lý và chia dữ liệu: xử lý thiếu, ngoại lai (giờ tải < 50% trung vị), mã hóa; chia theo tuần Thứ Bảy → Thứ Sáu 209/26/37/14 tuần; bảng kích thước và tỉ lệ nhãn "giờ cao điểm" từng tập | SEED = 2044; không mẫu nào thuộc hai tập; mọi phép biến đổi chỉ fit trên train | 0,25 | Phi | `src/data_prep.py`; `results/tables/1_*_split_sizes.csv` (tên theo CONVENTIONS mục 5) | ☑ |
 
 ### P2 — Tiến độ (đến 30/11/2026)
 Nộp báo cáo tiến độ 2–3 trang (kết quả EDA, cách chia dữ liệu, kết quả GD và perceptron ban đầu, kế hoạch phần còn lại). Không nộp bị trừ 0,5 điểm Phần I (không chấm điểm, giảng viên góp ý).
@@ -26,10 +26,10 @@ Nộp báo cáo tiến độ 2–3 trang (kết quả EDA, cách chia dữ liệ
 |---|---|---|---|---|---|---|
 | TĐ | Báo cáo tiến độ 2–3 trang nộp đúng hạn (không phải mã chấm của đề; tránh trừ 0,5) | Nộp trước 30/11/2026; nội dung đủ 4 ý ở trên | (tránh −0,5) | Huấn soạn (mỗi người cấp phần của mình), Phi duyệt | Nơi nộp theo thông báo của giảng viên (UNKNOWN: hỏi Phi) | ☐ |
 | B1.3 | EDA: thống kê mô tả, phân bố biến mục tiêu/nhãn, giá trị thiếu, ngoại lai, tương quan; ≥ 4 hình có nhận xét | Mỗi hình ≥ 1 nhận xét định lượng; ≥ 1 vấn đề của dữ liệu và cách xử lý | 0,25 | Huấn | `notebooks/huan_*`; `results/figures/1_*` | ☑ |
-| B3.1 | Tự cài đặt GD theo lô, SGD, mini-batch cho hồi quy tuyến tính (MSE + L2); viết rõ hàm mất mát và gradient | Mã NumPy tự viết; công thức trong báo cáo khớp mã; mất mát giảm và ổn định | 0,5 | Huấn | `src/optim_linear.py`; `results/figures/4_*` | ☐ |
+| B3.1 | Tự cài đặt GD theo lô, SGD, mini-batch cho hồi quy tuyến tính (MSE + L2); viết rõ hàm mất mát và gradient | Mã NumPy tự viết; công thức trong báo cáo khớp mã; mất mát giảm và ổn định | 0,5 | Huấn | `src/optim_linear.py`; `results/figures/4_*` | ☑ |
 | B3.2 | Tự cài đặt GD với momentum (khuyến khích Nesterov/Adam); so sánh với GD thường trên cùng hình mất mát theo số lần cập nhật | Cùng điểm khởi tạo, cùng η; nêu số lần cập nhật để đạt cùng mức mất mát | 0,25 | Huấn | `src/optim_linear.py`; `results/figures, results/tables/4_*` | ☑ |
 | B3.4 | Kiểm tra tính đúng: (a) gradient bằng sai phân hữu hạn trên mẫu con nhỏ; (b) so với nghiệm giải tích của bình phương tối thiểu có chính quy hóa | (a) sai số tương đối ≤ 10⁻⁶ (float64); (b) chỉ số trên tập kiểm định chênh ≤ 0,005 hoặc giải thích được nguyên nhân | 0,25 | Huấn | `src/optim_linear.py` (`finite_diff_check`, `ridge_closed_form`); `results/tables/4_*` | ☑ |
-| B4.1 | Tự cài đặt PLA và Pocket; nêu quy ước: nhãn ±1, x̃ = (x, 1), w̃(0) = 0, mẫu y·g ≤ 0 là sai (kể cả g = 0), thứ tự duyệt, điều kiện dừng | Mã tự viết đúng quy ước | 0,25 | Việt | `src/perceptron.py` | ☐ |
+| B4.1 | Tự cài đặt PLA và Pocket; nêu quy ước: nhãn ±1, x̃ = (x, 1), w̃(0) = 0, mẫu y·g ≤ 0 là sai (kể cả g = 0), thứ tự duyệt, điều kiện dừng | Mã tự viết đúng quy ước | 0,25 | Việt | `src/perceptron.py` | ☑ |
 
 ### P3 — Lõi (đến 14/12/2026)
 | Mã | Việc phải có | Điều kiện được điểm | Điểm | Người | Tệp kết quả / nơi nộp | ☐ |
