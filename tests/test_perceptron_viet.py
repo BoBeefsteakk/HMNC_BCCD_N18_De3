@@ -103,3 +103,42 @@ def test_plot_epoch_errors_writes_png(tmp_path):
     path = tmp_path / "fig.png"
     pc.plot_epoch_errors(runs, len(y), path)
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+# --- T019: bất biến theo η khi w̃(0) = 0 (B4.3) ---------------------------------------------------------
+ETAS = (0.01, 0.3, 1.0, 7.0, 250.0)  # có cả η không phải lũy thừa của 2 (phép nhân có làm tròn)
+
+
+def test_pla_is_eta_one_case_bit_for_bit():
+    X, y = _nonseparable()
+    w, errs = pc.pla(X, y, max_epochs=20, shuffle=True, seed=5)
+    w1, errs1 = pc._pla_steps(X, y, 20, True, 5, eta=1.0)
+    assert np.array_equal(w, w1) and np.array_equal(errs, errs1)
+
+
+def _assert_eta_invariant(X, y, max_epochs, shuffle, seed):
+    w1, errs1 = pc._pla_steps(X, y, max_epochs, shuffle, seed, eta=1.0)
+    for eta in ETAS:
+        w_eta, errs_eta = pc._pla_steps(X, y, max_epochs, shuffle, seed, eta=eta)
+        assert np.array_equal(errs_eta, errs1), f"η = {eta}: số lỗi theo epoch khác η = 1"
+        # w̃ chỉ khác hệ số tỉ lệ: w̃_η = η·w̃_1 (sai khác chỉ ở mức làm tròn số thực)
+        assert np.allclose(w_eta / eta, w1, rtol=1e-9, atol=1e-9 * np.linalg.norm(w1))
+        assert count_sign_disagreements(w_eta, w1, X) == 0
+
+
+def count_sign_disagreements(w_a, w_b, X):
+    """Số mẫu mà hai ranh giới cho dấu g khác nhau (cùng ranh giới thì 0)."""
+    return int(np.sum(np.sign(X @ w_a) != np.sign(X @ w_b)))
+
+
+def test_pla_eta_invariance_separable():
+    X, y = _separable()
+    Xa = np.c_[X, np.ones(len(X))]
+    _assert_eta_invariant(Xa, y, max_epochs=200, shuffle=False, seed=0)
+    assert pc._pla_steps(Xa, y, 200, False, 0, eta=ETAS[0])[1][-1] == 0  # vẫn hội tụ về 0 lỗi
+
+
+def test_pla_eta_invariance_nonseparable_with_shuffle_several_seeds():
+    X, y = _nonseparable()
+    for seed in range(5):
+        _assert_eta_invariant(X, y, max_epochs=30, shuffle=True, seed=seed)

@@ -46,6 +46,16 @@ def pla(X, y, max_epochs=100, shuffle=False, seed=0):
     Dừng khi một epoch kết thúc với 0 lỗi, hoặc hết max_epochs.
     Trả về (w cuối cùng, mảng số lỗi theo epoch).
     """
+    return _pla_steps(X, y, max_epochs, shuffle, seed, eta=1.0)
+
+
+def _pla_steps(X, y, max_epochs, shuffle, seed, eta):
+    """Thân của PLA với tốc độ học η: gặp mẫu sai thì w̃ <- w̃ + η·y_i·x̃_i. `pla` gọi với η = 1.
+
+    Tách riêng để kiểm bất biến theo η (B4.3) mà không đổi chữ ký `pla`. Với w̃(0) = 0, quy nạp theo số bước:
+    nếu w̃_η = η·w̃_1 thì g_η = η·g_1 cùng dấu (η > 0), nên cùng mẫu bị coi là sai và bước kế tiếp
+    w̃_η + η·y_i·x̃_i = η·(w̃_1 + y_i·x̃_i) vẫn giữ tỉ lệ. Vậy dãy cập nhật, số lỗi, ranh giới như nhau; w̃ chỉ khác hệ số η.
+    """
     X, y = _check_inputs(X, y)
     n, d = X.shape
     rng = np.random.default_rng(seed)
@@ -54,7 +64,7 @@ def pla(X, y, max_epochs=100, shuffle=False, seed=0):
     for _ in range(max_epochs):
         for i in _epoch_order(n, shuffle, rng):
             if y[i] * (X[i] @ w) <= 0:
-                w = w + y[i] * X[i]
+                w = w + eta * y[i] * X[i]
         errors_per_epoch.append(count_errors(w, X, y))
         if errors_per_epoch[-1] == 0:
             break
