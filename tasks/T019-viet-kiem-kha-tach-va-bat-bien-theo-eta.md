@@ -46,6 +46,7 @@ Cài `check_separable_lp` (LP khả thi bằng `scipy.optimize.linprog`) trên t
 
 **Còn dở:** `check_separable_lp` và bảng `results/tables/4_*` (B4.2); dòng `docs/trace_viet.md`; nhật ký AI; tự kiểm hiểu.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
+Tự kiểm hiểu (model hỏi): _pla_steps | qua | 04/12/2026
 
 ## Ghi chú AI đã dùng
 Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".
