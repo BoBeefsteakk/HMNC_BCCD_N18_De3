@@ -158,8 +158,8 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P3 | B3.3 | Thí nghiệm η (≥ 4 giá trị), z-score | Huấn | 0,25 | ☐ |
 | P3 | B4.2 | Kiểm tra khả tách tuyến tính (LP) | Việt | 0,25 | ☐ |
 | P3 | B4.3 | Lỗi theo epoch, ≥ 5 hạt giống | Việt | 0,25 | ☑ |
-| P3 | B5.1 | MLP forward/backward tự cài đặt | Phi | 0,5 | ☐ |
-| P3 | B5.2 | Kiểm tra gradient MLP ≤ 1e-6, ≥ 2 kiến trúc | Phi | 0,25 | ☐ |
+| P3 | B5.1 | MLP forward/backward tự cài đặt | Phi | 0,5 | ☑ |
+| P3 | B5.2 | Kiểm tra gradient MLP ≤ 1e-6, ≥ 2 kiến trúc | Phi | 0,25 | ☑ |
 | P3 | B5.3 | Kiến trúc, khởi tạo, kích hoạt | Phi | 0,5 | ☐ |
 | P3 | B5.4 | SGD vs momentum, L2, dừng sớm | Phi | 0,5 | ☐ |
 | P3 | B5.5 | Đối chứng scikit-learn | Phi | 0,25 | ☐ |
