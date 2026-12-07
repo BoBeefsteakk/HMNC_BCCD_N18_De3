@@ -144,8 +144,8 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 
 | Phase | Mã | Việc | Người | Điểm | ☐ |
 |---|---|---|---|---|---|
-| P1 | B1.1 | Bài toán nghiệp vụ, chỉ số chính (MAPE) | Huấn | 0,25 | ☐ |
-| P1 | B1.2 | Mô tả dữ liệu, từ điển dữ liệu | Huấn | 0,25 | ☐ |
+| P1 | B1.1 | Bài toán nghiệp vụ, chỉ số chính (MAPE) | Huấn | 0,25 | ☑ |
+| P1 | B1.2 | Mô tả dữ liệu, từ điển dữ liệu | Huấn | 0,25 | ☑ |
 | P1 | B1.4 | Tiền xử lý, chia 209/26/37/14 tuần | Phi | 0,25 | ☑ |
 | P2 | TĐ | Báo cáo tiến độ 2–3 trang (không nộp: −0,5) | Huấn soạn, Phi duyệt | − | ☐ |
 | P2 | B1.3 | EDA ≥ 4 hình có nhận xét | Huấn | 0,25 | ☑ |
@@ -155,7 +155,7 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P2 | B4.1 | PLA, Pocket tự cài đặt | Việt | 0,25 | ☑ |
 | P3 | B2.1 | Lý thuyết (mỗi người viết phần khối mình) | cả nhóm | 0,5 | ☐ |
 | P3 | B2.2 | Suy dẫn LDA hai lớp tự viết | Việt | 0,25 | ☐ |
-| P3 | B3.3 | Thí nghiệm η (≥ 4 giá trị), z-score | Huấn | 0,25 | ☐ |
+| P3 | B3.3 | Thí nghiệm η (≥ 4 giá trị), z-score | Huấn | 0,25 | ☑ |
 | P3 | B4.2 | Kiểm tra khả tách tuyến tính (LP) | Việt | 0,25 | ☐ |
 | P3 | B4.3 | Lỗi theo epoch, ≥ 5 hạt giống | Việt | 0,25 | ☑ |
 | P3 | B5.1 | MLP forward/backward tự cài đặt | Phi | 0,5 | ☑ |
