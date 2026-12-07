@@ -44,6 +44,8 @@
 | T021 | viet | todo | 12/12/2026 | R4 | [PCA đường ngày và LDA loại ngày](T021-viet-pca-duong-ngay-va-lda-loai-ngay.md) |
 | T022 | viet | todo | 12/12/2026 | B7.1,B7.3 | [Tính tay PLA, PCA và LDA](T022-viet-tinh-tay-pla-pca-va-lda.md) |
 | T023 | viet | todo | 12/12/2026 | B2.1,B2.2 | [Lý thuyết và suy dẫn LDA](T023-viet-ly-thuyet-va-suy-dan-lda.md) |
+| T025 | phi | todo | 14/12/2026 | B2.1 | [Viết mục 2.3 MLP, hàm kích hoạt và lan truyền ngược](T025-phi-viet-muc-2-3-mlp-ham-kich-hoat-va-lan-tr.md) |
+| T026 | phi | todo | 16/12/2026 | B2.1 | [Viết mục 2.5 Các chỉ số đánh giá](T026-phi-viet-muc-2-5-cac-chi-so-danh-gia.md) |
 
 ## P5
 
