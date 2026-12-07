@@ -4,7 +4,7 @@ title: Xếp hạng Fisher và đặc trưng mới
 phase: P3
 checklist: B6.1,B6.2
 owner: viet
-status: todo
+status: doing
 due: 05/12/2026
 files: src/features.py,tests/test_features_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: -
@@ -38,7 +38,19 @@ Bảng xếp hạng Fisher và tương quan của đặc trưng gốc; xây ≥ 
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+**Mã và bảng (07/12/2026).** Trong `src/features.py`: `run`, `original_feature_table`, `correlation_pairs`, `t_mean`, `tref_grid`, `new_feature_info`, `make_new_features`, `new_feature_table`, `plot_correlation` (không đổi `pca`, `fisher_score`). Lệnh `python run_all.py --only features` (1,8 s).
+- Dữ liệu: chỉ train; nhãn ±1 giờ cao điểm, ngưỡng trên cả 209 tuần train, rồi bỏ 4 tuần khởi động: 34.440 giờ, 3.507 giờ +1 (giống bảng 4.1). Tref (lưới `config.TREF_QUANTILES`) cũng tính trên cả 209 tuần train.
+- Đặc trưng gốc (15 = 12 thời tiết + 3 lịch): Bảng 3.1 (Fisher), 3.2 (tương quan), 3.3 (cặp theo |r|), Hình 3.1. Fisher cao nhất: T2M_dav 1,791; T2M_toc 1,717; T2M_san 1,378; thấp nhất TQL_dav 0,005. Cặp |r| lớn nhất: T2M_san–T2M_dav 0,958; T2M_toc–T2M_san 0,922; T2M_toc–T2M_dav 0,920; QV2M_san–QV2M_dav 0,917; Holiday_ID–holiday 0,871.
+- 15 đặc trưng mới (Bảng 3.4): trễ 336/504/672, trung bình và ĐLC của 3 trễ, trung bình tuần trễ 240–407 giờ, sin/cos giờ, cuối tuần, t_tb, CDH với 5 Tref. Mọi đặc trưng từ phụ tải có trễ ≥ 240 giờ (`guards.lag_violations` rỗng, `run` dừng nếu vi phạm). Fisher cao nhất: tai_tb_3_tre 2,950; tai_tre_336 2,477; gio_cos 2,167 (giờ dạng số 0,0002).
+- Test `tests/test_features_viet.py` (7 test mới): giá trị trễ, đổi phụ tải ở giờ t không làm đổi đặc trưng nào trước t + 240, ≥ 5 đặc trưng qua cổng 72 giờ, lịch và CDH, xếp hạng Fisher, cặp tương quan, cột bảng 3.4. `python -m pytest`: 138 passed, 1 skipped.
+
+**Cần Phi xem / quyết:**
+1. ĐLC của 3 trễ (`tai_dlc_3_tre`) đang chia n − 1; CONVENTIONS chưa nói. Fisher không đổi khi nhân hằng số nên bảng 3.4 không phụ thuộc lựa chọn này.
+2. "Fisher trước và sau": mình hiểu là Fisher của đặc trưng liên quan trước biến đổi (giờ 0–23 → sin/cos; thứ 0–6 → cuối tuần; T2M tốt nhất → t_tb; t_tb → CDH). Đặc trưng trễ không có "trước" (nguồn là biến đích). Hiểu khác thì báo mình.
+3. Hình 3.1 có thể trùng ý với Hình 1.5 (heatmap EDA của Huấn); giữ hay bỏ do Phi quyết khi ghép.
+4. Chọn một Tref bằng MAPE trên val (CONVENTIONS mục 7) cần mô hình, chưa làm ở T018.
+
+**Còn dở:** nhận xét ≥ 3 đặc trưng mạnh/yếu và nhóm dư thừa (Việt tự viết); tự kiểm hiểu; nhật ký AI.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 
 ## Ghi chú AI đã dùng

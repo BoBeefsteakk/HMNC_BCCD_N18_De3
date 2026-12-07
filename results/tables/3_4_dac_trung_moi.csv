@@ -1,0 +1,16 @@
+ten,cong_thuc,y_nghia,tre_nho_nhat_gio,tref,fisher,dac_trung_lien_quan,fisher_lien_quan
+tai_tre_336,L(h−336),"phụ tải cùng giờ, cùng thứ của 2 tuần trước",336,,2.47671,,
+tai_tre_504,L(h−504),"phụ tải cùng giờ, cùng thứ của 3 tuần trước",504,,2.33199,,
+tai_tre_672,L(h−672),"phụ tải cùng giờ, cùng thứ của 4 tuần trước",672,,2.28599,,
+tai_tb_3_tre,"trung bình của L(h−336), L(h−504), L(h−672)","mức tải điển hình của giờ này trong tuần, ít nhiễu hơn một trễ đơn lẻ",336,,2.94954,,
+tai_dlc_3_tre,"độ lệch chuẩn (chia n − 1) của L(h−336), L(h−504), L(h−672)",độ biến động của giờ này giữa các tuần gần đây,336,,0.0943158,,
+tai_tb_tuan_tre_240,trung bình L(h−240) … L(h−407),mức tải chung của một tuần gần nhất còn được phép dùng (xu hướng tăng theo năm),240,,0.0258749,,
+gio_sin,sin(2π·giờ/24),giờ trong ngày dạng vòng (23 giờ sát 0 giờ),,,0.0165197,giờ trong ngày (0–23),0.000171702
+gio_cos,cos(2π·giờ/24),"giờ trong ngày dạng vòng, cặp với gio_sin",,,2.16719,giờ trong ngày (0–23),0.000171702
+cuoi_tuan,"1 nếu Thứ Bảy hoặc Chủ Nhật, ngược lại 0","cuối tuần văn phòng, trường học nghỉ nên tải thấp hơn",,,0.464989,thứ trong tuần (0–6),0.226029
+t_tb,"trung bình T2M_toc, T2M_san, T2M_dav","nhiệt độ chung của ba vùng, giảm nhiễu từng trạm",,,1.70133,T2M tốt nhất trong 3 thành phố,1.79136
+cdh_q10,"max(0, t_tb − Tref), Tref = phân vị 0.1 của t_tb trên train","độ nóng vượt ngưỡng, xấp xỉ nhu cầu làm mát (điều hòa)",,23.863,1.72165,t_tb,1.70133
+cdh_q25,"max(0, t_tb − Tref), Tref = phân vị 0.25 của t_tb trên train","độ nóng vượt ngưỡng, xấp xỉ nhu cầu làm mát (điều hòa)",,24.6261,1.70717,t_tb,1.70133
+cdh_q50,"max(0, t_tb − Tref), Tref = phân vị 0.5 của t_tb trên train","độ nóng vượt ngưỡng, xấp xỉ nhu cầu làm mát (điều hòa)",,25.7125,1.51152,t_tb,1.70133
+cdh_q75,"max(0, t_tb − Tref), Tref = phân vị 0.75 của t_tb trên train","độ nóng vượt ngưỡng, xấp xỉ nhu cầu làm mát (điều hòa)",,27.73,0.625714,t_tb,1.70133
+cdh_q90,"max(0, t_tb − Tref), Tref = phân vị 0.9 của t_tb trên train","độ nóng vượt ngưỡng, xấp xỉ nhu cầu làm mát (điều hòa)",,29.3226,0.225814,t_tb,1.70133
