@@ -67,3 +67,4 @@ Cột `Người` ghi `Phi`, `Huấn` hoặc `Việt`; cột `Task` ghi mã task 
 | 07/12/2026 | Antigravity | B | Sửa diễn đạt, ký hiệu công thức OMML và chuẩn hóa định dạng Word (A4, Times New Roman 13 pt, giãn dòng 1,3, Heading 1/2/3) theo góp ý review | Chương 1 (1.1–1.4) và Chương 2 (2.1) | Huấn | T016 |
 | 07/12/2026 | Antigravity | B | Hỗ trợ ghép tệp, rà soát chính tả và định dạng Word cho bản báo cáo tiến độ (giữ nguyên nội dung của Phi và Việt) | Báo cáo tiến độ 2–3 trang (tệp `.docx` ngoài git) | Huấn | T008 |
 | 07/12/2026 | Antigravity | D | Đối chiếu số liệu và đường dẫn bảng/hình trong báo cáo tiến độ với `results/` | `tasks/T008-huan-bao-cao-tien-do-2-3-trang.md` | Huấn | T008 |
+| 08/12/2026 | Claude Code (claude-sonnet-5-5) | D | Đối chiếu số liệu, tham chiếu chéo và định dạng mục 1.5 với `results/` và Chương 1 của Huấn (không viết hộ nội dung) | `tasks/T024-phi-viet-muc-1-5-tien-xu-ly-va-chia-du-lieu.md` | Phi | T024 |

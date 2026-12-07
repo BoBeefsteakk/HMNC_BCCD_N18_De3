@@ -37,7 +37,7 @@
 | T019 | viet | doing | 09/12/2026 | B4.2,B4.3 | [Kiểm khả tách và bất biến theo eta](T019-viet-kiem-kha-tach-va-bat-bien-theo-eta.md) |
 | T016 | huan | review | 10/12/2026 | B3.3,B2.1 | [Thí nghiệm tốc độ học và z-score](T016-huan-thi-nghiem-toc-do-hoc-va-z-score.md) |
 | T017 | huan | todo | 10/12/2026 | B7.1 | [Tính tay một bước GD logistic](T017-huan-tinh-tay-mot-buoc-gd-logistic.md) |
-| T024 | phi | todo | 10/12/2026 | B1.4 | [Viết mục 1.5 Tiền xử lý và chia dữ liệu](T024-phi-viet-muc-1-5-tien-xu-ly-va-chia-du-lieu.md) |
+| T024 | phi | done | 10/12/2026 | B1.4 | [Viết mục 1.5 Tiền xử lý và chia dữ liệu](T024-phi-viet-muc-1-5-tien-xu-ly-va-chia-du-lieu.md) |
 | T013 | phi | todo | 12/12/2026 | B5.3,B5.4,B5.5 | [Thí nghiệm MLP và đối chứng thư viện](T013-phi-thi-nghiem-mlp-va-doi-chung-thu-vien.md) |
 | T015 | phi | todo | 12/12/2026 | R1 | [Giao thức dự báo không rò rỉ](T015-phi-giao-thuc-du-bao-khong-ro-ri.md) |
 | T020 | viet | todo | 12/12/2026 | B6.3,B6.4 | [PCA, LDA và chọn đặc trưng](T020-viet-pca-lda-va-chon-dac-trung.md) |

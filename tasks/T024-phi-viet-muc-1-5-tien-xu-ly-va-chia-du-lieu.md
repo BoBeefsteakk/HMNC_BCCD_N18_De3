@@ -4,7 +4,7 @@ title: Viết mục 1.5 Tiền xử lý và chia dữ liệu
 phase: P3
 checklist: B1.4
 owner: phi
-status: todo
+status: done
 due: 10/12/2026
 files: docs/trace_phi.md,docs/ai_usage_log.md
 depends: -
@@ -37,8 +37,8 @@ Phi tự viết mục 1.5 (~1 trang) của báo cáo, bằng lời của mình: 
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
-Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
+Mục 1.5 do Phi viết (bản `Muc_1_5_Tien_xu_ly_va_chia_du_lieu_khop_Huan-v2.docx`, ngoài git), khớp Chương 1 của Huấn (tham chiếu mục 1.1, 1.3, 1.4; Bảng 1.3 sau Bảng 1.2). Số liệu đã đối chiếu với `results/tables/1_4_split_sizes.csv` và dữ liệu thật: 209/26/37/14 tuần, 34.440 giờ học, ngưỡng 1.450,7472 MWh, tỷ lệ cao điểm train 10,0023% và val 17,5366%, 8 giờ tải thấp, hộp quy tắc 72 giờ (240 giờ). Hai ô test để "chưa dùng". Số trang chưa đo chính xác (khoảng 1,2k từ gồm bảng và hộp), Phi chấp nhận du di. Dòng truy vết Bảng 1.3 ở `docs/trace_phi.md`.
+Tự kiểm hiểu (model hỏi): không có (task chỉ viết báo cáo, không có hàm)
 
 ## Ghi chú AI đã dùng
-Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".
+Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Claude Code rà số liệu và định dạng mục 1.5 (loại D), một dòng trong `docs/ai_usage_log.md`.
