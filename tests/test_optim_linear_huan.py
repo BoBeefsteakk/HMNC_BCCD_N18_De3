@@ -92,3 +92,36 @@ def test_record_per_update_and_updates_to_reach():
 
     assert ol.updates_to_reach([10.0, 5.0, 2.0, 1.0], 2.5) == 2
     assert ol.updates_to_reach([10.0, 5.0, 3.0], 1.0) is None
+
+
+def test_hessian_condition_number_zscore_reduces_cond():
+    rng = np.random.default_rng(7)
+    n = 200
+    # Hai đặc trưng lệch thang đo 1000 lần (giống T2M ~ 25 và QV2M ~ 0.017)
+    X_raw = np.c_[rng.normal(25.0, 3.0, size=n), rng.normal(0.02, 0.002, size=n)]
+    X_raw_aug = np.c_[X_raw, np.ones(n)]
+    X_z = (X_raw - X_raw.mean(axis=0)) / X_raw.std(axis=0)
+    X_z_aug = np.c_[X_z, np.ones(n)]
+
+    h_raw = ol.hessian_condition_number(X_raw_aug, lam=0.1)
+    h_z = ol.hessian_condition_number(X_z_aug, lam=0.1)
+
+    assert h_raw["cond_ols"] > h_z["cond_ols"] * 1e4
+    assert h_raw["cond_ridge"] > h_z["cond_ridge"] * 1e2
+    assert np.isclose(h_z["eta_max_stable"], 2.0 / h_z["eig_max_ridge"])
+    assert h_z["eta_max_stable"] > h_raw["eta_max_stable"]
+
+
+def test_lr_sweep_detects_slow_good_oscillating_and_diverging():
+    X, y, _ = _make_data(n=120, d=3, seed=11)
+    lam = 0.1
+    h = ol.hessian_condition_number(X, lam=lam)
+    lmax = h["eig_max_ridge"]
+    etas = [1e-4, 0.5 / lmax, 1.85 / lmax, 2.5 / lmax]
+
+    rows, hists, _, _ = ol.lr_sweep(
+        X, y, X, y, lam=lam, etas=etas, n_iter=150, label="zscore", loss_tol=1e-2
+    )
+    statuses = [r["trang_thai"] for r in rows]
+    assert statuses == ["hoi_tu_cham", "hoi_tu_tot", "dao_dong", "phan_ky"]
+    assert len(hists) == 4
