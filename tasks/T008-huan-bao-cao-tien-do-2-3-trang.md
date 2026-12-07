@@ -5,7 +5,7 @@ phase: P2
 checklist: TĐ
 owner: huan
 status: review
-due: 27/11/2026
+due: 09/12/2026
 files: docs/BAOCAO_DAN_Y.md,docs/trace_huan.md
 depends: T003,T005,T006
 ---

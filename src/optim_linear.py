@@ -717,9 +717,8 @@ def run(seed: int, final: bool = False) -> None:
     X_train_no_z = np.c_[X_train_raw, np.ones(len(X_train_raw))]
     X_val_no_z = np.c_[X_val_raw, np.ones(len(X_val_raw))]
 
-    # Đọc từ src/config.py nếu Phi đã chốt, tạm dùng lưới đề xuất trong T016 nếu chưa có
-    etas_z = getattr(config, "B3_LR_SWEEP_ETAS_ZSCORE", (1e-3, 1e-2, 1e-1, 0.42, 1.0))
-    etas_raw = getattr(config, "B3_LR_SWEEP_ETAS_RAW", (1e-6, 1e-5, 1e-4, 8.5e-4, 1e-3))
+    etas_z = config.B3_LR_SWEEP_ETAS_ZSCORE
+    etas_raw = config.B3_LR_SWEEP_ETAS_RAW
 
     rows_z, hists_z, h_z, j_star_z = lr_sweep(
         X_train, y_train, X_val, y_val, lam=lam, etas=etas_z, n_iter=n_iter, label="zscore", w0=w0
