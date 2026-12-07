@@ -122,6 +122,10 @@ def run(seed: int, final: bool = False) -> None:
     orig = train.loc[learn, ORIGINAL_COLS].reset_index(drop=True)
     tref = tref_grid(t_mean(train), config.TREF_QUANTILES)  # Tref từ cả 209 tuần train, như ngưỡng cao điểm
     new = make_new_features(train, tref).loc[learn].reset_index(drop=True)
+    # Cổng 72 giờ ở trên đọc trễ từ new_feature_info; cột nào không khai ở đó thì cổng không thấy, nên phải khớp hẳn.
+    undeclared = set(new.columns) ^ set(new_feature_info(config.TREF_QUANTILES))
+    if undeclared:
+        raise AssertionError(f"cột đặc trưng không khớp new_feature_info: {sorted(undeclared)}")
     if new.isna().any().any():
         raise AssertionError("đặc trưng mới còn NaN sau khi bỏ tuần khởi động")
 

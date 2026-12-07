@@ -50,8 +50,19 @@ Bảng xếp hạng Fisher và tương quan của đặc trưng gốc; xây ≥ 
 3. Hình 3.1 có thể trùng ý với Hình 1.5 (heatmap EDA của Huấn); giữ hay bỏ do Phi quyết khi ghép.
 4. Chọn một Tref bằng MAPE trên val (CONVENTIONS mục 7) cần mô hình, chưa làm ở T018.
 
-**Còn dở:** nhận xét ≥ 3 đặc trưng mạnh/yếu và nhóm dư thừa (Việt tự viết); tự kiểm hiểu; nhật ký AI.
+- Sau tự kiểm hiểu: `run` dừng nếu `make_new_features` sinh cột không khai trong `new_feature_info` (cổng 72 giờ đọc trễ từ đó, cột lạ sẽ lọt); test `test_make_new_features_columns_match_info`. Bảng không đổi. `python -m pytest`: 139 passed, 1 skipped.
+
+**Còn dở:** nhận xét ≥ 3 đặc trưng mạnh/yếu và nhóm dư thừa (Việt tự viết).
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
+Tự kiểm hiểu (model hỏi): make_new_features | qua | 07/12/2026
+Tự kiểm hiểu (model hỏi): new_feature_info | qua | 07/12/2026
+Tự kiểm hiểu (model hỏi): new_feature_table | qua | 07/12/2026
+Tự kiểm hiểu (model hỏi): original_feature_table | qua | 07/12/2026
+Tự kiểm hiểu (model hỏi): correlation_pairs | qua | 07/12/2026
+Tự kiểm hiểu (model hỏi): t_mean | qua | 07/12/2026
+Tự kiểm hiểu (model hỏi): tref_grid | qua | 07/12/2026
+Tự kiểm hiểu (model hỏi): plot_correlation | qua | 07/12/2026
+Tự kiểm hiểu (model hỏi): run | qua | 07/12/2026
 
 ## Ghi chú AI đã dùng
 Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".

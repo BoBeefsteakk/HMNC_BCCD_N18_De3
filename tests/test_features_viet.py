@@ -149,3 +149,10 @@ def test_new_feature_table_columns_and_fisher_before():
     hour = df.loc[keep, config.TIME_COL].dt.hour.to_numpy(dtype=float)
     row = table[table["ten"] == "gio_sin"].iloc[0]
     assert np.isclose(row["fisher_lien_quan"], ft.fisher_score(hour, y))
+
+
+def test_make_new_features_columns_match_info():
+    # Cổng 72 giờ trong run đọc trễ từ new_feature_info: cột thêm vào make_new_features mà không khai ở đó thì cổng bỏ sót.
+    tref = ft.tref_grid(ft.t_mean(_toy_df()), config.TREF_QUANTILES)
+    new = ft.make_new_features(_toy_df(), tref)
+    assert list(new.columns) == list(ft.new_feature_info(config.TREF_QUANTILES))
