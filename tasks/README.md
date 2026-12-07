@@ -31,7 +31,7 @@
 
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
-| T018 | viet | todo | 05/12/2026 | B6.1,B6.2 | [Xếp hạng Fisher và đặc trưng mới](T018-viet-xep-hang-fisher-va-dac-trung-moi.md) |
+| T018 | viet | done | 05/12/2026 | B6.1,B6.2 | [Xếp hạng Fisher và đặc trưng mới](T018-viet-xep-hang-fisher-va-dac-trung-moi.md) |
 | T012 | phi | done | 07/12/2026 | B5.1,B5.2 | [Tự cài đặt MLP và kiểm tra gradient](T012-phi-tu-cai-dat-mlp-va-kiem-tra-gradient.md) |
 | T016 | huan | todo | 07/12/2026 | B3.3,B2.1 | [Thí nghiệm tốc độ học và z-score](T016-huan-thi-nghiem-toc-do-hoc-va-z-score.md) |
 | T014 | phi | todo | 09/12/2026 | B7.2 | [Tính tay mạng 2-2-1](T014-phi-tinh-tay-mang-2-2-1.md) |

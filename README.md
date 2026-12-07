@@ -163,8 +163,8 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P3 | B5.3 | Kiến trúc, khởi tạo, kích hoạt | Phi | 0,5 | ☐ |
 | P3 | B5.4 | SGD vs momentum, L2, dừng sớm | Phi | 0,5 | ☐ |
 | P3 | B5.5 | Đối chứng scikit-learn | Phi | 0,25 | ☐ |
-| P3 | B6.1 | Phân tích đặc trưng gốc, Fisher | Việt | 0,25 | ☐ |
-| P3 | B6.2 | ≥ 5 đặc trưng mới (trễ ≥ 240 giờ) | Việt | 0,5 | ☐ |
+| P3 | B6.1 | Phân tích đặc trưng gốc, Fisher | Việt | 0,25 | ☑ |
+| P3 | B6.2 | ≥ 5 đặc trưng mới (trễ ≥ 240 giờ) | Việt | 0,5 | ☑ |
 | P3 | B6.3 | PCA tự cài đặt, khớp sklearn 1e-6 | Việt | 0,25 | ☐ |
 | P3 | B6.4 | LDA tự cài đặt, chọn đặc trưng ≥ 2 họ | Việt | 0,25 | ☐ |
 | P3 | B7.1 | Tính tay GD logistic (a: Huấn) và PLA (b: Việt) | Huấn, Việt | 0,25 | ☐ |
