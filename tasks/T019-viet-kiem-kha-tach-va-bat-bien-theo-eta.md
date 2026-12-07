@@ -49,9 +49,10 @@ Cài `check_separable_lp` (LP khả thi bằng `scipy.optimize.linprog`) trên t
 - Mọi lần chạy có cả dãy lỗi theo epoch trùng η = 1; sai lệch lớn nhất ‖w̃_η/η − w̃_1‖_∞ / ‖w̃_1‖_∞ ≤ 9,8·10⁻¹⁴ (làm tròn số thực); 0 mẫu đổi dấu g.
 - Bảng 4.1 chạy lại ra y hệt bản cũ. Test `test_eta_invariance_table_rows_and_values`; dòng Bảng 4.3 trong `docs/trace_viet.md`. `python -m pytest`: 123 passed, 3 skipped.
 
-**Còn dở:** `check_separable_lp` và bảng `results/tables/4_*` (B4.2); nhật ký AI; tự kiểm hiểu `eta_invariance_table`.
+**Còn dở:** `check_separable_lp` và bảng `results/tables/4_*` (B4.2).
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 Tự kiểm hiểu (model hỏi): _pla_steps | qua | 04/12/2026
+Tự kiểm hiểu (model hỏi): eta_invariance_table | qua | 07/12/2026
 
 ## Ghi chú AI đã dùng
 Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".
