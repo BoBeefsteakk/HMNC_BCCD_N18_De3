@@ -36,7 +36,7 @@ Cài `check_separable_lp` (LP khả thi bằng `scipy.optimize.linprog`) trên t
 - `python -m pytest` không có test đỏ.
 
 ## Tôi giải thích được
-- ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
+- ☑ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
 **Bất biến theo η (04/12/2026, xong).** `pla` giữ nguyên chữ ký; thân vòng lặp tách ra `_pla_steps(X, y, max_epochs, shuffle, seed, eta)` (cập nhật w̃ <- w̃ + η·y_i·x̃_i), `pla` gọi với η = 1 nên kết quả cũ không đổi một bit (test `test_pla_is_eta_one_case_bit_for_bit`).
