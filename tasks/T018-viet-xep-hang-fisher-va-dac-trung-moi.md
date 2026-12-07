@@ -50,6 +50,12 @@ Bảng xếp hạng Fisher và tương quan của đặc trưng gốc; xây ≥ 
 3. Hình 3.1 có thể trùng ý với Hình 1.5 (heatmap EDA của Huấn); giữ hay bỏ do Phi quyết khi ghép.
 4. Chọn một Tref bằng MAPE trên val (CONVENTIONS mục 7) cần mô hình, chưa làm ở T018.
 
+**Phi trả lời 4 điểm trên (07/12/2026):**
+1. Chấp nhận ĐLC của 3 trễ chia n − 1 (Fisher không đổi theo lựa chọn này). Dòng trong `docs/decisions` do Phi ghi (thư mục của Phi).
+2. Chấp nhận cách hiểu "Fisher trước và sau" như trên. Báo cáo ghi rõ đặc trưng trễ không có "trước" vì nguồn là biến đích.
+3. Giữ cả Hình 3.1 và Hình 1.5 tới lúc ghép báo cáo (T010), khi đó chọn bỏ một hình.
+4. Chọn Tref bằng MAPE trên val chuyển sang T020 hoặc khi có mô hình tuyến tính (T016).
+
 - Sau tự kiểm hiểu: `run` dừng nếu `make_new_features` sinh cột không khai trong `new_feature_info` (cổng 72 giờ đọc trễ từ đó, cột lạ sẽ lọt); test `test_make_new_features_columns_match_info`. Bảng không đổi. `python -m pytest`: 139 passed, 1 skipped.
 
 **Nhận xét đặc trưng mạnh/yếu và nhóm dư thừa (Việt tự viết, 07/12/2026):**
