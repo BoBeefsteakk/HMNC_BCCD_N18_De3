@@ -125,5 +125,7 @@ B3_LAMBDA: float = 0.1          # Hệ số chính quy hóa L2 (Ridge)
 B3_ETA: float = 0.05            # Tốc độ học (learning rate) chung cho GD, SGD, mini-batch và Momentum GD
 B3_N_ITER: int = 500            # Số lần cập nhật (bước lặp) so sánh trên cùng trục
 B3_MOMENTUM_BETA: float = 0.85  # Hệ số quán tính Polyak momentum
+B3_LR_SWEEP_ETAS_ZSCORE: tuple[float, ...] = (1e-3, 1e-2, 1e-1, 0.42, 1.0)  # B3.3: lưới η có z-score; 0,42 gần 2/λmax = 0,4277 (vùng dao động), 1,0 phân kỳ
+B3_LR_SWEEP_ETAS_RAW: tuple[float, ...] = (1e-6, 1e-5, 1e-4, 8.5e-4, 1e-3)  # B3.3: lưới η không z-score; 8,5e-4 gần 2/λmax = 8,61e-4, 1e-3 phân kỳ
 B3_BATCH_SIZE: int = 256        # Kích thước lô cho Mini-batch GD (B3.1)
 B3_LOSS_TOL: float = 10.0       # Ngưỡng sai lệch mất mát huấn luyện so với nghiệm đóng J(w*) + tol (B3.2)
