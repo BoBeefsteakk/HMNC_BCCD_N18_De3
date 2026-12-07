@@ -147,7 +147,7 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P1 | B1.1 | Bài toán nghiệp vụ, chỉ số chính (MAPE) | Huấn | 0,25 | ☑ |
 | P1 | B1.2 | Mô tả dữ liệu, từ điển dữ liệu | Huấn | 0,25 | ☑ |
 | P1 | B1.4 | Tiền xử lý, chia 209/26/37/14 tuần | Phi | 0,25 | ☑ |
-| P2 | TĐ | Báo cáo tiến độ 2–3 trang (không nộp: −0,5) | Huấn soạn, Phi duyệt | − | ☐ |
+| P2 | TĐ | Báo cáo tiến độ 2–3 trang (không nộp: −0,5) | Huấn soạn, Phi duyệt | − | ☑ |
 | P2 | B1.3 | EDA ≥ 4 hình có nhận xét | Huấn | 0,25 | ☑ |
 | P2 | B3.1 | GD, SGD, mini-batch tự cài đặt | Huấn | 0,5 | ☑ |
 | P2 | B3.2 | Momentum, so với GD | Huấn | 0,25 | ☑ |
