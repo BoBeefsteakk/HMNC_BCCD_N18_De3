@@ -142,3 +142,22 @@ def test_pla_eta_invariance_nonseparable_with_shuffle_several_seeds():
     X, y = _nonseparable()
     for seed in range(5):
         _assert_eta_invariant(X, y, max_epochs=30, shuffle=True, seed=seed)
+
+
+def test_eta_invariance_table_rows_and_values():
+    X, y = _nonseparable()
+    X = X[:, :-1]  # eta_invariance_table tự thêm cột 1
+    seeds, etas, E = [3, 4, 5], (0.01, 1.0, 7.0), 6
+    table = pc.eta_invariance_table(X, y, etas, seeds, E)
+    assert len(table) == len(pc.DATA_VARIANTS) * len(pc.ORDERS) * len(etas)
+    runs_ok = np.where(table["thu_tu"] == "xao", len(seeds), 1)
+    assert np.array_equal(table["so_lan_chay"], runs_ok)
+    assert np.array_equal(table["so_lan_trung_loi_theo_epoch"], runs_ok)  # mọi lần chạy trùng η = 1
+    assert (table["so_mau_khac_dau_g_max"] == 0).all()
+    assert (table["sai_lech_w_max"] < 1e-9).all()
+    assert (table.loc[table["eta"] == 1.0, "sai_lech_w_max"] == 0).all()  # η = 1 trùng bit với pla
+    # Số lỗi cuối khớp pla chạy trực tiếp với từng hạt giống (không dùng nhầm hạt giống)
+    Xa = np.c_[X, np.ones(len(X))]
+    last = [pc.pla(Xa, y, E, True, s)[1][-1] for s in seeds]
+    row = table[(table["du_lieu"] == "goc") & (table["thu_tu"] == "xao") & (table["eta"] == 7.0)].iloc[0]
+    assert np.isclose(row["pla_loi_cuoi_tb"], np.mean(last)) and np.isclose(row["pla_loi_cuoi_dlc"], np.std(last, ddof=1))

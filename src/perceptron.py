@@ -102,7 +102,8 @@ def check_separable_lp(X, y):
 
 
 def run(seed: int, final: bool = False) -> None:
-    """Thí nghiệm B4: hiện có phần lỗi theo epoch của B4.3 (T011). Khả tách bằng LP (B4.2) và vùng quyết định (B4.4) chưa làm.
+    """Thí nghiệm B4: lỗi theo epoch (B4.3, T011, bảng/hình 4_1) và bất biến theo η (B4.3, T019, bảng 4_3).
+    Khả tách bằng LP (B4.2) và vùng quyết định (B4.4) chưa làm.
 
     Dữ liệu: chỉ train, bỏ tuần khởi động; nhãn ±1 "giờ cao điểm" (ngưỡng từ train); 12 biến thời tiết.
     Không đọc val/test nên `final` không đổi gì. `seed` không dùng: thí nghiệm lặp lấy hạt giống từ config.get_run_seeds().
@@ -136,6 +137,13 @@ def run(seed: int, final: bool = False) -> None:
     plot_epoch_errors(runs, len(y), fig_path)
     print(table.to_string(index=False))
     print(f"đã ghi {table_path.relative_to(config.ROOT)} và {fig_path.relative_to(config.ROOT)}")
+
+    print(f"B4.3: bất biến theo η khi w̃(0) = 0, η ∈ {config.PLA_ETAS}, cùng 4 cấu hình như bảng 4_1")
+    eta_table = eta_invariance_table(X, y, config.PLA_ETAS, seeds, max_epochs)
+    eta_path = config.TABLE_DIR / "4_3_pla_eta_invariance.csv"
+    eta_table.to_csv(eta_path, index=False, float_format="%.6g")
+    print(eta_table.to_string(index=False))
+    print(f"đã ghi {eta_path.relative_to(config.ROOT)}")
 
 
 # --- B4.3 (T011): lỗi theo epoch ---------------------------------------------------------------------
@@ -217,6 +225,52 @@ def epoch_error_table(runs, n):
             "pla_so_lan_ve_0_loi": int(np.sum(pla_last == 0)),
             "pla_so_epoch_da_chay_tb": r["pla_epochs"].mean(),
         })
+    return pd.DataFrame(rows)
+
+
+# --- B4.3 (T019): bất biến theo η khi w̃(0) = 0 --------------------------------------------------------
+def eta_invariance_table(X, y, etas, seeds, max_epochs):
+    """Bảng 4.3: chạy PLA với từng η trong `etas` và so với PLA gốc (η = 1, hàm `pla`), cùng 4 cấu hình như bảng 4.1.
+
+    X: đặc trưng CHƯA mở rộng của tập học (z-score khớp trên chính X). Duyệt cố định chạy một lần; xáo chạy mỗi hạt giống.
+    Mỗi dòng (dữ liệu, thứ tự, η):
+      pla_loi_cuoi_tb/_dlc: số lỗi ở epoch cuối, trung bình ± ĐLC qua các lần chạy (chia n − 1, xem `_run_std`);
+      so_lan_trung_loi_theo_epoch: số lần chạy có cả dãy lỗi theo epoch trùng hẳn với η = 1;
+      sai_lech_w_max: max qua các lần chạy của ‖w̃_η/η − w̃_1‖_∞ / ‖w̃_1‖_∞ (lý thuyết: 0, thực tế cỡ làm tròn số thực);
+      so_mau_khac_dau_g_max: max qua các lần chạy của số mẫu mà dấu g theo w̃_η khác dấu g theo w̃_1.
+    """
+    import pandas as pd
+
+    X = np.asarray(X, dtype=np.float64)
+    mean, std = _zscore_fit(X)
+    inputs = {"goc": X, "zscore": (X - mean) / std}
+    rows = []
+    for variant in DATA_VARIANTS:
+        Xa = np.c_[inputs[variant], np.ones(len(X))]  # x̃ = (x, 1)
+        for order in ORDERS:
+            shuffle = order == "xao"
+            run_seeds = seeds if shuffle else seeds[:1]
+            base = [pla(Xa, y, max_epochs=max_epochs, shuffle=shuffle, seed=s) for s in run_seeds]
+            for eta in etas:
+                last, same_curve, dev, sign_diff = [], 0, 0.0, 0
+                for s, (w1, e1) in zip(run_seeds, base):
+                    w_eta, e_eta = _pla_steps(Xa, y, max_epochs, shuffle, s, eta=eta)
+                    last.append(e_eta[-1])
+                    same_curve += int(np.array_equal(e_eta, e1))
+                    dev = max(dev, float(np.max(np.abs(w_eta / eta - w1)) / np.max(np.abs(w1))))
+                    sign_diff = max(sign_diff, int(np.sum(np.sign(Xa @ w_eta) != np.sign(Xa @ w1))))
+                rows.append({
+                    "du_lieu": variant,
+                    "thu_tu": order,
+                    "eta": eta,
+                    "so_lan_chay": len(run_seeds),
+                    "n_mau": len(y),
+                    "pla_loi_cuoi_tb": float(np.mean(last)),
+                    "pla_loi_cuoi_dlc": float(_run_std(np.array(last))),
+                    "so_lan_trung_loi_theo_epoch": same_curve,
+                    "sai_lech_w_max": dev,
+                    "so_mau_khac_dau_g_max": sign_diff,
+                })
     return pd.DataFrame(rows)
 
 

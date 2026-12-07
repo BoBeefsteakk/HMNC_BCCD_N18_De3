@@ -44,7 +44,12 @@ Cài `check_separable_lp` (LP khả thi bằng `scipy.optimize.linprog`) trên t
 - Đã chạy thử trên train thật (4 cấu hình gốc/z-score × cố định/xáo, η ∈ {0,01; 0,3; 7}, 50 epoch): số lỗi theo epoch trùng hẳn, sai lệch tương đối lớn nhất của w̃_η/η so với w̃_1 khoảng 1e-13 (làm tròn số thực). Lần chạy này không ghi bảng: muốn có bảng cho báo cáo thì cần Phi thêm danh sách η vào `src/config.py`.
 - `python -m pytest`: 122 passed, 3 skipped.
 
-**Còn dở:** `check_separable_lp` và bảng `results/tables/4_*` (B4.2); dòng `docs/trace_viet.md`; nhật ký AI; tự kiểm hiểu.
+**Bảng 4.3 (07/12/2026, xong).** Sau khi merge `main` (có `config.PLA_ETAS`), `run` gọi `eta_invariance_table` và ghi `results/tables/4_3_pla_eta_invariance.csv` (lệnh `python run_all.py --only perceptron`, 657 s). Train 34.440 giờ, 4 cấu hình như bảng 4.1, η ∈ {0,01; 0,3; 1; 7}:
+- Số lỗi cuối theo η không đổi và trùng cột PLA của bảng 4.1: gốc/cố định 4105; gốc/xáo 5742,4 ± 2522,09; z-score/cố định 5776; z-score/xáo 4492,4 ± 1143,12 (5 hạt giống).
+- Mọi lần chạy có cả dãy lỗi theo epoch trùng η = 1; sai lệch lớn nhất ‖w̃_η/η − w̃_1‖_∞ / ‖w̃_1‖_∞ ≤ 9,8·10⁻¹⁴ (làm tròn số thực); 0 mẫu đổi dấu g.
+- Bảng 4.1 chạy lại ra y hệt bản cũ. Test `test_eta_invariance_table_rows_and_values`; dòng Bảng 4.3 trong `docs/trace_viet.md`. `python -m pytest`: 123 passed, 3 skipped.
+
+**Còn dở:** `check_separable_lp` và bảng `results/tables/4_*` (B4.2); nhật ký AI; tự kiểm hiểu `eta_invariance_table`.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 Tự kiểm hiểu (model hỏi): _pla_steps | qua | 04/12/2026
 
