@@ -56,3 +56,103 @@ def test_pca_two_points_hand_example():
     assert res["eigvals"][0] == pytest.approx(4.0)
     assert np.allclose(res["components"][0], np.array([1.0, 1.0]) / np.sqrt(2.0))
     assert res["explained_ratio"][0] == pytest.approx(1.0)
+
+
+# --- T018: Fisher đặc trưng gốc, đặc trưng mới (B6.1, B6.2) -----------------------------------------------
+import pandas as pd
+
+from src import config, guards
+
+
+def _toy_df(weeks=6, seed=0):
+    """Chuỗi giờ liên tục bắt đầu Thứ Bảy 00:00, đủ cột như dữ liệu thật; phụ tải = số thứ tự giờ (dễ kiểm trễ)."""
+    rng = np.random.default_rng(seed)
+    n = weeks * config.HOURS_PER_WEEK
+    df = pd.DataFrame({config.TIME_COL: pd.date_range("2015-01-03", periods=n, freq="h"),
+                       config.TARGET_COL: np.arange(n, dtype=np.float64)})
+    for c in [*config.WEATHER_COLS, *config.CALENDAR_COLS]:
+        df[c] = rng.normal(size=n)
+    return df
+
+
+def test_new_features_lag_values():
+    df = _toy_df()
+    new = ft.make_new_features(df, {})
+    h = len(df) - 1
+    lags = config.FEATURE_LAGS_HOURS
+    for lag in lags:
+        assert new[f"tai_tre_{lag}"].iloc[h] == h - lag
+    vals = np.array([h - lag for lag in lags], dtype=float)
+    assert np.isclose(new["tai_tb_3_tre"].iloc[h], vals.mean())
+    assert np.isclose(new["tai_dlc_3_tre"].iloc[h], vals.std(ddof=1))
+    lo = guards.min_safe_lag()
+    assert np.isclose(new["tai_tb_tuan_tre_240"].iloc[h], np.mean(np.arange(h - lo - config.HOURS_PER_WEEK + 1, h - lo + 1)))
+    assert new["tai_tre_" + str(max(lags))].iloc[: max(lags)].isna().all()  # chưa đủ lịch sử thì NaN, không điền
+
+
+def test_new_features_never_look_closer_than_240_hours():
+    df = _toy_df()
+    base = ft.make_new_features(df, {0.5: 0.0})
+    t = 3 * config.HOURS_PER_WEEK
+    changed = df.copy()
+    changed.loc[t, config.TARGET_COL] += 1e6  # đổi phụ tải ở giờ t
+    diff = (ft.make_new_features(changed, {0.5: 0.0}) - base).abs().fillna(0).to_numpy().sum(axis=1)
+    hit = np.flatnonzero(diff > 0)
+    assert hit.size > 0 and hit.min() - t >= guards.min_safe_lag()
+
+
+def test_new_feature_lags_pass_guard_and_at_least_five_features():
+    info = ft.new_feature_info(config.TREF_QUANTILES)
+    assert len(info) >= 5
+    assert guards.lag_violations({k: v["tre"] for k, v in info.items() if v["tre"] is not None}) == []
+
+
+def test_calendar_and_cdh_features():
+    df = _toy_df(weeks=1)
+    tref = ft.tref_grid(ft.t_mean(df), (0.25, 0.75))
+    new = ft.make_new_features(df, tref)
+    assert new["cuoi_tuan"].iloc[0] == 1.0 and new["cuoi_tuan"].iloc[2 * 24] == 0.0  # Thứ Bảy, Thứ Hai
+    assert np.isclose(new["gio_sin"].iloc[6], 1.0) and np.isclose(new["gio_cos"].iloc[0], 1.0)
+    t = ft.t_mean(df).to_numpy()
+    assert np.allclose(new["cdh_q25"], np.maximum(0, t - np.quantile(t, 0.25)))
+    assert (new["cdh_q75"] <= new["cdh_q25"]).all()  # Tref cao hơn thì CDH nhỏ hơn
+
+
+def test_original_feature_table_ranked_by_fisher():
+    df = _toy_df()
+    y = np.where(df[config.WEATHER_COLS[0]] > 0, 1, -1)  # cột đầu quyết định nhãn -> Fisher lớn nhất
+    table = ft.original_feature_table(df[ft.ORIGINAL_COLS], y)
+    assert list(table["hang"]) == list(range(1, len(ft.ORIGINAL_COLS) + 1))
+    assert table["dac_trung"].iloc[0] == config.WEATHER_COLS[0]
+    assert (np.diff(table["fisher"]) <= 0).all()
+
+
+def test_correlation_pairs_sorted_and_complete():
+    df = _toy_df()
+    X = df[ft.ORIGINAL_COLS].copy()
+    X[config.WEATHER_COLS[1]] = 2 * X[config.WEATHER_COLS[0]]  # cặp dư thừa hoàn toàn
+    pairs = ft.correlation_pairs(X.corr())
+    d = len(ft.ORIGINAL_COLS)
+    assert len(pairs) == d * (d - 1) // 2
+    assert np.isclose(pairs["abs_r"].iloc[0], 1.0)
+    assert set(pairs.iloc[0][["dac_trung_1", "dac_trung_2"]]) == set(config.WEATHER_COLS[:2])
+
+
+def test_new_feature_table_columns_and_fisher_before():
+    df = _toy_df()
+    tref = ft.tref_grid(ft.t_mean(df), config.TREF_QUANTILES)
+    new = ft.make_new_features(df, tref)
+    keep = new.notna().all(axis=1).to_numpy()
+    y = np.where(df[config.TARGET_COL] % 24 < 12, 1, -1)[keep]
+    table = ft.new_feature_table(new[keep], df[keep], y, config.TREF_QUANTILES, tref)
+    assert {"ten", "cong_thuc", "y_nghia", "tre_nho_nhat_gio", "fisher", "dac_trung_lien_quan", "fisher_lien_quan"} <= set(table.columns)
+    hour = df.loc[keep, config.TIME_COL].dt.hour.to_numpy(dtype=float)
+    row = table[table["ten"] == "gio_sin"].iloc[0]
+    assert np.isclose(row["fisher_lien_quan"], ft.fisher_score(hour, y))
+
+
+def test_make_new_features_columns_match_info():
+    # Cổng 72 giờ trong run đọc trễ từ new_feature_info: cột thêm vào make_new_features mà không khai ở đó thì cổng bỏ sót.
+    tref = ft.tref_grid(ft.t_mean(_toy_df()), config.TREF_QUANTILES)
+    new = ft.make_new_features(_toy_df(), tref)
+    assert list(new.columns) == list(ft.new_feature_info(config.TREF_QUANTILES))
