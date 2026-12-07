@@ -4,7 +4,7 @@ title: Thí nghiệm tốc độ học và z-score
 phase: P3
 checklist: B3.3,B2.1
 owner: huan
-status: doing
+status: review
 due: 07/12/2026
 files: src/optim_linear.py,tests/test_optim_linear_huan.py,results/tables,results/figures,docs/trace_huan.md
 depends: -
@@ -35,7 +35,7 @@ Quét ≥ 4 giá trị η theo thang log, so có/không z-score, giải thích b
 - `python -m pytest` không có test đỏ.
 
 ## Tôi giải thích được
-- ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
+- [x] Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
 - **Phần mã và thực nghiệm B3.3 (đã cài đặt xong trong `src/optim_linear.py` & `tests/test_optim_linear_huan.py`):**
@@ -50,9 +50,12 @@ Quét ≥ 4 giá trị η theo thang log, so có/không z-score, giải thích b
     - *Có z-score ($J^* = 9.486{,}61$):* $\eta = 10^{-3}$ và $10^{-2}$ hội tụ chậm (sau 500 bước còn `262.083,9` và `9.533,9`); $\eta = 10^{-1}$ hội tụ tốt và đơn điệu (đạt đích sau `68` cập nhật, khớp $J^*$); $\eta = 0{,}42$ dao động có tắt dần ($1 - \eta\lambda_{\max} = -0{,}9639$, đạt đích sau `44` cập nhật); $\eta = 1{,}0 > \eta_{\max}$ phân kỳ (`inf`, dừng sớm tại bước `268`).
     - *Không z-score ($J^* = 9.516{,}62$):* $\eta = 10^{-6}, 10^{-5}, 10^{-4}$ đều hội tụ chậm (sau 500 bước vẫn còn `79.751,6`, `11.445,8` và `10.226,0` — cách xa $J^*$ vì $\kappa = 1{,}19\times10^6$); $\eta = 8{,}5\times 10^{-4}$ dao động mạnh có tắt dần ($1 - \eta\lambda_{\max} = -0{,}9739$, sau 500 bước vẫn kẹt `10.059,3`); ngay tại $\eta = 10^{-3}$ (nhỏ nhất bên z-score) đã phân kỳ nổ lên $1{,}47\times 10^{127}$.
   - Đã thêm 2 unit test trong `tests/test_optim_linear_huan.py` (`test_hessian_condition_number_zscore_reduces_cond`, `test_lr_sweep_detects_slow_good_oscillating_and_diverging`), ghi truy vết Hình 4.4, Bảng 4.4, Bảng 4.5 vào `docs/trace_huan.md`.
-  - Lệnh kiểm tra: `python run_all.py --only optim_linear` (`3,6s`, `[ok]`); `python -m pytest` (**141 passed, 1 skipped, 0 failed**).
-- **Còn lại trước khi chuyển `status: review`:** (1) Hoàn tất kiểm hiểu cho `hessian_condition_number` và `lr_sweep`; (2) Huấn tự viết phần lý thuyết GD/SGD/mini-batch/momentum (B2.1, Chương 2) trên Google Docs có trích dẫn `[2, tr. 158–173]`, `[3, chương 9]` và gửi Phi.
-- Tự kiểm hiểu (model hỏi): (đang chờ Huấn trả lời 3 câu + sửa nhỏ cho `hessian_condition_number`, `lr_sweep`)
+  - Đã chỉnh nhánh phân kỳ trong `lr_sweep` thành `factor < -1.0` (đồng bộ với nhận xét biên $\eta = 2/\lambda_{\max}$ dao động biên độ không đổi không hội tụ, phân kỳ khi $\eta > 2/\lambda_{\max}$).
+  - Đã hoàn thiện phần lý thuyết GD/SGD/Mini-batch/Momentum/Hessian/z-score/kiểm tra gradient (mục 2.1, B2.1, đủ trích dẫn `[2, tr. 158–173]`, `[3, chương 9]`, sửa đầy đủ theo góp ý review của Phi) và gửi Phi bản gộp Chương 1 + mục 2.1; đồng thời xác nhận ngày tải & kiểm khớp SHA-256 `18/11/2026` khớp với `README.md`.
+  - Lệnh kiểm tra: `python run_all.py --only optim_linear` (`[ok]`); `python -m pytest` (không có test đỏ); `python scripts/tasks.py check` và `python scripts/ai_log.py check` (0 lỗi).
+- Tự kiểm hiểu (model hỏi):
+  - `hessian_condition_number` | qua | 07/12/2026 (giải thích đúng `I_reg[-1, -1] = 0.0` không phạt bias; lý do dùng `np.linalg.eigvalsh` cho ma trận thực đối xứng: trả thực float64, tự sắp tăng dần, ổn định số học và nhanh hơn `eig`; giải thích vì sao bỏ z-score làm $\kappa(H)$ vọt từ 35,11 lên $1{,}19\times 10^6$)
+  - `lr_sweep` | qua | 07/12/2026 (giải thích đúng `factor = 1 - eta * lmax`, phân biệt hội tụ đơn điệu / dao động tắt dần / phân kỳ; giải thích cùng $\eta = 10^{-3}$ chậm ở z-score nhưng phân kỳ ở dữ liệu gốc; giải thích đúng thay đổi biên `factor < -1.0` tại $\eta = 2/\lambda_{\max}$ là dao động biên độ không đổi không hội tụ)
 
 ## Ghi chú AI đã dùng
-Đã thêm 1 dòng loại M vào `docs/ai_usage_log.md` cho phần mã thí nghiệm B3.3 trong `src/optim_linear.py` và `tests/test_optim_linear_huan.py`. Phần lý thuyết Chương 2 (B2.1) Huấn tự viết trên Google Docs.
+Đã ghi 3 dòng vào `docs/ai_usage_log.md` cho T016: loại `M` (cài đặt thí nghiệm B3.3 & test trong `src/optim_linear.py`, `tests/test_optim_linear_huan.py`), loại `D` (hỏi tự kiểm hiểu 4 câu và đối chiếu số liệu `results/`), loại `B` (biên tập, sửa diễn đạt và định dạng Word/OMML cho Chương 1 và mục 2.1 theo góp ý review).

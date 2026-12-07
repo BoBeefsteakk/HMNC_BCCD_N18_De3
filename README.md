@@ -30,7 +30,7 @@ hoặc `curl -L -o <đích> <url>` vào `data/raw/` (tên tệp đích: `continu
 | `continuous dataset.csv` | 10.524.179 | `ef52f68fc8989d02ff2f2565134014eaf9707318a8389d4022cd38d44656fbce` |
 | `weekly pre-dispatch forecast.csv` | 929.119 | `002a40a01b7d7209ae791bb85d7ad2f9c9b5a49754e30e09258e56805b805dac` |
 
-Ngày tải: 18/11/2026 (tạm, lấy theo ngày sửa tệp trong `data/raw`; chưa ghi lúc tải thật).
+Ngày tải và kiểm khớp SHA-256: 18/11/2026 (ghi nhận theo ngày kiểm khớp kích thước và SHA-256 của cả ba tệp trong `data/raw/` ở T001).
 
 ## Chạy lại toàn bộ kết quả
 ```bash

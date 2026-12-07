@@ -429,7 +429,7 @@ def lr_sweep(
             (len(hist) < n_iter)
             or (not np.isfinite(train_final))
             or (train_final > hist[0])
-            or (factor <= -1.0)
+            or (factor < -1.0)
         )
         if diverged:
             status = "phan_ky"
