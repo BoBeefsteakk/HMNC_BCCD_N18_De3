@@ -4,7 +4,7 @@ title: Kiểm khả tách và bất biến theo eta
 phase: P3
 checklist: B4.2,B4.3
 owner: viet
-status: todo
+status: doing
 due: 09/12/2026
 files: src/perceptron.py,tests/test_perceptron_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: -
@@ -39,8 +39,14 @@ Cài `check_separable_lp` (LP khả thi bằng `scipy.optimize.linprog`) trên t
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+**Bất biến theo η (04/12/2026, xong).** `pla` giữ nguyên chữ ký; thân vòng lặp tách ra `_pla_steps(X, y, max_epochs, shuffle, seed, eta)` (cập nhật w̃ <- w̃ + η·y_i·x̃_i), `pla` gọi với η = 1 nên kết quả cũ không đổi một bit (test `test_pla_is_eta_one_case_bit_for_bit`).
+- Test `tests/test_perceptron_viet.py`: η ∈ {0,01; 0,3; 1; 7; 250}, dữ liệu khả tách (không xáo) và không khả tách (xáo, 5 hạt giống): số lỗi theo epoch trùng hẳn với η = 1; w̃_η/η khớp w̃_1 (rtol 1e-9); dấu g trên mọi mẫu như nhau.
+- Đã chạy thử trên train thật (4 cấu hình gốc/z-score × cố định/xáo, η ∈ {0,01; 0,3; 7}, 50 epoch): số lỗi theo epoch trùng hẳn, sai lệch tương đối lớn nhất của w̃_η/η so với w̃_1 khoảng 1e-13 (làm tròn số thực). Lần chạy này không ghi bảng: muốn có bảng cho báo cáo thì cần Phi thêm danh sách η vào `src/config.py`.
+- `python -m pytest`: 122 passed, 3 skipped.
+
+**Còn dở:** `check_separable_lp` và bảng `results/tables/4_*` (B4.2); dòng `docs/trace_viet.md`; nhật ký AI; tự kiểm hiểu.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
+Tự kiểm hiểu (model hỏi): _pla_steps | qua | 04/12/2026
 
 ## Ghi chú AI đã dùng
 Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".
