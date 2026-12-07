@@ -52,7 +52,25 @@ Bảng xếp hạng Fisher và tương quan của đặc trưng gốc; xây ≥ 
 
 - Sau tự kiểm hiểu: `run` dừng nếu `make_new_features` sinh cột không khai trong `new_feature_info` (cổng 72 giờ đọc trễ từ đó, cột lạ sẽ lọt); test `test_make_new_features_columns_match_info`. Bảng không đổi. `python -m pytest`: 139 passed, 1 skipped.
 
-**Còn dở:** nhận xét ≥ 3 đặc trưng mạnh/yếu và nhóm dư thừa (Việt tự viết).
+**Nhận xét đặc trưng mạnh/yếu và nhóm dư thừa (Việt tự viết, 07/12/2026):**
+
+Nhom dac trung manh (dong gop chinh vao kha nang phan tach lop):
+
+Dac trung tre cua phu tai va gio_cos (Bang 3.4): Cac dac trung tre phu tai va bien doi cosin theo gio dat Fisher J cao nhat toan bo tap dac trung moi: tai_tb_3_tre (J = 2,950), tai_tre_336 (J = 2,477), tai_tre_504 (J = 2,332), tai_tre_672 (J = 2,286) va gio_cos (J = 2,167, cao hon han bien gio 0-23 goc co J = 0,0002). Trong do, cos(2 * pi * h / 24) tach truc tiep khung gio giua ngay/ban ngay khoi ban dem/rang sang, phu hop voi quy luat xuat hien gio cao diem cua phu tai.
+
+Nhom nhiet do T2M va bien dan xuat (Bang 3.1 & 3.4): Ba bien nhiet do goc dan dau Bang 3.1 gom T2M_dav (J = 1,791), T2M_toc (J = 1,717) va T2M_san (J = 1,378). Cac bien phai sinh theo nhiet do nhu cdh_q10 (J = 1,722), cdh_q25 (J = 1,707) va t_tb (J = 1,701) cung giu muc phan tach cao nho phan anh nhu cau lam mat theo nhiet do.
+
+Nhom dac trung yeu (kha nang phan tach don bien thap):
+
+Nhom TQL (Bang 3.1): TQL_toc (J = 0,013, hang 10), TQL_san (J = 0,008, hang 14) va TQL_dav (J = 0,005, hang 15 - thap nhat) co Fisher J rat nho du gia tri bien phan bo trong khoang 0 den 0,485 voi trung binh 0,085 - 0,152 va do lech chuan 0,067 - 0,089. Nguyen nhan la bien thien cua luong nuoc may/mua (TQL) khong gan voi co che hinh thanh gio cao diem theo khung gio hoat dong, khien hai lop co phan phoi trung lap manh theo tieu chi Fisher.
+
+Cac bien yeu khac: gio_sin chi dat J = 0,017 (thap hon nhieu so voi gio_cos o muc 2,167) vi mang dau trai nguoc giua hai nua chu ky ngay khi xet don bien; ngoai ra school (J = 0,010), W2M_toc (J = 0,011) va cac bien QV2M (J = 0,013 - 0,051) cung co gia tri phan tach don bien thap.
+
+Nhom dac trung du thua (tuong quan cao theo Bang 3.3):
+
+Cum 3 bien nhiet do T2M: T2M_san - T2M_dav (r = 0,958), T2M_toc - T2M_san (r = 0,922) va T2M_toc - T2M_dav (r = 0,920) tuong quan rat chat voi nhau; du deu dung dau Bang 3.1 nhung giu ca ba gay trung lap thong tin nhiet do, co the gop/dai dien bang t_tb (J = 1,701).
+
+Cum do am QV2M va cap bien ngay le: QV2M_san - QV2M_dav (r = 0,917), QV2M_toc - QV2M_san (r = 0,855), QV2M_toc - QV2M_dav (r = 0,821) va Holiday_ID - holiday (r = 0,871) co muc tuong quan cao, phan anh thong tin trung lap trong tung nhom bien.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 Tự kiểm hiểu (model hỏi): make_new_features | qua | 07/12/2026
 Tự kiểm hiểu (model hỏi): new_feature_info | qua | 07/12/2026
