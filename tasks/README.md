@@ -32,10 +32,10 @@
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
 | T018 | viet | todo | 05/12/2026 | B6.1,B6.2 | [Xếp hạng Fisher và đặc trưng mới](T018-viet-xep-hang-fisher-va-dac-trung-moi.md) |
-| T012 | phi | todo | 07/12/2026 | B5.1,B5.2 | [Tự cài đặt MLP và kiểm tra gradient](T012-phi-tu-cai-dat-mlp-va-kiem-tra-gradient.md) |
+| T012 | phi | done | 07/12/2026 | B5.1,B5.2 | [Tự cài đặt MLP và kiểm tra gradient](T012-phi-tu-cai-dat-mlp-va-kiem-tra-gradient.md) |
 | T016 | huan | todo | 07/12/2026 | B3.3,B2.1 | [Thí nghiệm tốc độ học và z-score](T016-huan-thi-nghiem-toc-do-hoc-va-z-score.md) |
 | T014 | phi | todo | 09/12/2026 | B7.2 | [Tính tay mạng 2-2-1](T014-phi-tinh-tay-mang-2-2-1.md) |
-| T019 | viet | todo | 09/12/2026 | B4.2,B4.3 | [Kiểm khả tách và bất biến theo eta](T019-viet-kiem-kha-tach-va-bat-bien-theo-eta.md) |
+| T019 | viet | doing | 09/12/2026 | B4.2,B4.3 | [Kiểm khả tách và bất biến theo eta](T019-viet-kiem-kha-tach-va-bat-bien-theo-eta.md) |
 | T017 | huan | todo | 10/12/2026 | B7.1 | [Tính tay một bước GD logistic](T017-huan-tinh-tay-mot-buoc-gd-logistic.md) |
 | T013 | phi | todo | 12/12/2026 | B5.3,B5.4,B5.5 | [Thí nghiệm MLP và đối chứng thư viện](T013-phi-thi-nghiem-mlp-va-doi-chung-thu-vien.md) |
 | T015 | phi | todo | 12/12/2026 | R1 | [Giao thức dự báo không rò rỉ](T015-phi-giao-thuc-du-bao-khong-ro-ri.md) |
