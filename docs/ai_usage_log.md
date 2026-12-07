@@ -57,3 +57,4 @@ Cột `Người` ghi `Phi`, `Huấn` hoặc `Việt`; cột `Task` ghi mã task 
 | 26/11/2026 | Claude Code (claude-sonnet-5-5) | T | Giải thích khái niệm: cách chia dữ liệu và rò rỉ, z-score, PLA/Pocket | Ôn kiến thức, báo cáo tiến độ | Phi | T008 |
 | 26/11/2026 | Claude Code (claude-sonnet-5-5) | D | Tổng hợp quy định trình bày của đề vào quy ước nhóm | `docs/CONVENTIONS.md` | Phi | LEAD |
 | 01/12/2026 | Claude Code (claude-sonnet-5-5) | D | Soạn tệp task giai đoạn P3 (T012–T023) từ checklist và lộ trình của đề | `tasks/` | Phi | LEAD |
+| 01/12/2026 | Claude Code (claude-sonnet-5-5) | M | AI viết phần đầu MLP: khởi tạo, lan truyền thuận, hàm mất mát và test (`__init__`, `_forward_cache`, `forward`, `loss`, `_sigmoid`, `_relu`, `_phi_prime`, `backward`, `fit`, `predict`, `grad_check`, `grad_check_table`, `run`) | `src/mlp.py`, `tests/test_mlp_phi.py` | Phi | T012 |
