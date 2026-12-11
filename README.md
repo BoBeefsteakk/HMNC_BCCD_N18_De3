@@ -168,7 +168,7 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P3 | B6.3 | PCA tự cài đặt, khớp sklearn 1e-6 | Việt | 0,25 | ☐ |
 | P3 | B6.4 | LDA tự cài đặt, chọn đặc trưng ≥ 2 họ | Việt | 0,25 | ☐ |
 | P3 | B7.1 | Tính tay GD logistic (a: Huấn) và PLA (b: Việt) | Huấn, Việt | 0,25 | ☐ |
-| P3 | B7.2 | Tính tay forward/backward mạng 2–2–1 | Phi | 0,25 | ☐ |
+| P3 | B7.2 | Tính tay forward/backward mạng 2–2–1 | Phi | 0,25 | ☑ |
 | P3 | B7.3 | Tính tay PCA và LDA | Việt | 0,25 | ☐ |
 | P3 | R1 | Giao thức không rò rỉ (bảng độ trễ, thí nghiệm L(h−24), L(h−168)) | Phi | 0,25 | ☑ |
 | P3 | R4 | PCA đồ thị ngày, LDA 3 loại ngày, độ nhạy nhiệt độ | Việt | 0,25 | ☐ |
