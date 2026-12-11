@@ -160,9 +160,9 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P3 | B4.3 | Lỗi theo epoch, ≥ 5 hạt giống | Việt | 0,25 | ☑ |
 | P3 | B5.1 | MLP forward/backward tự cài đặt | Phi | 0,5 | ☑ |
 | P3 | B5.2 | Kiểm tra gradient MLP ≤ 1e-6, ≥ 2 kiến trúc | Phi | 0,25 | ☑ |
-| P3 | B5.3 | Kiến trúc, khởi tạo, kích hoạt | Phi | 0,5 | ☐ |
-| P3 | B5.4 | SGD vs momentum, L2, dừng sớm | Phi | 0,5 | ☐ |
-| P3 | B5.5 | Đối chứng scikit-learn | Phi | 0,25 | ☐ |
+| P3 | B5.3 | Kiến trúc, khởi tạo, kích hoạt | Phi | 0,5 | ☑ |
+| P3 | B5.4 | SGD vs momentum, L2, dừng sớm | Phi | 0,5 | ☑ |
+| P3 | B5.5 | Đối chứng scikit-learn | Phi | 0,25 | ☑ |
 | P3 | B6.1 | Phân tích đặc trưng gốc, Fisher | Việt | 0,25 | ☑ |
 | P3 | B6.2 | ≥ 5 đặc trưng mới (trễ ≥ 240 giờ) | Việt | 0,5 | ☑ |
 | P3 | B6.3 | PCA tự cài đặt, khớp sklearn 1e-6 | Việt | 0,25 | ☐ |
@@ -170,7 +170,7 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P3 | B7.1 | Tính tay GD logistic (a: Huấn) và PLA (b: Việt) | Huấn, Việt | 0,25 | ☐ |
 | P3 | B7.2 | Tính tay forward/backward mạng 2–2–1 | Phi | 0,25 | ☐ |
 | P3 | B7.3 | Tính tay PCA và LDA | Việt | 0,25 | ☐ |
-| P3 | R1 | Giao thức không rò rỉ (bảng độ trễ, thí nghiệm L(h−24), L(h−168)) | Phi | 0,25 | ☐ |
+| P3 | R1 | Giao thức không rò rỉ (bảng độ trễ, thí nghiệm L(h−24), L(h−168)) | Phi | 0,25 | ☑ |
 | P3 | R4 | PCA đồ thị ngày, LDA 3 loại ngày, độ nhạy nhiệt độ | Việt | 0,25 | ☐ |
 | P4 | B4.4 | So perceptron với tuyến tính và MLP, vùng quyết định | Việt | 0,25 | ☐ |
 | P4 | B6.5 | Bảng so sánh gốc / + mới / PCA / chọn đặc trưng | Việt | 0,25 | ☐ |

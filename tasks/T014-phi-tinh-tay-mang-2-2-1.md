@@ -4,7 +4,7 @@ title: Tính tay mạng 2-2-1
 phase: P3
 checklist: B7.2
 owner: phi
-status: todo
+status: review
 due: 09/12/2026
 files: src/hand_calc.py,tests/test_hand_calc_phi.py,results/tables,results/figures,docs/trace_phi.md
 depends: -
@@ -37,7 +37,7 @@ Tự tính một bước forward + backward mạng 2–2–1 (sigmoid, BCE) vớ
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+Mới có mã đối chiếu trong `src/hand_calc.py` (`two_feature_samples`, `forward_221`, `bce`, `initial_params`, `step_221`, `finite_diff_W1`, `print_b72`, `print_b72_input`) và test trên đầu vào giả. Ngày 11/12/2026 Phi tính từng bước (claude hướng dẫn công thức, Phi gửi số) rồi đối chiếu `print_b72`: khớp trong 1e-4 (J 0,807017 → J sau 0,537731, mã 0,537733; sai phân hữu hạn dJ/dW1[0,0] = -0,138299, tính tay -0,138303). Bảng tham số mới Phi dán kèm đoạn Python để tính. Còn lại: Phi chép các bước ra giấy cho Phụ lục A.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 
 ## Ghi chú AI đã dùng

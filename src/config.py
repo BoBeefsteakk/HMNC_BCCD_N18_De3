@@ -129,3 +129,32 @@ B3_LR_SWEEP_ETAS_ZSCORE: tuple[float, ...] = (1e-3, 1e-2, 1e-1, 0.42, 1.0)  # B3
 B3_LR_SWEEP_ETAS_RAW: tuple[float, ...] = (1e-6, 1e-5, 1e-4, 8.5e-4, 1e-3)  # B3.3: lưới η không z-score; 8,5e-4 gần 2/λmax = 8,61e-4, 1e-3 phân kỳ
 B3_BATCH_SIZE: int = 256        # Kích thước lô cho Mini-batch GD (B3.1)
 B3_LOSS_TOL: float = 10.0       # Ngưỡng sai lệch mất mát huấn luyện so với nghiệm đóng J(w*) + tol (B3.2)
+
+# --- R1 (T015): thí nghiệm rò rỉ -------------------------------------------------------------------------
+LEAK_LAGS_HOURS: tuple[int, ...] = (24, 168)  # trễ VI PHẠM quy tắc 72 giờ (đề nêu L(h−24), L(h−168)); chỉ dùng để minh họa
+MODEL_BASE_COLS: tuple[str, ...] = (*WEATHER_COLS, "holiday", "school")  # cột gốc đưa vào mô hình, thêm đặc trưng mới của B6.2 (bỏ Holiday_ID vì là mã loại)
+
+# --- B5.3–B5.5 (T013): thí nghiệm MLP, mọi lựa chọn dựa trên tập kiểm định --------------------------------
+B5_LR: float = 0.01            # tốc độ học chung của mọi thí nghiệm MLP (đích đã chuẩn hóa z-score)
+B5_EPOCHS: int = 60            # số epoch tối đa
+B5_BATCH_SIZE: int = 256       # kích thước lô
+B5_PATIENCE: int = 10          # dừng sớm: số epoch liên tiếp MSE val không giảm thì dừng
+B5_L2_GRID: tuple[float, ...] = (0.0, 1e-4, 1e-3, 1e-2)  # các hệ số L2 so sánh
+B5_ARCH_CONFIGS = (            # B5.3: (các tầng ẩn, hàm kích hoạt, khởi tạo)
+    ((32,), "tanh", "xavier"),
+    ((64,), "tanh", "xavier"),
+    ((64, 32), "tanh", "xavier"),
+    ((64, 64, 32), "tanh", "xavier"),
+    ((64, 32), "relu", "he"),
+    ((64, 32), "sigmoid", "xavier"),
+    ((64, 64, 32), "sigmoid", "xavier"),
+    ((64, 32), "tanh", "zeros"),
+)
+B5_GRAD_FLOW_LAYERS: tuple[int, ...] = (64, 64, 64, 64)  # B5.3: mạng sâu để đo gradient theo tầng lúc khởi tạo
+
+# --- B7.2 (đề cho sẵn): mạng 2-2-1, sigmoid, BCE ----------------------------------------------------------
+B72_W1 = ((0.2, -0.3), (0.4, 0.1))
+B72_B1 = (0.0, 0.0)
+B72_W2 = (0.5, -0.6)
+B72_B2: float = 0.0
+B72_ETA: float = 0.5

@@ -64,3 +64,14 @@ def test_fit_sgd_equals_momentum_with_beta_zero(monkeypatch):
     a.fit(X, y, lr=0.05, epochs=5, batch_size=5, optimizer="sgd")
     b.fit(X, y, lr=0.05, epochs=5, batch_size=5, optimizer="momentum")
     assert all(np.array_equal(p, q) for p, q in zip(a.weights, b.weights))
+
+
+def test_early_stopping_restores_best_weights():
+    rng = np.random.default_rng(0)
+    X, y = rng.normal(size=(40, 3)), rng.normal(size=(40, 1))  # nhãn ngẫu nhiên: val sớm hết cải thiện
+    X_val, y_val = rng.normal(size=(20, 3)), rng.normal(size=(20, 1))
+    net = mlp.MLP([3, 16, 1], seed=0)
+    net.fit(X, y, lr=0.1, epochs=200, batch_size=8, X_val=X_val, y_val=y_val, patience=5)
+    assert len(net.val_mse) < 200
+    assert np.isclose(net.mse(X_val, y_val), min(net.val_mse))
+    assert net.best_epoch == int(np.argmin(net.val_mse)) + 1
