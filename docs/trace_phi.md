@@ -6,3 +6,10 @@ Mỗi hình hoặc bảng sinh ra từ mã thực nghiệm phục vụ báo cáo
 |---|---|---|---|---|
 | Bảng 1.3 (báo cáo; tệp đánh số 1_4) | `results/tables/1_4_split_sizes.csv` | `src/data_prep.py` (`run` → `split_size_table`) | LEAD | Ngày đầu/cuối, số tuần, số giờ từng tập; giờ học sau khởi động; tỷ lệ cao điểm train và val |
 | Bảng 5.1 | `results/tables/5_1_mlp_grad_check.csv` | `src/mlp.py` (`run` → `grad_check_table`) | T012 | Sai số tương đối kiểm gradient của từng W, b: 5 cấu hình (tanh, sigmoid, relu; 1 và 2 tầng ẩn; có và không L2), sai số lớn nhất 3,5e-10 so với ngưỡng 1e-6 |
+| Bảng 6.1 | `results/tables/6_1_do_tre_dac_trung.csv` | `src/evaluate.py` (`run` → `lag_table`) | T015 | Đặc trưng, độ trễ nhỏ nhất, vì sao hợp lệ |
+| Bảng 6.2 | `results/tables/6_2_thi_nghiem_ro_ri.csv` | `src/evaluate.py` (`run` → `leakage_experiment`) | T015 | MAPE val khi có và không có đặc trưng rò rỉ |
+| Bảng 5.2 | `results/tables/5_2_mlp_kien_truc.csv` | `src/mlp.py` (`run` → `train_one`) | T013 | Kiến trúc, hàm kích hoạt, khởi tạo trên val |
+| Bảng 5.3 | `results/tables/5_3_mlp_gradient_theo_tang.csv` | `src/mlp.py` (`gradient_flow_table`) | T013 | Chuẩn gradient theo tầng lúc khởi tạo |
+| Bảng 5.4 | `results/tables/5_4_mlp_toi_uu_l2.csv` | `src/mlp.py` (`run`) | T013 | SGD, momentum, L2, dừng sớm |
+| Hình 5.1 | `results/figures/5_1_mlp_duong_cong.png` | `src/mlp.py` (`plot_curves`) | T013 | Đường cong train–val của SGD và momentum |
+| Bảng 5.5 | `results/tables/5_5_mlp_doi_chung.csv` | `src/mlp.py` (`sklearn_comparison`) | T013 | Đối chứng MLPRegressor |

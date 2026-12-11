@@ -1,0 +1,16 @@
+kich_hoat,tang,chuan_gradient_W
+sigmoid,1,0.0160076
+sigmoid,2,0.0628629
+sigmoid,3,0.259654
+sigmoid,4,1.24983
+sigmoid,5,3.42351
+tanh,1,2.07632
+tanh,2,3.0376
+tanh,3,3.15867
+tanh,4,3.15148
+tanh,5,2.26508
+relu,1,2.34861
+relu,2,3.05121
+relu,3,4.32792
+relu,4,2.93122
+relu,5,2.07866
