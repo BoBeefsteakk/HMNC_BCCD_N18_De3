@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from src import config
+from src import config, data_prep, evaluate
 
 
 def _sigmoid(z):
@@ -113,12 +113,16 @@ class MLP:
                 delta = (delta @ self.weights[l]) * self._phi_prime(Z[l - 1], A[l])  # BP2
         return {"dW": dW, "db": db}
 
-    def fit(self, X, y, lr, epochs, batch_size, optimizer="sgd", l2=0.0):
+    def fit(self, X, y, lr, epochs, batch_size, optimizer="sgd", l2=0.0, X_val=None, y_val=None, patience=None):
         """Huấn luyện mini-batch: mỗi epoch xáo mẫu, chia lô `batch_size`, mỗi lô một bước cập nhật.
 
         optimizer="sgd":      w <- w - lr * g
         optimizer="momentum": v <- beta*v - lr*g ; w <- w + v   (beta = config.B5_MOMENTUM_BETA)
         Trả list J (trên toàn bộ X, y) cuối mỗi epoch.
+
+        Nếu đưa X_val, y_val: lưu self.train_mse, self.val_mse (MSE không tính L2) sau mỗi epoch.
+        Nếu thêm patience (dừng sớm): dừng khi val_mse không giảm `patience` epoch liên tiếp, rồi lấy lại
+        trọng số của epoch tốt nhất (self.best_epoch, đếm từ 1).
         """
         if optimizer not in ("sgd", "momentum"):
             raise ValueError('optimizer phải là "sgd" hoặc "momentum"')
@@ -130,7 +134,9 @@ class MLP:
         v_b = [np.zeros_like(b) for b in self.biases]
         rng = np.random.default_rng(self.seed)
         history = []
-        for _ in range(epochs):
+        self.train_mse, self.val_mse, self.best_epoch = [], [], None
+        best_val, best_params, waited = np.inf, None, 0
+        for epoch in range(1, epochs + 1):
             order = rng.permutation(len(X))
             for start in range(0, len(X), batch_size):
                 idx = order[start:start + batch_size]
@@ -141,7 +147,26 @@ class MLP:
                     self.weights[l] += v_w[l]
                     self.biases[l] += v_b[l]
             history.append(self.loss(X, y))
+            if X_val is None:
+                continue
+            self.train_mse.append(self.mse(X, y))
+            self.val_mse.append(self.mse(X_val, y_val))
+            if self.val_mse[-1] < best_val:
+                best_val, self.best_epoch, waited = self.val_mse[-1], epoch, 0
+                best_params = ([W.copy() for W in self.weights], [b.copy() for b in self.biases])
+            else:
+                waited += 1
+                if patience is not None and waited >= patience:
+                    break
+        if patience is not None and best_params is not None:
+            self.weights, self.biases = best_params
         return history
+
+    def mse(self, X, y):
+        """MSE thuần (không tính L2), dùng để vẽ đường cong học train–val."""
+        y_hat = self.forward(X)
+        y = np.asarray(y, dtype=np.float64).reshape(y_hat.shape)
+        return float(np.mean((y_hat - y) ** 2))
 
     def predict(self, X):
         """Dự báo y_hat (n, d_L); không đổi tham số."""
@@ -194,10 +219,138 @@ def grad_check_table(seed: int):
     return pd.DataFrame(rows)
 
 
+# --- B5.3–B5.5 (T013): thí nghiệm trên train/val ------------------------------------------------------------
+def prepare_data():
+    """Dữ liệu cho MLP: đặc trưng z-score theo train, đích cũng z-score theo train. Không đọc tập kiểm tra."""
+    data = evaluate.model_tables()
+    (X_tr, y_tr, w_tr), (X_va, y_va, w_va) = data["train"], data["val"]
+    Z_tr, Z_va = evaluate.zscore_by_train(X_tr, X_va)
+    y_mean, y_std = y_tr.mean(), y_tr.std()
+    return {
+        "X_tr": Z_tr, "X_va": Z_va,
+        "t_tr": ((y_tr - y_mean) / y_std)[:, None], "t_va": ((y_va - y_mean) / y_std)[:, None],  # đích chuẩn hóa
+        "y_tr": y_tr, "y_va": y_va, "w_tr": w_tr, "w_va": w_va, "y_mean": y_mean, "y_std": y_std,
+    }
+
+
+def mape_of(predict, d):
+    """MAPE theo tuần (train, val) trên thang MWh gốc: đổi đầu ra chuẩn hóa về MWh rồi mới tính."""
+    out = []
+    for X, y, w in ((d["X_tr"], d["y_tr"], d["w_tr"]), (d["X_va"], d["y_va"], d["w_va"])):
+        y_hat = np.ravel(predict(X)) * d["y_std"] + d["y_mean"]
+        out.append(evaluate.weekly_mape(y, y_hat, w))
+    return out
+
+
+def train_one(d, seed, hidden_layers, activation, init, optimizer="momentum", l2=0.0, patience=None):
+    """Huấn luyện một cấu hình bằng các siêu tham số chung trong config; trả (mạng, dòng kết quả)."""
+    net = MLP([d["X_tr"].shape[1], *hidden_layers, 1], hidden=activation, init=init, seed=seed)
+    net.fit(d["X_tr"], d["t_tr"], config.B5_LR, config.B5_EPOCHS, config.B5_BATCH_SIZE, optimizer=optimizer, l2=l2,
+            X_val=d["X_va"], y_val=d["t_va"], patience=patience)
+    mape_tr, mape_va = mape_of(net.predict, d)
+    used = net.best_epoch if patience is not None else len(net.val_mse)
+    row = {
+        "kien_truc": "-".join(str(v) for v in net.layer_sizes), "kich_hoat": activation, "khoi_tao": init,
+        "toi_uu": optimizer, "l2": l2, "dung_som": patience is not None, "so_epoch_chay": len(net.val_mse),
+        "epoch_dung_lay_trong_so": used, "epoch_val_tot_nhat": net.best_epoch,
+        "mse_train": net.mse(d["X_tr"], d["t_tr"]), "mse_val": net.mse(d["X_va"], d["t_va"]),
+        "mape_train_pct": mape_tr, "mape_val_pct": mape_va,
+    }
+    return net, row
+
+
+def gradient_flow_table(d, seed):
+    """Chuẩn gradient của từng ma trận W lúc vừa khởi tạo, mạng sâu, một lô: cho thấy gradient biến mất."""
+    import pandas as pd
+
+    X, t = d["X_tr"][: config.B5_BATCH_SIZE], d["t_tr"][: config.B5_BATCH_SIZE]
+    rows = []
+    for activation, init in (("sigmoid", "xavier"), ("tanh", "xavier"), ("relu", "he")):
+        net = MLP([X.shape[1], *config.B5_GRAD_FLOW_LAYERS, 1], hidden=activation, init=init, seed=seed)
+        for l, g in enumerate(net.backward(X, t)["dW"], start=1):
+            rows.append({"kich_hoat": activation, "tang": l, "chuan_gradient_W": float(np.linalg.norm(g))})
+    return pd.DataFrame(rows)
+
+
+def sklearn_comparison(d, seed, hidden_layers, activation, own_row):
+    """B5.5: MLPRegressor cùng kiến trúc và siêu tham số (chỉ để đối chứng).
+
+    sklearn phạt alpha/(2 * số mẫu của lô) * tổng W^2, mạng tự cài phạt l2/2 * tổng W^2, nên alpha = l2 * cỡ lô.
+    """
+    import pandas as pd
+    from sklearn.neural_network import MLPRegressor
+
+    ref = MLPRegressor(
+        hidden_layer_sizes=hidden_layers, activation={"sigmoid": "logistic"}.get(activation, activation),
+        solver="sgd", learning_rate="constant", learning_rate_init=config.B5_LR, momentum=config.B5_MOMENTUM_BETA,
+        nesterovs_momentum=False, alpha=own_row["l2"] * config.B5_BATCH_SIZE, batch_size=config.B5_BATCH_SIZE,
+        max_iter=own_row["epoch_dung_lay_trong_so"], n_iter_no_change=config.B5_EPOCHS, tol=0.0, random_state=seed,
+    )
+    ref.fit(d["X_tr"], d["t_tr"].ravel())
+    mape_tr, mape_va = mape_of(ref.predict, d)
+    common = {"kien_truc": own_row["kien_truc"], "kich_hoat": activation, "l2": own_row["l2"],
+              "so_epoch": own_row["epoch_dung_lay_trong_so"]}
+    return pd.DataFrame([
+        {"cai_dat": "tự cài (NumPy)", **common, "mape_train_pct": own_row["mape_train_pct"],
+         "mape_val_pct": own_row["mape_val_pct"]},
+        {"cai_dat": "sklearn MLPRegressor", **common, "mape_train_pct": mape_tr, "mape_val_pct": mape_va},
+    ])
+
+
+def plot_curves(curves, path):
+    """Hình đường cong học: MSE train (nét liền) và val (nét đứt) theo epoch, mỗi bộ tối ưu một ô."""
+    from matplotlib.figure import Figure
+
+    fig = Figure(figsize=(10, 4), layout="constrained")
+    axes = fig.subplots(1, len(curves), sharey=True)
+    for ax, (name, net) in zip(axes, curves.items()):
+        epochs = range(1, len(net.train_mse) + 1)
+        ax.plot(epochs, net.train_mse, label="train")
+        ax.plot(epochs, net.val_mse, "--", label="val")
+        ax.set_title(name)
+        ax.set_xlabel("epoch")
+        ax.set_yscale("log")
+        ax.legend()
+    axes[0].set_ylabel("MSE (đích đã chuẩn hóa)")
+    fig.savefig(path, dpi=120)
+
+
 def run(seed: int, final: bool = False) -> None:
-    """B5.2: ghi bảng kiểm gradient. Các thí nghiệm B5.3–B5.5 (kiến trúc, khởi tạo, SGD/momentum, L2, đối chứng) thêm ở T013."""
-    table = grad_check_table(seed)
+    """B5.2 (kiểm gradient) và B5.3–B5.5. Mọi so sánh trên tập kiểm định; không mở tập kiểm tra."""
+    import pandas as pd
+
     config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
-    out = config.TABLE_DIR / "5_1_mlp_grad_check.csv"
-    table.to_csv(out, index=False)
-    print(f"B5.2: sai số lớn nhất {table['sai_so_tuong_doi'].max():.2e} (ngưỡng {config.GRAD_CHECK_TOL:.0e}); đã ghi {out.name}")
+    config.FIG_DIR.mkdir(parents=True, exist_ok=True)
+    check = grad_check_table(seed)
+    check.to_csv(config.TABLE_DIR / "5_1_mlp_grad_check.csv", index=False)
+    print(f"B5.2: sai số lớn nhất {check['sai_so_tuong_doi'].max():.2e} (ngưỡng {config.GRAD_CHECK_TOL:.0e})")
+    if not data_prep.RAW_CONTINUOUS.exists():
+        print("B5.3–B5.5: chưa có tệp dữ liệu, bỏ qua.")
+        return
+    d = prepare_data()
+
+    # B5.3: kiến trúc, hàm kích hoạt, khởi tạo (cùng momentum, không L2, không dừng sớm)
+    arch = pd.DataFrame([train_one(d, seed, *cfg)[1] for cfg in config.B5_ARCH_CONFIGS])
+    arch.to_csv(config.TABLE_DIR / "5_2_mlp_kien_truc.csv", index=False, float_format="%.6g")
+    gradient_flow_table(d, seed).to_csv(config.TABLE_DIR / "5_3_mlp_gradient_theo_tang.csv", index=False,
+                                        float_format="%.6g")
+    best_cfg = config.B5_ARCH_CONFIGS[int(arch["mape_val_pct"].idxmin())]  # chọn theo MAPE val
+
+    # B5.4: SGD so với momentum, rồi L2 và dừng sớm trên kiến trúc tốt nhất
+    curves, rows = {}, []
+    for optimizer in ("sgd", "momentum"):
+        curves[optimizer], row = train_one(d, seed, *best_cfg, optimizer=optimizer)
+        rows.append(row)
+    rows += [train_one(d, seed, *best_cfg, l2=l2, patience=config.B5_PATIENCE)[1] for l2 in config.B5_L2_GRID]
+    tune = pd.DataFrame(rows)
+    tune.to_csv(config.TABLE_DIR / "5_4_mlp_toi_uu_l2.csv", index=False, float_format="%.6g")
+    plot_curves(curves, config.FIG_DIR / "5_1_mlp_duong_cong.png")
+
+    # B5.5: đối chứng với cấu hình có MAPE val nhỏ nhất trong bảng 5.4 (momentum)
+    momentum_rows = tune[tune["toi_uu"] == "momentum"]
+    best_row = momentum_rows.loc[momentum_rows["mape_val_pct"].idxmin()].to_dict()
+    compare = sklearn_comparison(d, seed, best_cfg[0], best_cfg[1], best_row)
+    compare.to_csv(config.TABLE_DIR / "5_5_mlp_doi_chung.csv", index=False, float_format="%.6g")
+
+    for table in (arch, tune, compare):
+        print(table.to_string(index=False))

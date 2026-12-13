@@ -1,0 +1,30 @@
+dac_trung,tre_nho_nhat_gio,hop_le,vi_sao
+T2M_toc,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+QV2M_toc,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+TQL_toc,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+W2M_toc,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+T2M_san,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+QV2M_san,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+TQL_san,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+W2M_san,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+T2M_dav,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+QV2M_dav,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+TQL_dav,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+W2M_dav,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+holiday,,True,không dùng phụ tải; lịch biết trước
+school,,True,không dùng phụ tải; lịch biết trước
+tai_tre_336,336,True,trễ 336 giờ >= 240 giờ nên giờ nào trong tuần dự báo cũng đã biết
+tai_tre_504,504,True,trễ 504 giờ >= 240 giờ nên giờ nào trong tuần dự báo cũng đã biết
+tai_tre_672,672,True,trễ 672 giờ >= 240 giờ nên giờ nào trong tuần dự báo cũng đã biết
+tai_tb_3_tre,336,True,trễ 336 giờ >= 240 giờ nên giờ nào trong tuần dự báo cũng đã biết
+tai_dlc_3_tre,336,True,trễ 336 giờ >= 240 giờ nên giờ nào trong tuần dự báo cũng đã biết
+tai_tb_tuan_tre_240,240,True,trễ 240 giờ >= 240 giờ nên giờ nào trong tuần dự báo cũng đã biết
+gio_sin,,True,không dùng phụ tải; lịch biết trước
+gio_cos,,True,không dùng phụ tải; lịch biết trước
+cuoi_tuan,,True,không dùng phụ tải; lịch biết trước
+t_tb,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+cdh_q10,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+cdh_q25,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+cdh_q50,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+cdh_q75,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
+cdh_q90,,True,không dùng phụ tải; thời tiết giả định dự báo hoàn hảo (hạn chế của dữ liệu)
