@@ -158,3 +158,10 @@ B72_B1 = (0.0, 0.0)
 B72_W2 = (0.5, -0.6)
 B72_B2: float = 0.0
 B72_ETA: float = 0.5
+
+# --- B6.3, B6.4 (T020): PCA, LDA, chọn đặc trưng (tạm chốt 14/12/2026) --------------------------------------
+PCA_VAR_THRESHOLD: float = 0.90       # giữ số thành phần nhỏ nhất có phương sai tích lũy đạt ngưỡng này
+LDA_SW_RIDGE: float = 1e-3            # đề B7.3: cộng LDA_SW_RIDGE·I vào S_W khi S_W suy biến
+SELECT_CORR_MAX: float = 0.95         # lọc: trong cặp |r| lớn hơn mức này chỉ giữ một đặc trưng
+SELECT_FILTER_K: int = 10             # lọc: số đặc trưng giữ lại
+SELECT_LASSO_ALPHAS: tuple[float, ...] = (1e-3, 1e-2, 1e-1, 1.0)  # nhúng: lưới α của Lasso, chọn theo MAPE val
