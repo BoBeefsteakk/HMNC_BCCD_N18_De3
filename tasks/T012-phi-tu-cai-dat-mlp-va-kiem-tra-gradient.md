@@ -4,7 +4,7 @@ title: Tự cài đặt MLP và kiểm tra gradient
 phase: P3
 checklist: B5.1,B5.2
 owner: phi
-status: review
+status: done
 due: 07/12/2026
 files: src/mlp.py,src/config.py,tests/test_mlp_phi.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
 depends: -

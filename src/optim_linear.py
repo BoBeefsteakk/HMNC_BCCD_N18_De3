@@ -39,9 +39,10 @@ def mse_l2_loss(w: np.ndarray, X: np.ndarray, y: np.ndarray, lam: float) -> floa
     n = X.shape[0]
     if n == 0:
         return 0.0
-    res = X @ w - y
-    l2 = float(lam) * np.sum(w[:-1] ** 2)
-    return float(0.5 / n * np.dot(res, res) + 0.5 * l2)
+    with np.errstate(over="ignore", invalid="ignore"):
+        res = X @ w - y
+        l2 = float(lam) * np.sum(w[:-1] ** 2)
+        return float(0.5 / n * np.dot(res, res) + 0.5 * l2)
 
 
 def mse_l2_grad(w: np.ndarray, X: np.ndarray, y: np.ndarray, lam: float) -> np.ndarray:
@@ -354,6 +355,188 @@ def save_gd_vs_closed_form_table(
     return df_res
 
 
+def hessian_condition_number(X: np.ndarray, lam: float) -> dict[str, float]:
+    """Tính trị riêng nhỏ/lớn nhất và số điều kiện của Hessian cho OLS và Ridge (B3.3).
+
+    H_ols = (1/n) * X̃ᵀX̃,  H_ridge = H_ols + lam * diag(1, ..., 1, 0).
+    Ngưỡng ổn định lý thuyết của GD theo lô: eta_max_stable = 2 / lambda_max(H_ridge).
+    """
+    X = np.asarray(X, dtype=np.float64)
+    n, d = X.shape
+    H_ols = (X.T @ X) / n
+    I_reg = np.eye(d, dtype=np.float64)
+    I_reg[-1, -1] = 0.0
+    H_ridge = H_ols + float(lam) * I_reg
+
+    eig_ols = np.linalg.eigvalsh(H_ols)
+    eig_ridge = np.linalg.eigvalsh(H_ridge)
+
+    lmin_ols = float(max(eig_ols[0], 0.0))
+    lmax_ols = float(eig_ols[-1])
+    cond_ols = float(lmax_ols / lmin_ols) if lmin_ols > 0.0 else float("inf")
+
+    lmin_ridge = float(eig_ridge[0])
+    lmax_ridge = float(eig_ridge[-1])
+    cond_ridge = float(lmax_ridge / lmin_ridge) if lmin_ridge > 0.0 else float("inf")
+
+    return {
+        "eig_min_ols": lmin_ols,
+        "eig_max_ols": lmax_ols,
+        "cond_ols": cond_ols,
+        "eig_min_ridge": lmin_ridge,
+        "eig_max_ridge": lmax_ridge,
+        "cond_ridge": cond_ridge,
+        "eta_max_stable": float(2.0 / lmax_ridge),
+        "eta_opt": float(2.0 / (lmin_ridge + lmax_ridge)),
+    }
+
+
+def lr_sweep(
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
+    lam: float,
+    etas: tuple[float, ...] | list[float],
+    n_iter: int,
+    label: str,
+    loss_tol: float | None = None,
+    w0: np.ndarray | None = None,
+) -> tuple[list[dict], dict[float, list[float]], dict[str, float], float]:
+    """Quét tốc độ học η cho GD theo lô, phân loại chậm / tốt / dao động / phân kỳ (B3.3)."""
+    tol = config.B3_LOSS_TOL if loss_tol is None else float(loss_tol)
+    h_stats = hessian_condition_number(X_train, lam)
+    lmax = h_stats["eig_max_ridge"]
+
+    w_cf = ridge_closed_form(X_train, y_train, lam)
+    j_star = mse_l2_loss(w_cf, X_train, y_train, lam)
+    target = j_star + tol
+
+    rows: list[dict] = []
+    histories: dict[float, list[float]] = {}
+
+    for eta in etas:
+        eta_f = float(eta)
+        w, hist = gd(X_train, y_train, lam, eta=eta_f, n_iter=n_iter, w0=w0)
+        histories[eta_f] = hist
+
+        factor = 1.0 - eta_f * lmax
+        train_final = mse_l2_loss(w, X_train, y_train, lam)
+        val_final = mse_l2_loss(w, X_val, y_val, lam)
+        upd_reach = updates_to_reach(hist, target)
+
+        diverged = (
+            (len(hist) < n_iter)
+            or (not np.isfinite(train_final))
+            or (train_final > hist[0])
+            or (factor < -1.0)
+        )
+        if diverged:
+            status = "phan_ky"
+        elif factor < 0.0:
+            status = "dao_dong"
+        elif upd_reach is not None:
+            status = "hoi_tu_tot"
+        else:
+            status = "hoi_tu_cham"
+
+        rows.append({
+            "chuan_hoa": label,
+            "eta": eta_f,
+            "he_so_co_lmax": round(factor, 4),
+            "so_buoc_da_chay": len(hist),
+            "train_loss_cuoi": round(train_final, 4) if np.isfinite(train_final) and train_final < 1e12 else float(train_final),
+            "val_loss_cuoi": round(val_final, 4) if np.isfinite(val_final) and val_final < 1e12 else float(val_final),
+            "so_cap_nhat_dat_dich": upd_reach,
+            "trang_thai": status,
+        })
+
+    return rows, histories, h_stats, j_star
+
+
+def plot_lr_sweep(
+    histories_z: dict[float, list[float]],
+    histories_raw: dict[float, list[float]],
+    h_z: dict[str, float],
+    h_raw: dict[str, float],
+    j_star_z: float,
+    j_star_raw: float,
+    path: Path | str,
+) -> None:
+    """Hình 4.4: Quét tốc độ học η theo thang log có và không có chuẩn hóa z-score (B3.3)."""
+    from matplotlib.figure import Figure
+
+    fig = Figure(figsize=(12.2, 4.9), layout="constrained")
+    axes = fig.subplots(1, 2)
+    palette = ["tab:purple", "tab:blue", "tab:green", "tab:orange", "tab:red"]
+    styles = [":", "-.", "-", "--", "-"]
+    cap_y = 1e8
+
+    panels = (
+        (
+            axes[0],
+            histories_z,
+            j_star_z,
+            f"Có chuẩn hóa z-score (κ = {h_z['cond_ridge']:.1f}, η_max = {h_z['eta_max_stable']:.3f})",
+        ),
+        (
+            axes[1],
+            histories_raw,
+            j_star_raw,
+            f"Không z-score (κ = {h_raw['cond_ridge']:.2e}, η_max = {h_raw['eta_max_stable']:.2e})",
+        ),
+    )
+
+    for ax, hists, j_star, title in panels:
+        lmax_panel = h_z["eig_max_ridge"] if ax is axes[0] else h_raw["eig_max_ridge"]
+        for (eta_val, hist), color, ls in zip(hists.items(), palette, styles):
+            arr = np.asarray(hist, dtype=np.float64)
+            finite_mask = np.isfinite(arr) & (arr <= cap_y)
+            steps = np.arange(len(arr))
+            factor = 1.0 - eta_val * lmax_panel
+            # Giữ điểm đầu vượt cap_y để đường phân kỳ vọt thẳng lên mép trên đồ thị
+            if not np.all(finite_mask):
+                first_bad = int(np.argmax(~finite_mask))
+                plot_steps = steps[: first_bad + 1]
+                plot_vals = np.clip(np.where(np.isfinite(arr[: first_bad + 1]), arr[: first_bad + 1], cap_y), 1.0, cap_y)
+                lbl = f"η = {eta_val:g} (phân kỳ)"
+            else:
+                plot_steps = steps
+                plot_vals = arr
+                if factor < 0.0:
+                    lbl = f"η = {eta_val:g} (dao động)"
+                else:
+                    lbl = f"η = {eta_val:g}"
+            ax.plot(plot_steps, plot_vals, label=lbl, color=color, linestyle=ls, linewidth=1.7)
+
+        ax.axhline(j_star, color="black", linestyle=":", linewidth=1.1, label=f"Nghiệm đóng J* = {j_star:.2f}")
+        ax.set_yscale("log")
+        ax.set_ylim(j_star * 0.75, cap_y * 1.4)
+        ax.set_title(title, fontsize=10.5)
+        ax.set_xlabel("Số lần cập nhật trọng số (bước lặp GD)")
+        ax.set_ylabel("Hàm mất mát J(w) (MSE + L2, MWh², thang log)")
+        ax.grid(True, alpha=0.3, which="both")
+        ax.legend(fontsize=8.2, loc="upper right")
+
+    out_path = Path(path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=130)
+
+
+def _save_b33_tables(sweep_rows: list[dict], hessian_rows: list[dict], sweep_path: Path, hessian_path: Path) -> None:
+    import pandas as pd
+
+    df_sweep = pd.DataFrame(sweep_rows)
+    if "so_cap_nhat_dat_dich" in df_sweep.columns:
+        df_sweep["so_cap_nhat_dat_dich"] = df_sweep["so_cap_nhat_dat_dich"].astype("Int64")
+    sweep_path.parent.mkdir(parents=True, exist_ok=True)
+    df_sweep.to_csv(sweep_path, index=False)
+
+    df_hess = pd.DataFrame(hessian_rows)
+    hessian_path.parent.mkdir(parents=True, exist_ok=True)
+    df_hess.to_csv(hessian_path, index=False)
+
+
 def run(seed: int, final: bool = False) -> None:
     """Thí nghiệm B3.1–B3.4: kiểm tra gradient, so sánh GD/SGD/mini-batch/Momentum và nghiệm đóng."""
     from . import data_prep
@@ -529,3 +712,41 @@ def run(seed: int, final: bool = False) -> None:
     tbl_path = config.TABLE_DIR / "4_2_gd_vs_closed_form.csv"
     save_gd_vs_closed_form_table(table_rows, path=tbl_path)
     print(f"B3: Đã lưu bảng {tbl_path}")
+
+    # 5. B3.3 — Quét tốc độ học η theo thang log (có và không z-score) + số điều kiện Hessian
+    X_train_no_z = np.c_[X_train_raw, np.ones(len(X_train_raw))]
+    X_val_no_z = np.c_[X_val_raw, np.ones(len(X_val_raw))]
+
+    etas_z = config.B3_LR_SWEEP_ETAS_ZSCORE
+    etas_raw = config.B3_LR_SWEEP_ETAS_RAW
+
+    rows_z, hists_z, h_z, j_star_z = lr_sweep(
+        X_train, y_train, X_val, y_val, lam=lam, etas=etas_z, n_iter=n_iter, label="zscore", w0=w0
+    )
+    rows_raw, hists_raw, h_raw, j_star_raw = lr_sweep(
+        X_train_no_z, y_train, X_val_no_z, y_val, lam=lam, etas=etas_raw, n_iter=n_iter, label="khong_zscore", w0=w0
+    )
+
+    def _fmt_hess(v: float) -> float:
+        if v == 0.0:
+            return 0.0
+        if abs(v) < 1e-3 or abs(v) >= 1e5:
+            return float(f"{v:.6g}")
+        return round(v, 6)
+
+    hessian_rows = [
+        {"chuan_hoa": "zscore", "lambda": lam, **{k: _fmt_hess(v) for k, v in h_z.items()}},
+        {"chuan_hoa": "khong_zscore", "lambda": lam, **{k: _fmt_hess(v) for k, v in h_raw.items()}},
+    ]
+    sweep_tbl_path = config.TABLE_DIR / "4_4_lr_sweep.csv"
+    hess_tbl_path = config.TABLE_DIR / "4_5_hessian_condition.csv"
+    _save_b33_tables(rows_z + rows_raw, hessian_rows, sweep_tbl_path, hess_tbl_path)
+    print(f"B3.3: Đã lưu bảng {sweep_tbl_path} và {hess_tbl_path}")
+
+    lr_fig_path = config.FIG_DIR / "4_4_lr_sweep.png"
+    plot_lr_sweep(hists_z, hists_raw, h_z, h_raw, j_star_z, j_star_raw, lr_fig_path)
+    print(f"B3.3: Đã lưu hình {lr_fig_path}")
+    print(
+        f"B3.3: Số điều kiện Hessian Ridge — z-score: κ={h_z['cond_ridge']:.2f} (η_max={h_z['eta_max_stable']:.4f}), "
+        f"không z-score: κ={h_raw['cond_ridge']:.2e} (η_max={h_raw['eta_max_stable']:.2e})"
+    )

@@ -1,0 +1,11 @@
+chuan_hoa,eta,he_so_co_lmax,so_buoc_da_chay,train_loss_cuoi,val_loss_cuoi,so_cap_nhat_dat_dich,trang_thai
+zscore,0.001,0.9953,500,262083.9073,307551.322,,hoi_tu_cham
+zscore,0.01,0.9532,500,9533.8689,11522.2275,,hoi_tu_cham
+zscore,0.1,0.5324,500,9486.6085,11089.2214,68,hoi_tu_tot
+zscore,0.42,-0.9639,500,9486.6085,11089.2577,44,dao_dong
+zscore,1.0,-3.6761,268,inf,inf,,phan_ky
+khong_zscore,1e-06,0.9977,500,79751.5948,94123.2173,,hoi_tu_cham
+khong_zscore,1e-05,0.9768,500,11445.784,10987.6218,,hoi_tu_cham
+khong_zscore,0.0001,0.7678,500,10226.0004,10330.967,,hoi_tu_cham
+khong_zscore,0.00085,-0.9739,500,10059.2611,10355.8005,,dao_dong
+khong_zscore,0.001,-1.3223,500,1.4693603763589052e+127,1.6163962043999843e+127,,phan_ky

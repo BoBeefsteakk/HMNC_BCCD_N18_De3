@@ -25,24 +25,27 @@
 | T005 | huan | done | 26/11/2026 | B1.1,B1.3 | [Bài toán nghiệp vụ và EDA](T005-huan-bai-toan-nghiep-vu-va-eda.md) |
 | T011 | viet | done | 26/11/2026 | B4.3 | [Hình lỗi theo epoch của PLA và Pocket](T011-viet-hinh-loi-theo-epoch-cua-pla-va-pocket.md) |
 | T007 | viet | done | 27/11/2026 | B6.1,B6.3 | [Tự cài đặt Fisher score và PCA](T007-viet-tu-cai-dat-fisher-score-va-pca.md) |
-| T008 | huan | todo | 27/11/2026 | TĐ | [Báo cáo tiến độ 2–3 trang](T008-huan-bao-cao-tien-do-2-3-trang.md) |
+| T008 | huan | review | 09/12/2026 | TĐ | [Báo cáo tiến độ 2–3 trang](T008-huan-bao-cao-tien-do-2-3-trang.md) |
 
 ## P3
 
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
-| T018 | viet | todo | 05/12/2026 | B6.1,B6.2 | [Xếp hạng Fisher và đặc trưng mới](T018-viet-xep-hang-fisher-va-dac-trung-moi.md) |
-| T012 | phi | todo | 07/12/2026 | B5.1,B5.2 | [Tự cài đặt MLP và kiểm tra gradient](T012-phi-tu-cai-dat-mlp-va-kiem-tra-gradient.md) |
-| T016 | huan | todo | 07/12/2026 | B3.3,B2.1 | [Thí nghiệm tốc độ học và z-score](T016-huan-thi-nghiem-toc-do-hoc-va-z-score.md) |
-| T014 | phi | todo | 09/12/2026 | B7.2 | [Tính tay mạng 2-2-1](T014-phi-tinh-tay-mang-2-2-1.md) |
-| T019 | viet | todo | 09/12/2026 | B4.2,B4.3 | [Kiểm khả tách và bất biến theo eta](T019-viet-kiem-kha-tach-va-bat-bien-theo-eta.md) |
+| T018 | viet | done | 05/12/2026 | B6.1,B6.2 | [Xếp hạng Fisher và đặc trưng mới](T018-viet-xep-hang-fisher-va-dac-trung-moi.md) |
+| T012 | phi | done | 07/12/2026 | B5.1,B5.2 | [Tự cài đặt MLP và kiểm tra gradient](T012-phi-tu-cai-dat-mlp-va-kiem-tra-gradient.md) |
+| T014 | phi | done | 09/12/2026 | B7.2 | [Tính tay mạng 2-2-1](T014-phi-tinh-tay-mang-2-2-1.md) |
+| T019 | viet | doing | 09/12/2026 | B4.2,B4.3 | [Kiểm khả tách và bất biến theo eta](T019-viet-kiem-kha-tach-va-bat-bien-theo-eta.md) |
+| T016 | huan | done | 10/12/2026 | B3.3,B2.1 | [Thí nghiệm tốc độ học và z-score](T016-huan-thi-nghiem-toc-do-hoc-va-z-score.md) |
 | T017 | huan | todo | 10/12/2026 | B7.1 | [Tính tay một bước GD logistic](T017-huan-tinh-tay-mot-buoc-gd-logistic.md) |
-| T013 | phi | todo | 12/12/2026 | B5.3,B5.4,B5.5 | [Thí nghiệm MLP và đối chứng thư viện](T013-phi-thi-nghiem-mlp-va-doi-chung-thu-vien.md) |
-| T015 | phi | todo | 12/12/2026 | R1 | [Giao thức dự báo không rò rỉ](T015-phi-giao-thuc-du-bao-khong-ro-ri.md) |
+| T024 | phi | done | 10/12/2026 | B1.4 | [Viết mục 1.5 Tiền xử lý và chia dữ liệu](T024-phi-viet-muc-1-5-tien-xu-ly-va-chia-du-lieu.md) |
+| T013 | phi | done | 12/12/2026 | B5.3,B5.4,B5.5 | [Thí nghiệm MLP và đối chứng thư viện](T013-phi-thi-nghiem-mlp-va-doi-chung-thu-vien.md) |
+| T015 | phi | done | 12/12/2026 | R1 | [Giao thức dự báo không rò rỉ](T015-phi-giao-thuc-du-bao-khong-ro-ri.md) |
 | T020 | viet | todo | 12/12/2026 | B6.3,B6.4 | [PCA, LDA và chọn đặc trưng](T020-viet-pca-lda-va-chon-dac-trung.md) |
 | T021 | viet | todo | 12/12/2026 | R4 | [PCA đường ngày và LDA loại ngày](T021-viet-pca-duong-ngay-va-lda-loai-ngay.md) |
 | T022 | viet | todo | 12/12/2026 | B7.1,B7.3 | [Tính tay PLA, PCA và LDA](T022-viet-tinh-tay-pla-pca-va-lda.md) |
 | T023 | viet | todo | 12/12/2026 | B2.1,B2.2 | [Lý thuyết và suy dẫn LDA](T023-viet-ly-thuyet-va-suy-dan-lda.md) |
+| T025 | phi | todo | 14/12/2026 | B2.1 | [Viết mục 2.3 MLP, hàm kích hoạt và lan truyền ngược](T025-phi-viet-muc-2-3-mlp-ham-kich-hoat-va-lan-tr.md) |
+| T026 | phi | todo | 16/12/2026 | B2.1 | [Viết mục 2.5 Các chỉ số đánh giá](T026-phi-viet-muc-2-5-cac-chi-so-danh-gia.md) |
 
 ## P5
 

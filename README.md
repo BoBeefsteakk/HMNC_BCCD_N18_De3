@@ -30,7 +30,7 @@ hoặc `curl -L -o <đích> <url>` vào `data/raw/` (tên tệp đích: `continu
 | `continuous dataset.csv` | 10.524.179 | `ef52f68fc8989d02ff2f2565134014eaf9707318a8389d4022cd38d44656fbce` |
 | `weekly pre-dispatch forecast.csv` | 929.119 | `002a40a01b7d7209ae791bb85d7ad2f9c9b5a49754e30e09258e56805b805dac` |
 
-Ngày tải: 18/11/2026 (tạm, lấy theo ngày sửa tệp trong `data/raw`; chưa ghi lúc tải thật).
+Ngày tải và kiểm khớp SHA-256: 18/11/2026 (ghi nhận theo ngày kiểm khớp kích thước và SHA-256 của cả ba tệp trong `data/raw/` ở T001).
 
 ## Chạy lại toàn bộ kết quả
 ```bash
@@ -144,10 +144,10 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 
 | Phase | Mã | Việc | Người | Điểm | ☐ |
 |---|---|---|---|---|---|
-| P1 | B1.1 | Bài toán nghiệp vụ, chỉ số chính (MAPE) | Huấn | 0,25 | ☐ |
-| P1 | B1.2 | Mô tả dữ liệu, từ điển dữ liệu | Huấn | 0,25 | ☐ |
+| P1 | B1.1 | Bài toán nghiệp vụ, chỉ số chính (MAPE) | Huấn | 0,25 | ☑ |
+| P1 | B1.2 | Mô tả dữ liệu, từ điển dữ liệu | Huấn | 0,25 | ☑ |
 | P1 | B1.4 | Tiền xử lý, chia 209/26/37/14 tuần | Phi | 0,25 | ☑ |
-| P2 | TĐ | Báo cáo tiến độ 2–3 trang (không nộp: −0,5) | Huấn soạn, Phi duyệt | − | ☐ |
+| P2 | TĐ | Báo cáo tiến độ 2–3 trang (không nộp: −0,5) | Huấn soạn, Phi duyệt | − | ☑ |
 | P2 | B1.3 | EDA ≥ 4 hình có nhận xét | Huấn | 0,25 | ☑ |
 | P2 | B3.1 | GD, SGD, mini-batch tự cài đặt | Huấn | 0,5 | ☑ |
 | P2 | B3.2 | Momentum, so với GD | Huấn | 0,25 | ☑ |
@@ -155,22 +155,22 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P2 | B4.1 | PLA, Pocket tự cài đặt | Việt | 0,25 | ☑ |
 | P3 | B2.1 | Lý thuyết (mỗi người viết phần khối mình) | cả nhóm | 0,5 | ☐ |
 | P3 | B2.2 | Suy dẫn LDA hai lớp tự viết | Việt | 0,25 | ☐ |
-| P3 | B3.3 | Thí nghiệm η (≥ 4 giá trị), z-score | Huấn | 0,25 | ☐ |
+| P3 | B3.3 | Thí nghiệm η (≥ 4 giá trị), z-score | Huấn | 0,25 | ☑ |
 | P3 | B4.2 | Kiểm tra khả tách tuyến tính (LP) | Việt | 0,25 | ☐ |
-| P3 | B4.3 | Lỗi theo epoch, ≥ 5 hạt giống | Việt | 0,25 | ☐ |
-| P3 | B5.1 | MLP forward/backward tự cài đặt | Phi | 0,5 | ☐ |
-| P3 | B5.2 | Kiểm tra gradient MLP ≤ 1e-6, ≥ 2 kiến trúc | Phi | 0,25 | ☐ |
-| P3 | B5.3 | Kiến trúc, khởi tạo, kích hoạt | Phi | 0,5 | ☐ |
-| P3 | B5.4 | SGD vs momentum, L2, dừng sớm | Phi | 0,5 | ☐ |
-| P3 | B5.5 | Đối chứng scikit-learn | Phi | 0,25 | ☐ |
-| P3 | B6.1 | Phân tích đặc trưng gốc, Fisher | Việt | 0,25 | ☐ |
-| P3 | B6.2 | ≥ 5 đặc trưng mới (trễ ≥ 240 giờ) | Việt | 0,5 | ☐ |
+| P3 | B4.3 | Lỗi theo epoch, ≥ 5 hạt giống | Việt | 0,25 | ☑ |
+| P3 | B5.1 | MLP forward/backward tự cài đặt | Phi | 0,5 | ☑ |
+| P3 | B5.2 | Kiểm tra gradient MLP ≤ 1e-6, ≥ 2 kiến trúc | Phi | 0,25 | ☑ |
+| P3 | B5.3 | Kiến trúc, khởi tạo, kích hoạt | Phi | 0,5 | ☑ |
+| P3 | B5.4 | SGD vs momentum, L2, dừng sớm | Phi | 0,5 | ☑ |
+| P3 | B5.5 | Đối chứng scikit-learn | Phi | 0,25 | ☑ |
+| P3 | B6.1 | Phân tích đặc trưng gốc, Fisher | Việt | 0,25 | ☑ |
+| P3 | B6.2 | ≥ 5 đặc trưng mới (trễ ≥ 240 giờ) | Việt | 0,5 | ☑ |
 | P3 | B6.3 | PCA tự cài đặt, khớp sklearn 1e-6 | Việt | 0,25 | ☐ |
 | P3 | B6.4 | LDA tự cài đặt, chọn đặc trưng ≥ 2 họ | Việt | 0,25 | ☐ |
 | P3 | B7.1 | Tính tay GD logistic (a: Huấn) và PLA (b: Việt) | Huấn, Việt | 0,25 | ☐ |
-| P3 | B7.2 | Tính tay forward/backward mạng 2–2–1 | Phi | 0,25 | ☐ |
+| P3 | B7.2 | Tính tay forward/backward mạng 2–2–1 | Phi | 0,25 | ☑ |
 | P3 | B7.3 | Tính tay PCA và LDA | Việt | 0,25 | ☐ |
-| P3 | R1 | Giao thức không rò rỉ (bảng độ trễ, thí nghiệm L(h−24), L(h−168)) | Phi | 0,25 | ☐ |
+| P3 | R1 | Giao thức không rò rỉ (bảng độ trễ, thí nghiệm L(h−24), L(h−168)) | Phi | 0,25 | ☑ |
 | P3 | R4 | PCA đồ thị ngày, LDA 3 loại ngày, độ nhạy nhiệt độ | Việt | 0,25 | ☐ |
 | P4 | B4.4 | So perceptron với tuyến tính và MLP, vùng quyết định | Việt | 0,25 | ☐ |
 | P4 | B6.5 | Bảng so sánh gốc / + mới / PCA / chọn đặc trưng | Việt | 0,25 | ☐ |

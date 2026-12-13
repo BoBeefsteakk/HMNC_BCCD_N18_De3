@@ -4,7 +4,7 @@ title: Xếp hạng Fisher và đặc trưng mới
 phase: P3
 checklist: B6.1,B6.2
 owner: viet
-status: review
+status: done
 due: 05/12/2026
 files: src/features.py,tests/test_features_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: -

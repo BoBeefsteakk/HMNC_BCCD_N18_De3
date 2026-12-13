@@ -1,0 +1,5 @@
+kich_ban,hop_le,so_dac_trung,mape_train_pct,mape_val_pct
+sạch,True,29,3.9079,4.5579
+thêm L(h−168),False,30,3.6852,4.4395
+thêm L(h−24),False,30,3.6977,4.2923
+thêm cả hai,False,31,3.5236,4.2021

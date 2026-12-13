@@ -1,0 +1,9 @@
+kien_truc,kich_hoat,khoi_tao,toi_uu,l2,dung_som,so_epoch_chay,epoch_dung_lay_trong_so,epoch_val_tot_nhat,mse_train,mse_val,mape_train_pct,mape_val_pct
+29-32-1,tanh,xavier,momentum,0,False,60,60,50,0.0675874,0.126003,3.28322,4.29982
+29-64-1,tanh,xavier,momentum,0,False,60,60,50,0.0643772,0.128428,3.19461,4.34727
+29-64-32-1,tanh,xavier,momentum,0,False,60,60,17,0.0590624,0.135906,3.06518,4.58642
+29-64-64-32-1,tanh,xavier,momentum,0,False,60,60,32,0.0565653,0.140473,2.99778,4.70028
+29-64-32-1,relu,he,momentum,0,False,60,60,25,0.0616927,0.128847,3.13256,4.38416
+29-64-32-1,sigmoid,xavier,momentum,0,False,60,60,59,0.0759095,0.128839,3.46778,4.34215
+29-64-64-32-1,sigmoid,xavier,momentum,0,False,60,60,60,0.0779847,0.125043,3.51946,4.27871
+29-64-32-1,tanh,zeros,momentum,0,False,60,60,33,1.00003,1.14836,14.4195,13.3999
