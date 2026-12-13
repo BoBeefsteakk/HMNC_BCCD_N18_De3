@@ -4,7 +4,7 @@ title: Tính tay PLA, PCA và LDA
 phase: P3
 checklist: B7.1,B7.3
 owner: viet
-status: todo
+status: doing
 due: 12/12/2026
 files: src/hand_calc_viet.py,tests/test_hand_calc_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: -
@@ -36,7 +36,10 @@ B7.1(b): một epoch PLA trên 6 mẫu. B7.3: PCA 6×2 và LDA hai lớp.
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+**Mã đối chiếu (13/12/2026).** `src/hand_calc_viet.py`: `six_samples` (6 mẫu của `hand_calc.two_feature_samples`, nhãn đổi ±1 bằng 2y − 1, làm tròn 4 chữ số rồi mới tính để khớp tính tay), `pla_epoch_steps` (B7.1b), `pca_6x2`, `lda_6x2` (B7.3), `print_input`, `print_results`. Test `tests/test_hand_calc_viet.py` trên 6 mẫu giả (không phải mẫu Phụ lục A).
+- Hai đặc trưng: `tai_tb_3_tre`, `tai_tre_336` (khớp tin nhắn của Phi). In dữ kiện: `python -m src.hand_calc_viet --input`.
+- **Chưa làm:** Việt tính tay từng bước (đề mục 7: AI không làm thay), rồi mới chạy `python -m src.hand_calc_viet` để đối chiếu ≤ 10⁻⁴.
+- Hỏi Phi: `hand_calc_viet` chưa nằm trong `run_all.py` (file của Phi); cần gắn thì Phi gắn.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 
 ## Ghi chú AI đã dùng
