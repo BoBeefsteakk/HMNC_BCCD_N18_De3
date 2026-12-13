@@ -15,6 +15,9 @@ from __future__ import annotations
 
 import numpy as np
 
+LP_FEASIBLE = 0  # status của scipy.optimize.linprog: tìm được nghiệm (mục tiêu bằng 0 nên nghĩa là hệ khả thi)
+LP_INFEASIBLE = 2  # status của linprog: bài toán vô nghiệm
+
 
 def _check_inputs(X, y):
     """X là ma trận đã mở rộng X̃ (cột 1 ở cuối, do người gọi thêm); y chỉ gồm ±1."""
@@ -98,12 +101,42 @@ def pocket(X, y, max_epochs=100, shuffle=False, seed=0):
 
 
 def check_separable_lp(X, y):
-    raise NotImplementedError("B4: check_separable_lp")
+    """B4.2: tập (X̃, y) có khả tách tuyến tính không, xét bằng bài toán LP khả thi [3, §8.6.1].
+
+    Khả tách (chặt) nghĩa là có w̃ với y_i·x̃_i·w̃ > 0 với mọi i. Tập mẫu hữu hạn nên khi đó lề nhỏ nhất
+    m = min_i y_i·x̃_i·w̃ > 0, và w̃/m thỏa y_i·x̃_i·w̃ >= 1. Ngược lại, thỏa >= 1 thì hiển nhiên > 0.
+    Vậy chỉ cần hỏi hệ bất đẳng thức tuyến tính y_i·x̃_i·w̃ >= 1 (i = 1..n) có nghiệm không. Đưa về dạng
+    linprog A_ub·w̃ <= b_ub: -y_i·x̃_i·w̃ <= -1; hàm mục tiêu bằng 0 (chỉ cần khả thi), w̃ không bị chặn.
+
+    X: ma trận đã mở rộng X̃ (cột 1 ở cuối, như `pla`). Trả True nếu LP khả thi, False nếu LP vô nghiệm.
+    Trạng thái khác (hết số vòng lặp, khó khăn số) thì không kết luận được nên báo lỗi, không đoán.
+    """
+    return _lp_verdict(separability_lp(X, y))
+
+
+def _lp_verdict(res):
+    """Đọc kết quả linprog: khả thi -> True, vô nghiệm -> False, trạng thái khác -> báo lỗi."""
+    if res.status == LP_FEASIBLE:
+        return True
+    if res.status == LP_INFEASIBLE:
+        return False
+    raise RuntimeError(f"linprog không kết luận được (status {res.status}): {res.message}")
+
+
+def separability_lp(X, y):
+    """Giải LP khả thi của `check_separable_lp` và trả nguyên kết quả linprog (để ghi trạng thái vào bảng 4.6)."""
+    from scipy.optimize import linprog
+
+    X, y = _check_inputs(X, y)
+    d = X.shape[1]
+    A_ub = -(y[:, None] * X)  # hàng i: -y_i·x̃_i
+    b_ub = -np.ones(len(y))
+    return linprog(np.zeros(d), A_ub=A_ub, b_ub=b_ub, bounds=[(None, None)] * d, method="highs")
 
 
 def run(seed: int, final: bool = False) -> None:
-    """Thí nghiệm B4: lỗi theo epoch (B4.3, T011, bảng/hình 4_1) và bất biến theo η (B4.3, T019, bảng 4_3).
-    Khả tách bằng LP (B4.2) và vùng quyết định (B4.4) chưa làm.
+    """Thí nghiệm B4: khả tách bằng LP (B4.2, T019, bảng 4_6), lỗi theo epoch (B4.3, T011, bảng/hình 4_1)
+    và bất biến theo η (B4.3, T019, bảng 4_3). So sánh với tuyến tính và MLP (B4.4) chưa làm.
 
     Dữ liệu: chỉ train, bỏ tuần khởi động; nhãn ±1 "giờ cao điểm" (ngưỡng từ train); 12 biến thời tiết.
     Không đọc val/test nên `final` không đổi gì. `seed` không dùng: thí nghiệm lặp lấy hạt giống từ config.get_run_seeds().
@@ -122,14 +155,21 @@ def run(seed: int, final: bool = False) -> None:
     X = train.loc[learn, config.WEATHER_COLS].to_numpy(dtype=np.float64)
     y = y_all[learn]
 
+    config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    config.FIG_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"B4.2: kiểm khả tách bằng LP khả thi trên train ({len(y)} giờ, {X.shape[1]} biến thời tiết + hệ số tự do)")
+    lp_table = separability_table(X, y)
+    lp_path = config.TABLE_DIR / "4_6_kha_tach_lp.csv"
+    lp_table.to_csv(lp_path, index=False)
+    print(lp_table.to_string(index=False))
+    print(f"đã ghi {lp_path.relative_to(config.ROOT)}")
+
     seeds = config.get_run_seeds()
     max_epochs = config.PERCEPTRON_MAX_EPOCHS
     print(f"B4.3: train {len(y)} giờ, {int(np.sum(y == 1))} giờ cao điểm (+1); {X.shape[1]} biến thời tiết; "
           f"tối đa {max_epochs} epoch; hạt giống khi xáo: {seeds}")
     runs = epoch_error_runs(X, y, seeds, max_epochs)
 
-    config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
-    config.FIG_DIR.mkdir(parents=True, exist_ok=True)
     table = epoch_error_table(runs, len(y))
     table_path = config.TABLE_DIR / "4_1_pla_pocket_epoch_error.csv"
     fig_path = config.FIG_DIR / "4_1_pla_pocket_epoch_error.png"
@@ -224,6 +264,36 @@ def epoch_error_table(runs, n):
             "pocket_ti_le_loi_tb_pct": 100.0 * pocket_last.mean() / n,
             "pla_so_lan_ve_0_loi": int(np.sum(pla_last == 0)),
             "pla_so_epoch_da_chay_tb": r["pla_epochs"].mean(),
+        })
+    return pd.DataFrame(rows)
+
+
+# --- B4.2 (T019): khả tách tuyến tính bằng LP ----------------------------------------------------------
+def separability_table(X, y):
+    """Bảng 4.6: kết quả LP khả thi của `check_separable_lp` trên train, với dữ liệu gốc và z-score.
+
+    X: đặc trưng CHƯA mở rộng của tập học (z-score khớp trên chính X). Z-score là biến đổi affine khả nghịch
+    nên không đổi tính khả tách; chạy cả hai để thấy kết luận không phụ thuộc thang đo (và LP giải ổn ở cả hai).
+    Mỗi dòng: kích thước bài toán, trạng thái và thông báo của linprog, kết luận khả tách.
+    """
+    import pandas as pd
+
+    X = np.asarray(X, dtype=np.float64)
+    mean, std = _zscore_fit(X)
+    inputs = {"goc": X, "zscore": (X - mean) / std}
+    rows = []
+    for variant in DATA_VARIANTS:
+        Xa = np.c_[inputs[variant], np.ones(len(X))]  # x̃ = (x, 1)
+        res = separability_lp(Xa, y)
+        rows.append({
+            "du_lieu": variant,
+            "n_mau": len(y),
+            "n_mau_cao_diem": int(np.sum(y == 1)),
+            "so_an_w": Xa.shape[1],
+            "so_rang_buoc": len(y),
+            "lp_status": res.status,
+            "lp_thong_bao": res.message,
+            "kha_tach": _lp_verdict(res),
         })
     return pd.DataFrame(rows)
 

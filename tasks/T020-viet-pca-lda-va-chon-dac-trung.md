@@ -4,7 +4,7 @@ title: PCA, LDA và chọn đặc trưng
 phase: P3
 checklist: B6.3,B6.4
 owner: viet
-status: todo
+status: doing
 due: 12/12/2026
 files: src/features.py,tests/test_features_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: T018
@@ -39,7 +39,17 @@ Hình và bảng PCA (đối chiếu sklearn); tự cài LDA hai lớp và đa l
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+**LDA (13/12/2026, xong mã).** Trong `src/features.py`: `lda_two_class` (giải S_W·w = m1 − m0, ‖w‖ = 1, lớp "1" là nhãn lớn hơn nên với ±1 là w ∝ S_W⁻¹(m+ − m−)), `lda_multiclass` (S_B·w = λ·S_W·w qua làm trắng S_W^(−1/2), trả W dạng (d, k), mỗi cột một hướng, k ≤ C − 1), `_class_stats`, `_unit_sign`. S_W suy biến thì báo lỗi (xem điểm 3 bên dưới).
+- Test: `test_b6_lda_two_class_*` trong `tests/test_interfaces.py` hết SKIP; `tests/test_features_viet.py` thêm ví dụ tính tay 2×2 (w = (2, −1)/√5), dấu theo lớp +1, S_W suy biến, so với `scipy.linalg.eigh(S_B, S_W)`, LDA đa lớp k = 1 trùng hai lớp.
+
+**PCA (13/12/2026, xong bảng và hình).** PCA trên 12 biến thời tiết, z-score theo train (34.440 giờ, bỏ tuần khởi động), trong `run` của features: Bảng 3.5 (`pca_variance_table`), Bảng 3.6 (`pca_loading_table`), Hình 3.2 (`plot_pca_variance`), `reconstruction_error`. Lệnh `python run_all.py --only features` (7 s); bảng 3.1–3.4 không đổi.
+- Trị riêng khớp sklearn, sai lệch lớn nhất 2,7·10⁻¹⁵. Tỉ lệ tích lũy: k = 2 là 62,4 %, k = 3 là 77,3 %, k = 4 là 85,0 %, k = 5 là 90,1 %, k = 6 là 93,8 %. Sai số tái tạo đo trực tiếp trùng (n − 1)/n · tổng trị riêng bị bỏ.
+- Diễn giải thành phần qua loadings (Bảng 3.6): Việt tự viết.
+
+**Còn dở, cần Phi chốt thông số (chưa có trong `src/config.py`, mình không tự đặt):**
+1. Ngưỡng chọn k cho PCA theo tỉ lệ tích lũy. Đề xuất 0,90, khi đó k = 5.
+2. Chọn đặc trưng ≥ 2 họ trên 29 cột của `evaluate.model_tables` (đích phụ tải, mô hình ridge B3, MAPE trên val). Đề xuất: lọc = Fisher/|r| với đích, bỏ một biến trong cặp |r| > 0,95, giữ 10 biến; bọc = SFS tiến với ridge, dừng khi MAPE val không giảm; nhúng = L1 (Lasso), lưới α (1e-3, 1e-2, 1e-1, 1), chọn α theo MAPE val.
+3. ε cộng vào S_W khi suy biến: đề B7.3 ghi 10⁻³·I. Đề xuất thêm `LDA_SW_RIDGE = 1e-3` vào config; hiện `_class_stats` báo lỗi thay vì tự cộng.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 
 ## Ghi chú AI đã dùng

@@ -4,7 +4,7 @@ title: Tính tay PLA, PCA và LDA
 phase: P3
 checklist: B7.1,B7.3
 owner: viet
-status: todo
+status: doing
 due: 12/12/2026
 files: src/hand_calc_viet.py,tests/test_hand_calc_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: -
@@ -36,7 +36,11 @@ B7.1(b): một epoch PLA trên 6 mẫu. B7.3: PCA 6×2 và LDA hai lớp.
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+**Mã đối chiếu (13/12/2026).** `src/hand_calc_viet.py`: `six_samples` (6 mẫu của `hand_calc.two_feature_samples`, nhãn đổi ±1 bằng 2y − 1, làm tròn 4 chữ số rồi mới tính để khớp tính tay), `pla_epoch_steps` (B7.1b), `pca_6x2`, `lda_6x2` (B7.3), `print_input`, `print_results`. Test `tests/test_hand_calc_viet.py` trên 6 mẫu giả (không phải mẫu Phụ lục A).
+- Hai đặc trưng: `tai_tb_3_tre`, `tai_tre_336` (khớp tin nhắn của Phi). In dữ kiện: `python -m src.hand_calc_viet --input`.
+- **Tính tay (Việt, 13/12/2026):** PLA một epoch, PCA 6×2, LDA hai lớp; tính xong mới chạy `python -m src.hand_calc_viet` để đối chiếu. Mọi số khớp mã đến 4 chữ số, trừ g ở bước 6 của PLA: tay −0,7930, mã −0,7929 (giá trị đúng −0,79294988, lệch 5·10⁻⁵ ≤ 10⁻⁴, do làm tròn). Phụ lục A ghi −0,7929.
+- PLA: chỉ bước 1 cập nhật (g = 0 coi là sai); bước 2–6 đều đúng, w̃ cuối epoch = (2,0197; 2,0429; 1). PCA: λ = (2,9689; 0,0091), PC1 giải thích 99,69 %. LDA: det(S_W) = 0,0158 > 0 nên không cần cộng 10⁻³·I; w = (0,9984; −0,0572).
+- Hỏi Phi: `hand_calc_viet` chưa nằm trong `run_all.py` (file của Phi); cần gắn thì Phi gắn.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 
 ## Ghi chú AI đã dùng

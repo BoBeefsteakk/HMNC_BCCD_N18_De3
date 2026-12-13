@@ -7,7 +7,7 @@ sklearn.decomposition.PCA chỉ để ĐỐI CHỨNG (trị riêng khớp thư v
 Giao diện (tests/test_interfaces.py kiểm):
   pca(X, k) -> dict(mean, components[k, d], eigvals[k], explained_ratio[k])      # hiệp phương sai chia n-1
   lda_two_class(X, y) -> w                                                       # w ∝ S_W^{-1}(m1 - m0), chuẩn hóa ||w|| = 1
-  lda_multiclass(X, y, k) -> W                                                   # S_W^{-1} S_B, cho 3 loại ngày ở R4
+  lda_multiclass(X, y, k) -> W[d, k]                                             # S_W^{-1} S_B, mỗi cột một hướng; 3 loại ngày ở R4
   fisher_score(x, y) -> float                                                    # tiêu chí Fisher từng đặc trưng (B6.1)
 Đặc trưng mới (>= 5, B6.2): trễ hợp lệ >= 240 giờ (xem src/guards.py), trung bình/độ lệch chuẩn trượt theo tuần,
 lịch (sin/cos giờ, thứ, cuối tuần, lễ, kỳ học), thời tiết (T trung bình 3 thành phố, CDH = max(0, T - Tref), giờ x T).
@@ -63,12 +63,77 @@ def pca(X, k):
     }
 
 
+def _class_stats(X, y):
+    """Các lớp (giá trị nhãn tăng dần), trung bình từng lớp m_c và ma trận tán xạ trong lớp
+    S_W = Σ_c Σ_{i thuộc c} (x_i − m_c)(x_i − m_c)ᵀ (tổng, không chia số mẫu; chia thì chỉ đổi tỉ lệ, hướng w không đổi).
+    S_W suy biến (đặc trưng cộng tuyến, ít mẫu hơn số chiều) thì báo lỗi: đề B7.3 cho cộng 10⁻³·I, nhưng hằng số này
+    chưa có trong config.py nên không tự đặt ở đây.
+    """
+    X = np.asarray(X, dtype=np.float64)
+    y = np.asarray(y).ravel()
+    if X.ndim != 2 or X.shape[0] != y.shape[0]:
+        raise ValueError(f"X phải có dạng (n, d) và khớp len(y); nhận {X.shape} và {y.shape}")
+    classes = np.unique(y)
+    means = np.array([X[y == c].mean(axis=0) for c in classes])
+    S_W = np.zeros((X.shape[1], X.shape[1]))
+    for c, m in zip(classes, means):
+        Xc = X[y == c] - m
+        S_W += Xc.T @ Xc
+    if np.linalg.matrix_rank(S_W) < X.shape[1]:
+        raise np.linalg.LinAlgError("S_W suy biến: bỏ đặc trưng cộng tuyến, hoặc cộng ε·I (cần hằng số ε trong config.py)")
+    return classes, means, S_W
+
+
+def _unit_sign(V):
+    """Chuẩn hóa từng CỘT của V về độ dài 1, rồi đổi dấu để phần tử có trị tuyệt đối lớn nhất dương (như `pca`)."""
+    V = V / np.linalg.norm(V, axis=0)
+    biggest = np.argmax(np.abs(V), axis=0)
+    return V * np.sign(V[biggest, np.arange(V.shape[1])])
+
+
 def lda_two_class(X, y):
-    raise NotImplementedError("B6: lda_two_class")
+    """LDA hai lớp (Fisher): w ∝ S_W⁻¹(m1 − m0), chuẩn hóa ‖w‖ = 1.
+
+    X: (n, d) KHÔNG có cột 1. y: hai giá trị bất kỳ (±1 hoặc {0, 1}); lớp "1" là giá trị LỚN hơn, nên với nhãn ±1
+    thì w ∝ S_W⁻¹(m+ − m−) và chiếu z = x·w của lớp +1 có trung bình lớn hơn lớp −1.
+    w làm cực đại J(w) = (wᵀ(m1 − m0))² / (wᵀ S_W w); giải S_W·w = m1 − m0 (không nghịch đảo tường minh).
+    Dấu của w giữ theo m1 − m0 (không theo quy ước véc tơ riêng), vì hướng này có ý nghĩa: chiếu lớn hơn = lớp 1.
+    """
+    classes, means, S_W = _class_stats(X, y)
+    if classes.size != 2:
+        raise ValueError(f"lda_two_class cần đúng 2 lớp; nhận {classes.size}")
+    w = np.linalg.solve(S_W, means[1] - means[0])
+    return w / np.linalg.norm(w)
 
 
 def lda_multiclass(X, y, k):
-    raise NotImplementedError("B6: lda_multiclass")
+    """LDA nhiều lớp: k hướng chiếu đầu tiên của bài toán trị riêng tổng quát S_B·w = λ·S_W·w (tức S_W⁻¹S_B·w = λ·w).
+
+    X: (n, d) KHÔNG có cột 1; y: C lớp bất kỳ. S_B = Σ_c n_c (m_c − m)(m_c − m)ᵀ, m là trung bình chung.
+    S_B có hạng tối đa C − 1 nên chỉ có tối đa C − 1 hướng có λ > 0: yêu cầu 1 <= k <= min(C − 1, d).
+    Giải bằng làm trắng: S_W = U·Λ·Uᵀ, P = S_W^(−1/2) = U·Λ^(−1/2)·Uᵀ; M = P·S_B·P đối xứng nên eigh cho trị riêng thực;
+    véc tơ riêng v của M cho w = P·v thỏa S_B·w = λ·S_W·w (thay vào là thấy).
+    Trả về W có dạng (d, k): mỗi CỘT là một hướng, xếp theo λ giảm dần; chiếu dữ liệu: Z = X @ W.
+    Mỗi cột chuẩn hóa ‖w‖ = 1 và đổi dấu để phần tử có trị tuyệt đối lớn nhất dương (dấu của véc tơ riêng tùy ý).
+    """
+    X = np.asarray(X, dtype=np.float64)
+    classes, means, S_W = _class_stats(X, y)
+    y = np.asarray(y).ravel()
+    d = X.shape[1]
+    if not 1 <= k <= min(classes.size - 1, d):
+        raise ValueError(f"k phải trong [1, {min(classes.size - 1, d)}] (C − 1 = {classes.size - 1}, d = {d}); nhận {k}")
+
+    m = X.mean(axis=0)
+    S_B = np.zeros((d, d))
+    for c, mc in zip(classes, means):
+        diff = (mc - m)[:, None]
+        S_B += np.sum(y == c) * (diff @ diff.T)
+
+    lam_w, U = np.linalg.eigh(S_W)  # S_W đối xứng xác định dương (đã kiểm hạng đủ) nên lam_w > 0
+    P = U @ np.diag(lam_w ** -0.5) @ U.T
+    lam, V = np.linalg.eigh(P @ S_B @ P)
+    order = np.argsort(lam)[::-1][:k]
+    return _unit_sign(P @ V[:, order])
 
 
 def fisher_score(x, y):
@@ -97,6 +162,7 @@ def fisher_score(x, y):
 
 def run(seed: int, final: bool = False) -> None:
     """B6.1 + B6.2 (T018): Fisher và tương quan của đặc trưng gốc; đặc trưng mới và Fisher của chúng.
+    B6.3 (T020): PCA 12 biến thời tiết (bảng 3.5, 3.6, hình 3.2).
 
     Chỉ đọc train. Nhãn ±1 "giờ cao điểm" với ngưỡng tính trên cả 209 tuần train (như bảng 4.1), rồi bỏ
     `config.WARMUP_WEEKS` tuần khởi động: các tuần này chỉ làm lịch sử cho đặc trưng trễ. Không đọc val/test nên
@@ -145,10 +211,26 @@ def run(seed: int, final: bool = False) -> None:
     fig_path = config.FIG_DIR / "3_1_tuong_quan_dac_trung_goc.png"
     plot_correlation(corr, fig_path)
 
+    # B6.3 (T020): PCA trên 12 biến thời tiết, z-score theo train (4 đại lượng khác đơn vị: °C, kg/kg, l/m², m/s)
+    weather = orig[config.WEATHER_COLS].to_numpy(dtype=np.float64)
+    Zw = (weather - weather.mean(axis=0)) / weather.std(axis=0)
+    pca_var = pca_variance_table(Zw)
+    pca_load = pca_loading_table(Zw, config.WEATHER_COLS)
+    pca_paths = {config.TABLE_DIR / "3_5_pca_phuong_sai.csv": pca_var,
+                 config.TABLE_DIR / "3_6_pca_loadings.csv": pca_load}
+    for path, table in pca_paths.items():
+        table.to_csv(path, index=table is pca_load, float_format="%.6g")
+    pca_fig = config.FIG_DIR / "3_2_pca_phuong_sai.png"
+    plot_pca_variance(pca_var, pca_fig)
+    outputs.update(pca_paths)
+
     print(f"B6.1/B6.2: train {len(y)} giờ (bỏ {config.WARMUP_WEEKS} tuần khởi động), {int(np.sum(y == 1))} giờ cao điểm (+1)")
     print(t1.to_string(index=False))
     print(t3[["ten", "tre_nho_nhat_gio", "fisher", "dac_trung_lien_quan", "fisher_lien_quan"]].to_string(index=False))
-    for path in [*outputs, fig_path]:
+    print(f"B6.3: PCA 12 biến thời tiết (z-score theo train), {len(Zw)} giờ")
+    print(pca_var.to_string(index=False))
+    print(pca_load.iloc[:, :3].to_string())
+    for path in [*outputs, fig_path, pca_fig]:
         print(f"đã ghi {path.relative_to(config.ROOT)}")
 
 
@@ -338,4 +420,72 @@ def plot_correlation(corr, path):
     ax.set_yticks(range(len(labels)), labels, fontsize=8)
     ax.set_title("Tương quan Pearson giữa các đặc trưng gốc (train, bỏ tuần khởi động)")
     fig.colorbar(im, ax=ax, label="Hệ số tương quan r (không đơn vị)")
+    fig.savefig(path, dpi=120)
+
+
+# --- B6.3 (T020): PCA trên biến thời tiết ------------------------------------------------------------
+def reconstruction_error(Z, res, k):
+    """Sai số tái tạo trung bình mỗi mẫu khi giữ k thành phần: (1/n)·Σ_i ‖z_i − ẑ_i‖²,
+    với ẑ = mean + ((z − mean)·Vₖᵀ)·Vₖ, Vₖ là k hàng đầu của res["components"] (res = pca(Z, d), đủ d thành phần).
+    Lý thuyết: bằng (n − 1)/n · tổng các trị riêng bị bỏ (từ k + 1 đến d).
+    """
+    Zc = Z - res["mean"]
+    V = res["components"][:k]
+    return float(np.mean(np.sum((Zc - Zc @ V.T @ V) ** 2, axis=1)))
+
+
+def pca_variance_table(Z):
+    """Bảng 3.5: với mỗi số thành phần k = 1..d: trị riêng thứ k (tự cài và sklearn), tỉ lệ phương sai giải thích,
+    tỉ lệ tích lũy, sai số tái tạo khi giữ k thành phần (đo trực tiếp và theo công thức trị riêng).
+    Z: dữ liệu đã chuẩn hóa (n, d). sklearn chỉ để đối chứng trị riêng (B6.3: khớp đến 1e-6).
+    """
+    import pandas as pd
+    from sklearn.decomposition import PCA
+
+    n, d = Z.shape
+    res = pca(Z, d)
+    ref = PCA(n_components=d).fit(Z).explained_variance_
+    cum = np.cumsum(res["explained_ratio"])
+    return pd.DataFrame({
+        "k": np.arange(1, d + 1),
+        "tri_rieng": res["eigvals"],
+        "tri_rieng_sklearn": ref,
+        "sai_lech_sklearn": np.abs(res["eigvals"] - ref),
+        "ti_le_phuong_sai": res["explained_ratio"],
+        "ti_le_tich_luy": cum,
+        "sai_so_tai_tao": [reconstruction_error(Z, res, k) for k in range(1, d + 1)],
+        "sai_so_tai_tao_cong_thuc": [(n - 1) / n * res["eigvals"][k:].sum() for k in range(1, d + 1)],
+    })
+
+
+def pca_loading_table(Z, names):
+    """Bảng 3.6: loadings, mỗi CỘT là một thành phần (PC1..PCd), mỗi hàng một biến; đọc dấu và độ lớn để diễn giải."""
+    import pandas as pd
+
+    res = pca(Z, Z.shape[1])
+    return pd.DataFrame(res["components"].T, index=list(names),
+                        columns=[f"PC{j + 1}" for j in range(Z.shape[1])])
+
+
+def plot_pca_variance(table, path):
+    """Hình 3.2: trái, tỉ lệ phương sai giải thích (cột) và tích lũy (đường) theo thành phần; phải, sai số tái tạo theo k."""
+    from matplotlib.figure import Figure
+
+    k = table["k"].to_numpy()
+    fig = Figure(figsize=(11, 4.2), layout="constrained")
+    ax1, ax2 = fig.subplots(1, 2)
+    ax1.bar(k, 100 * table["ti_le_phuong_sai"], color="tab:blue", label="Từng thành phần")
+    ax1.plot(k, 100 * table["ti_le_tich_luy"], "o-", color="tab:red", label="Tích lũy")
+    ax1.set_xticks(k)
+    ax1.set_xlabel("Thành phần chính thứ k")
+    ax1.set_ylabel("Phương sai giải thích (%)")
+    ax1.set_title("Phương sai giải thích, 12 biến thời tiết (z-score, train)")
+    ax1.grid(alpha=0.3)
+    ax1.legend()
+    ax2.plot(k, table["sai_so_tai_tao"], "o-", color="tab:green")
+    ax2.set_xticks(k)
+    ax2.set_xlabel("Số thành phần giữ lại k")
+    ax2.set_ylabel("Sai số tái tạo TB mỗi mẫu (đơn vị z-score²)")
+    ax2.set_title("Sai số tái tạo theo k")
+    ax2.grid(alpha=0.3)
     fig.savefig(path, dpi=120)
