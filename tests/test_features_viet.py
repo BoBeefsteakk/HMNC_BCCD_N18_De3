@@ -156,3 +156,105 @@ def test_make_new_features_columns_match_info():
     tref = ft.tref_grid(ft.t_mean(_toy_df()), config.TREF_QUANTILES)
     new = ft.make_new_features(_toy_df(), tref)
     assert list(new.columns) == list(ft.new_feature_info(config.TREF_QUANTILES))
+
+
+# --- T020: LDA hai lớp và nhiều lớp (B6.4) --------------------------------------------------------------
+def _lda_hand_example():
+    # Lớp 0: (0,0), (2,2) -> m0 = (1,1), tán xạ [[2,2],[2,2]]
+    # Lớp 1: (3,0), (3,2) -> m1 = (3,1), tán xạ [[0,0],[0,2]]
+    # S_W = [[2,2],[2,4]], S_W⁻¹ = 1/4·[[4,-2],[-2,2]], m1 − m0 = (2,0) -> S_W⁻¹(m1 − m0) = (2,-1) -> w = (2,-1)/√5
+    X = np.array([[0.0, 0.0], [2.0, 2.0], [3.0, 0.0], [3.0, 2.0]])
+    y = np.array([-1, -1, 1, 1])
+    return X, y
+
+
+def test_lda_two_class_matches_hand_calculation():
+    X, y = _lda_hand_example()
+    w = ft.lda_two_class(X, y)
+    assert np.allclose(w, np.array([2.0, -1.0]) / np.sqrt(5.0))
+    assert np.linalg.norm(w) == pytest.approx(1.0)
+
+
+def test_lda_two_class_sign_points_to_larger_label_and_coding_does_not_matter():
+    X, y = _lda_hand_example()
+    w = ft.lda_two_class(X, y)
+    z = X @ w
+    assert z[y == 1].mean() > z[y == -1].mean()  # chiếu lớn hơn = lớp +1
+    assert np.allclose(w, ft.lda_two_class(X, (y + 1) // 2))  # nhãn {0,1} cho cùng w
+
+
+def test_lda_two_class_raises_on_singular_within_scatter():
+    X, y = _lda_hand_example()
+    X = np.c_[X, 2.0 * X[:, 0]]  # cột thứ 3 cộng tuyến -> S_W suy biến
+    with pytest.raises(np.linalg.LinAlgError):
+        ft.lda_two_class(X, y)
+
+
+def _three_blobs(n=60, seed=5):
+    rng = np.random.default_rng(seed)
+    centers = np.array([[0.0, 0.0, 0.0], [3.0, 1.0, 0.0], [0.0, 3.0, 1.0]])
+    X = np.vstack([rng.normal(c, [1.0, 2.0, 0.5], size=(n, 3)) for c in centers])
+    return X, np.repeat([0, 1, 2], n)
+
+
+def _scatter(X, y):
+    m = X.mean(0)
+    S_W, S_B = np.zeros((X.shape[1],) * 2), np.zeros((X.shape[1],) * 2)
+    for c in np.unique(y):
+        Xc = X[y == c]
+        S_W += (Xc - Xc.mean(0)).T @ (Xc - Xc.mean(0))
+        S_B += len(Xc) * np.outer(Xc.mean(0) - m, Xc.mean(0) - m)
+    return S_W, S_B
+
+
+def test_lda_multiclass_solves_generalized_eigenproblem_like_scipy():
+    from scipy.linalg import eigh
+
+    X, y = _three_blobs()
+    W = ft.lda_multiclass(X, y, 2)
+    assert W.shape == (3, 2)
+    assert np.allclose(np.linalg.norm(W, axis=0), 1.0)
+    S_W, S_B = _scatter(X, y)
+    lam_ref, V_ref = eigh(S_B, S_W)  # tham chiếu độc lập: trị riêng tổng quát tăng dần
+    lam_ref, V_ref = lam_ref[::-1][:2], V_ref[:, ::-1][:, :2]
+    for j in range(2):
+        w = W[:, j]
+        lam = (w @ S_B @ w) / (w @ S_W @ w)  # thương Rayleigh tổng quát
+        assert lam == pytest.approx(lam_ref[j], rel=1e-9)
+        assert np.allclose(S_B @ w, lam * S_W @ w, atol=1e-8 * np.linalg.norm(S_B))
+        v = V_ref[:, j] / np.linalg.norm(V_ref[:, j])
+        assert abs(w @ v) == pytest.approx(1.0, abs=1e-9)  # cùng hướng, có thể khác dấu
+
+
+def test_lda_multiclass_with_two_classes_matches_two_class_direction():
+    X, y = _three_blobs()
+    keep = y < 2
+    W = ft.lda_multiclass(X[keep], y[keep], 1)
+    w = ft.lda_two_class(X[keep], y[keep])
+    assert abs(float(W[:, 0] @ w)) == pytest.approx(1.0, abs=1e-9)
+
+
+def test_lda_multiclass_rejects_k_above_c_minus_1():
+    X, y = _three_blobs()
+    with pytest.raises(ValueError):
+        ft.lda_multiclass(X, y, 3)  # 3 lớp -> tối đa 2 hướng
+
+
+# --- T020: bảng PCA (B6.3) -------------------------------------------------------------------------------
+def test_pca_variance_table_matches_sklearn_and_reconstruction_formula():
+    rng = np.random.default_rng(7)
+    Z = rng.normal(size=(120, 4)) @ rng.normal(size=(4, 4))
+    t = ft.pca_variance_table(Z)
+    assert list(t["k"]) == [1, 2, 3, 4]
+    assert (t["sai_lech_sklearn"] < 1e-6).all()
+    assert t["ti_le_tich_luy"].iloc[-1] == pytest.approx(1.0)
+    assert np.allclose(t["sai_so_tai_tao"], t["sai_so_tai_tao_cong_thuc"], atol=1e-10)
+    assert t["sai_so_tai_tao"].iloc[-1] == pytest.approx(0.0, abs=1e-10)  # giữ đủ d thành phần thì tái tạo đúng
+    assert np.all(np.diff(t["sai_so_tai_tao"]) <= 1e-12)  # thêm thành phần thì sai số không tăng
+
+
+def test_pca_loading_table_columns_are_unit_and_orthogonal():
+    rng = np.random.default_rng(8)
+    Z = rng.normal(size=(50, 3)) @ rng.normal(size=(3, 3))
+    L = ft.pca_loading_table(Z, ["a", "b", "c"]).to_numpy()
+    assert np.allclose(L.T @ L, np.eye(3), atol=1e-10)

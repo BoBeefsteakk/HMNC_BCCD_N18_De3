@@ -14,3 +14,6 @@ Cuối kỳ Phi tổng hợp các bảng truy vết cá nhân thành Phụ lục
 | Bảng 3.3 | `results/tables/3_3_cap_tuong_quan_dac_trung_goc.csv` | `src/features.py` (`run` → `correlation_pairs`) | T018 | Mọi cặp đặc trưng gốc xếp theo |r| giảm dần, để tìm nhóm dư thừa |
 | Bảng 3.4 | `results/tables/3_4_dac_trung_moi.csv` | `src/features.py` (`run` → `new_feature_table`) | T018 | Đặc trưng mới: tên, công thức, ý nghĩa, trễ nhỏ nhất, Tref (CDH), Fisher của đặc trưng mới và của đặc trưng liên quan trước biến đổi |
 | Hình 3.1 | `results/figures/3_1_tuong_quan_dac_trung_goc.png` | `src/features.py` (`run` → `plot_correlation`) | T018 | Bản đồ nhiệt tương quan Pearson của 15 đặc trưng gốc trên train |
+| Bảng 3.5 | `results/tables/3_5_pca_phuong_sai.csv` | `src/features.py` (`run` → `pca_variance_table`) | T020 | PCA 12 biến thời tiết (z-score theo train): trị riêng tự cài và sklearn, tỉ lệ phương sai và tích lũy, sai số tái tạo theo k (đo trực tiếp và theo trị riêng) |
+| Bảng 3.6 | `results/tables/3_6_pca_loadings.csv` | `src/features.py` (`run` → `pca_loading_table`) | T020 | Loadings của 12 thành phần chính trên 12 biến thời tiết, để diễn giải thành phần |
+| Hình 3.2 | `results/figures/3_2_pca_phuong_sai.png` | `src/features.py` (`run` → `plot_pca_variance`) | T020 | Phương sai giải thích từng thành phần và tích lũy; sai số tái tạo theo số thành phần giữ lại k |
