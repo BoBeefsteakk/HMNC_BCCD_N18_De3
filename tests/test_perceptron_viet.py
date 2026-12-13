@@ -185,6 +185,10 @@ def test_check_separable_lp_xor_is_not_separable():
     y = np.array([-1.0, -1.0, 1.0, 1.0])
     assert pc.check_separable_lp(np.c_[X, np.ones(4)], y) is False
 
+    # Mở rộng thêm đặc trưng tương tác x1 * x2 -> XOR trở nên khả tách tuyến tính trong R^3
+    X_xor_phi = np.c_[X, X[:, 0] * X[:, 1], np.ones(4)]
+    assert pc.check_separable_lp(X_xor_phi, y) is True
+
 
 def test_check_separable_lp_agrees_with_pla_convergence():
     # Khả tách thì PLA về 0 lỗi (định lý hội tụ); LP phải nói True ở cùng dữ liệu
