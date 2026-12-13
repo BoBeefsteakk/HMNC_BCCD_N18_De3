@@ -4,7 +4,7 @@ title: Thí nghiệm tốc độ học và z-score
 phase: P3
 checklist: B3.3,B2.1
 owner: huan
-status: review
+status: done
 due: 10/12/2026
 files: src/optim_linear.py,tests/test_optim_linear_huan.py,results/tables,results/figures,docs/trace_huan.md
 depends: -
