@@ -161,3 +161,42 @@ def test_eta_invariance_table_rows_and_values():
     last = [pc.pla(Xa, y, E, True, s)[1][-1] for s in seeds]
     row = table[(table["du_lieu"] == "goc") & (table["thu_tu"] == "xao") & (table["eta"] == 7.0)].iloc[0]
     assert np.isclose(row["pla_loi_cuoi_tb"], np.mean(last)) and np.isclose(row["pla_loi_cuoi_dlc"], np.std(last, ddof=1))
+
+
+# --- T019: khả tách bằng LP (B4.2) -----------------------------------------------------------------------
+def test_check_separable_lp_true_on_separable_data():
+    X, y = _separable()
+    Xa = np.c_[X, np.ones(len(X))]
+    assert pc.check_separable_lp(Xa, y) is True
+    # LP khả thi thì nghiệm của nó tách đúng mọi mẫu với lề >= 1 (sai số giải số rất nhỏ)
+    w = pc.separability_lp(Xa, y).x
+    assert np.min(y * (Xa @ w)) >= 1 - 1e-7 and _errors(w, Xa, y) == 0
+
+
+def test_check_separable_lp_false_when_labels_flipped():
+    X, y = _nonseparable()
+    assert pc.check_separable_lp(X, y) is False
+    assert pc.separability_lp(X, y).status == pc.LP_INFEASIBLE
+
+
+def test_check_separable_lp_xor_is_not_separable():
+    # XOR: ví dụ kinh điển không khả tách tuyến tính
+    X = np.array([[0.0, 0.0], [1.0, 1.0], [0.0, 1.0], [1.0, 0.0]])
+    y = np.array([-1.0, -1.0, 1.0, 1.0])
+    assert pc.check_separable_lp(np.c_[X, np.ones(4)], y) is False
+
+
+def test_check_separable_lp_agrees_with_pla_convergence():
+    # Khả tách thì PLA về 0 lỗi (định lý hội tụ); LP phải nói True ở cùng dữ liệu
+    X, y = _separable()
+    Xa = np.c_[X, np.ones(len(X))]
+    _, errs = pc.pla(Xa, y, max_epochs=500)
+    assert errs[-1] == 0 and pc.check_separable_lp(Xa, y)
+
+
+def test_separability_table_rows():
+    X, y = _nonseparable()
+    table = pc.separability_table(X[:, :-1], y)  # separability_table tự thêm cột 1
+    assert list(table["du_lieu"]) == list(pc.DATA_VARIANTS)
+    assert (table["kha_tach"] == False).all() and (table["lp_status"] == pc.LP_INFEASIBLE).all()  # noqa: E712
+    assert (table["so_an_w"] == X.shape[1]).all() and (table["n_mau"] == len(y)).all()

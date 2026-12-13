@@ -74,3 +74,5 @@ Cột `Người` ghi `Phi`, `Huấn` hoặc `Việt`; cột `Task` ghi mã task 
 | 11/12/2026 | Claude Code (claude-sonnet-5-5) | D | Hướng dẫn công thức từng bước và kiểm từng số Phi tính cho B7.2, đối chiếu với mã | `tasks/T014-phi-tinh-tay-mang-2-2-1.md` | Phi | T014 |
 | 11/12/2026 | Claude Code (claude-sonnet-5-5) | D | Giải thích và hỏi tự kiểm hiểu các hàm R1 | `tasks/T015-phi-giao-thuc-du-bao-khong-ro-ri.md` | Phi | T015 |
 | 11/12/2026 | Claude Code (claude-sonnet-5-5) | D | Giải thích và hỏi tự kiểm hiểu các hàm B5.3–B5.5 | `tasks/T013-phi-thi-nghiem-mlp-va-doi-chung-thu-vien.md` | Phi | T013 |
+| 13/12/2026 | Claude Code (claude-opus-5-5) | M | Viết kiểm khả tách bằng LP khả thi và bảng 4.6, thêm vào `run`; test (khả tách, lật nhãn, XOR, khớp PLA hội tụ) | `src/perceptron.py` (`check_separable_lp`, `separability_lp`, `_lp_verdict`, `separability_table`, `run`), `tests/test_perceptron_viet.py` | Việt | T019 |
+| 13/12/2026 | Claude Code (claude-opus-5-5) | D | Rà tình trạng các task trễ hạn T019–T023, soạn nháp tin nhắn trả lời Phi | `tasks/T019-viet-kiem-kha-tach-va-bat-bien-theo-eta.md` | Việt | T019 |

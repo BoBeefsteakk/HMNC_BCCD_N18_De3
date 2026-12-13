@@ -49,7 +49,11 @@ Cài `check_separable_lp` (LP khả thi bằng `scipy.optimize.linprog`) trên t
 - Mọi lần chạy có cả dãy lỗi theo epoch trùng η = 1; sai lệch lớn nhất ‖w̃_η/η − w̃_1‖_∞ / ‖w̃_1‖_∞ ≤ 9,8·10⁻¹⁴ (làm tròn số thực); 0 mẫu đổi dấu g.
 - Bảng 4.1 chạy lại ra y hệt bản cũ. Test `test_eta_invariance_table_rows_and_values`; dòng Bảng 4.3 trong `docs/trace_viet.md`. `python -m pytest`: 123 passed, 3 skipped.
 
-**Còn dở:** `check_separable_lp` và bảng `results/tables/4_*` (B4.2).
+**Khả tách bằng LP, Bảng 4.6 (13/12/2026, xong mã).** `check_separable_lp(X̃, y)` giải bài toán khả thi y_i·x̃_i·w̃ ≥ 1 với mọi i [3, §8.6.1] (`scipy.optimize.linprog`, HiGHS, mục tiêu 0, w̃ không chặn). Khả tách chặt tương đương hệ này có nghiệm, vì chia w̃ cho lề nhỏ nhất. Status 0 trả True, status 2 (vô nghiệm) trả False, status khác thì báo lỗi, không đoán. Hàm phụ: `separability_lp`, `_lp_verdict`, `separability_table`; `run` ghi `results/tables/4_6_kha_tach_lp.csv` trước bảng 4.1.
+- Train 34.440 giờ (3.507 giờ +1), 12 biến thời tiết + hệ số tự do (13 ẩn, 34.440 ràng buộc): LP **vô nghiệm** ở cả dữ liệu gốc và z-score (status 2, HiGHS "Infeasible", khoảng 1 s mỗi lần). Kết luận: train **không khả tách tuyến tính**. Khớp bảng 4.1: PLA không lần nào về 0 lỗi sau 50 epoch, Pocket còn khoảng 3.250–3.500 lỗi.
+- Test (`tests/test_perceptron_viet.py`): dữ liệu khả tách cho True và nghiệm LP có lề ≥ 1; lật nhãn cho False; XOR cho False; khớp với PLA hội tụ; các cột của bảng 4.6.
+- Số bảng 4.6 vì 4.4 và 4.5 đã là của Huấn; Phi đổi số khi ghép thì báo mình.
+- `python -m pytest`: 165 passed, 0 skipped.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 Tự kiểm hiểu (model hỏi): _pla_steps | qua | 04/12/2026
 Tự kiểm hiểu (model hỏi): eta_invariance_table | qua | 07/12/2026
