@@ -4,7 +4,7 @@ title: Lý thuyết và suy dẫn LDA
 phase: P3
 checklist: B2.1,B2.2
 owner: viet
-status: todo
+status: doing
 due: 12/12/2026
 files: docs/trace_viet.md
 depends: -
@@ -36,6 +36,9 @@ Tự viết lý thuyết perceptron/PLA/Pocket, PCA, LDA, chọn đặc trưng (
 
 ## Kết quả (người làm điền)
 (Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+- 14/12: xong mục 2.2 (Perceptron, PLA, Pocket, kiểm khả tách LP), công thức (2.9)–(2.15); file Word `Chuong_2_2_Perceptron_Viet.docx` trên Drive nhóm (thư mục Việt). Báo Phi: 2.3 đánh tiếp từ (2.16).
+- Còn dở: mục 2.4 (Fisher, PCA, LDA, chọn đặc trưng) và suy dẫn B2.2(d) (tự viết).
+- Hỏi Phi: cả chương dùng w hay w̃ (2.1 dùng w); trùng ký hiệu ở 2.4: m₀/m₁ với m (mini-batch), λ (trị riêng) với λ (L2).
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 
 ## Ghi chú AI đã dùng
