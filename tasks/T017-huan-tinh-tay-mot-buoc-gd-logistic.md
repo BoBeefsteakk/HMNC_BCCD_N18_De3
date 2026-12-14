@@ -4,7 +4,7 @@ title: Tính tay một bước GD logistic
 phase: P3
 checklist: B7.1
 owner: huan
-status: review
+status: done
 due: 10/12/2026
 files: src/hand_calc_huan.py,tests/test_hand_calc_huan.py,results/tables,results/figures,docs/trace_huan.md
 depends: -
