@@ -6,7 +6,7 @@ checklist: B4.4
 owner: phi
 status: todo
 due: 17/12/2026
-files: src/compare.py,src/config.py,tests/test_compare_phi.py,run_all.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
+files: src/evaluate.py,src/config.py,tests/test_evaluate_phi.py,run_all.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
 depends: T013
 ---
 # T027 — So sánh perceptron với tuyến tính và MLP

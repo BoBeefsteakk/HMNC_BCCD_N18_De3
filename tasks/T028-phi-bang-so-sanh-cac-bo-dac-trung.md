@@ -6,7 +6,7 @@ checklist: B6.5
 owner: phi
 status: todo
 due: 18/12/2026
-files: src/compare.py,src/config.py,tests/test_compare_phi.py,run_all.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
+files: src/evaluate.py,src/config.py,tests/test_evaluate_phi.py,run_all.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
 depends: T020,T013
 ---
 # T028 — Bảng so sánh các bộ đặc trưng
