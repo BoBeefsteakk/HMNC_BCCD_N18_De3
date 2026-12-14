@@ -3,10 +3,10 @@ id: T028
 title: Bảng so sánh các bộ đặc trưng
 phase: P4
 checklist: B6.5
-owner: viet
+owner: phi
 status: todo
-due: 17/12/2026
-files: src/features.py,tests/test_features_viet.py,results/tables,results/figures,docs/trace_viet.md
+due: 18/12/2026
+files: src/compare.py,src/config.py,tests/test_compare_phi.py,run_all.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
 depends: T020,T013
 ---
 # T028 — Bảng so sánh các bộ đặc trưng
@@ -17,7 +17,7 @@ depends: T020,T013
 Cùng một mô hình (tuyến tính và MLP) trên (i) đặc trưng gốc, (ii) gốc + mới, (iii) k thành phần chính, (iv) sau chọn đặc trưng.
 
 ## Đầu vào cần đọc
-- `TEAM.md`, `docs/VIET.md`, `docs/CONVENTIONS.md`, `src/config.py`
+- `TEAM.md`, `docs/PHI.md`, `docs/CONVENTIONS.md`, `src/config.py`
 - `docs/CHECKLIST.md` (dòng B6.5), `docs/BAOCAO_DAN_Y.md`
 
 ## Không được làm
@@ -28,7 +28,7 @@ Cùng một mô hình (tuyến tính và MLP) trên (i) đặc trưng gốc, (ii
 
 ## Xong khi
 - Bảng trên val, cùng chỉ số, có độ lệch chuẩn hoặc khoảng tin cậy.
-- `python -m pytest` không có test đỏ; mỗi hình/bảng có một dòng trong `docs/trace_<tên>.md`.
+- `python -m pytest` không có test đỏ; mỗi hình/bảng có một dòng trong `docs/trace_phi.md`.
 
 ## Tôi giải thích được
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).

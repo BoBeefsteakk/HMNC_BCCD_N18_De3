@@ -3,10 +3,10 @@ id: T027
 title: So sánh perceptron với tuyến tính và MLP
 phase: P4
 checklist: B4.4
-owner: viet
+owner: phi
 status: todo
 due: 17/12/2026
-files: src/perceptron.py,tests/test_perceptron_viet.py,results/tables,results/figures,docs/trace_viet.md
+files: src/compare.py,src/config.py,tests/test_compare_phi.py,run_all.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
 depends: T013
 ---
 # T027 — So sánh perceptron với tuyến tính và MLP
@@ -17,7 +17,7 @@ depends: T013
 So perceptron/Pocket với mô hình tuyến tính (B3) và MLP (B5) trên val; vẽ vùng quyết định trên 2 đặc trưng.
 
 ## Đầu vào cần đọc
-- `TEAM.md`, `docs/VIET.md`, `docs/CONVENTIONS.md`, `src/config.py`
+- `TEAM.md`, `docs/PHI.md`, `docs/CONVENTIONS.md`, `src/config.py`
 - `docs/CHECKLIST.md` (dòng B4.4), `docs/BAOCAO_DAN_Y.md`
 
 ## Không được làm
@@ -28,7 +28,7 @@ So perceptron/Pocket với mô hình tuyến tính (B3) và MLP (B5) trên val; 
 
 ## Xong khi
 - Bảng so sánh trên val và hình vùng quyết định; giải thích qua hàm mất mát perceptron.
-- `python -m pytest` không có test đỏ; mỗi hình/bảng có một dòng trong `docs/trace_<tên>.md`.
+- `python -m pytest` không có test đỏ; mỗi hình/bảng có một dòng trong `docs/trace_phi.md`.
 
 ## Tôi giải thích được
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
