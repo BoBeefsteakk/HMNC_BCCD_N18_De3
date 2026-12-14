@@ -5,7 +5,7 @@ phase: P5
 checklist: HS
 owner: huan
 status: todo
-due: 22/12/2026
+due: 20/12/2026
 files: docs/BAOCAO_DAN_Y.md,docs/trace_huan.md
 depends: T009
 ---

@@ -5,7 +5,7 @@ phase: P3
 checklist: B7.1,B7.3
 owner: viet
 status: doing
-due: 12/12/2026
+due: 16/12/2026
 files: src/hand_calc_viet.py,tests/test_hand_calc_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: -
 ---
