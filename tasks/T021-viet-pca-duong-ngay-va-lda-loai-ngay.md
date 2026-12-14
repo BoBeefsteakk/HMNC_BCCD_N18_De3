@@ -5,7 +5,7 @@ phase: P3
 checklist: R4
 owner: viet
 status: todo
-due: 12/12/2026
+due: 16/12/2026
 files: src/features.py,tests/test_features_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: T020
 ---
