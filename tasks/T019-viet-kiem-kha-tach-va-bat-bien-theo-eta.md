@@ -4,7 +4,7 @@ title: Kiểm khả tách và bất biến theo eta
 phase: P3
 checklist: B4.2,B4.3
 owner: viet
-status: review
+status: done
 due: 09/12/2026
 files: src/perceptron.py,tests/test_perceptron_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: -

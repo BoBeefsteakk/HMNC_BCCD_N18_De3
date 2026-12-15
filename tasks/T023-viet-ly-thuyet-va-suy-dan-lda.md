@@ -5,7 +5,7 @@ phase: P3
 checklist: B2.1,B2.2
 owner: viet
 status: doing
-due: 12/12/2026
+due: 16/12/2026
 files: docs/trace_viet.md
 depends: -
 ---

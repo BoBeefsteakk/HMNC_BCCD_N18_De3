@@ -5,7 +5,7 @@ phase: P5
 checklist: B10.1
 owner: huan
 status: todo
-due: 20/12/2026
+due: 19/12/2026
 files: docs/BAOCAO_DAN_Y.md,docs/trace_huan.md
 depends: T008
 ---
