@@ -2,6 +2,8 @@
 
 Bổ sung cho tests/test_interfaces.py (test_b6_*), không thay thế.
 """
+import warnings
+
 import numpy as np
 import pytest
 
@@ -183,10 +185,22 @@ def test_lda_two_class_sign_points_to_larger_label_and_coding_does_not_matter():
     assert np.allclose(w, ft.lda_two_class(X, (y + 1) // 2))  # nhãn {0,1} cho cùng w
 
 
-def test_lda_two_class_raises_on_singular_within_scatter():
+def test_lda_two_class_adds_ridge_and_warns_on_singular_within_scatter():
     X, y = _lda_hand_example()
     X = np.c_[X, 2.0 * X[:, 0]]  # cột thứ 3 cộng tuyến -> S_W suy biến
-    with pytest.raises(np.linalg.LinAlgError):
+    with pytest.warns(RuntimeWarning, match="suy biến"):
+        w = ft.lda_two_class(X, y)
+    # Tính lại độc lập: S_W của ví dụ tay mở rộng cho cột 3 = 2·cột 1, rồi cộng ridge (đề B7.3).
+    Xc = np.vstack([X[y == c] - X[y == c].mean(axis=0) for c in (-1, 1)])
+    S_W = Xc.T @ Xc + config.LDA_SW_RIDGE * np.eye(3)
+    expected = np.linalg.solve(S_W, X[y == 1].mean(axis=0) - X[y == -1].mean(axis=0))
+    assert np.allclose(w, expected / np.linalg.norm(expected))
+
+
+def test_lda_two_class_no_warning_when_within_scatter_is_full_rank():
+    X, y = _lda_hand_example()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # có cảnh báo nào là test đỏ
         ft.lda_two_class(X, y)
 
 

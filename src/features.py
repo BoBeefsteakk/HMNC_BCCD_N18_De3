@@ -15,6 +15,8 @@ Mọi thống kê dùng để tạo đặc trưng chỉ tính trên train.
 """
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 
 from . import config
@@ -66,8 +68,8 @@ def pca(X, k):
 def _class_stats(X, y):
     """Các lớp (giá trị nhãn tăng dần), trung bình từng lớp m_c và ma trận tán xạ trong lớp
     S_W = Σ_c Σ_{i thuộc c} (x_i − m_c)(x_i − m_c)ᵀ (tổng, không chia số mẫu; chia thì chỉ đổi tỉ lệ, hướng w không đổi).
-    S_W suy biến (đặc trưng cộng tuyến, ít mẫu hơn số chiều) thì báo lỗi: đề B7.3 cho cộng 10⁻³·I, nhưng hằng số này
-    chưa có trong config.py nên không tự đặt ở đây.
+    S_W suy biến (đặc trưng cộng tuyến, ít mẫu hơn số chiều) thì cộng config.LDA_SW_RIDGE·I theo đề B7.3 và phát
+    cảnh báo, để người chạy biết w đã đổi vì ridge (đề yêu cầu "nêu rõ").
     """
     X = np.asarray(X, dtype=np.float64)
     y = np.asarray(y).ravel()
@@ -79,8 +81,12 @@ def _class_stats(X, y):
     for c, m in zip(classes, means):
         Xc = X[y == c] - m
         S_W += Xc.T @ Xc
-    if np.linalg.matrix_rank(S_W) < X.shape[1]:
-        raise np.linalg.LinAlgError("S_W suy biến: bỏ đặc trưng cộng tuyến, hoặc cộng ε·I (cần hằng số ε trong config.py)")
+    d = X.shape[1]
+    rank = np.linalg.matrix_rank(S_W)
+    if rank < d:
+        warnings.warn(f"S_W suy biến (hạng {rank} < {d}): cộng {config.LDA_SW_RIDGE:g}·I vào S_W", RuntimeWarning,
+                      stacklevel=3)
+        S_W = S_W + config.LDA_SW_RIDGE * np.eye(d)
     return classes, means, S_W
 
 
@@ -129,7 +135,7 @@ def lda_multiclass(X, y, k):
         diff = (mc - m)[:, None]
         S_B += np.sum(y == c) * (diff @ diff.T)
 
-    lam_w, U = np.linalg.eigh(S_W)  # S_W đối xứng xác định dương (đã kiểm hạng đủ) nên lam_w > 0
+    lam_w, U = np.linalg.eigh(S_W)  # S_W đối xứng xác định dương (suy biến thì _class_stats đã cộng ridge) nên lam_w > 0
     P = U @ np.diag(lam_w ** -0.5) @ U.T
     lam, V = np.linalg.eigh(P @ S_B @ P)
     order = np.argsort(lam)[::-1][:k]
