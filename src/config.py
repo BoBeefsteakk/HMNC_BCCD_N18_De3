@@ -165,3 +165,7 @@ LDA_SW_RIDGE: float = 1e-3            # đề B7.3: cộng LDA_SW_RIDGE·I vào 
 SELECT_CORR_MAX: float = 0.95         # lọc: trong cặp |r| lớn hơn mức này chỉ giữ một đặc trưng
 SELECT_FILTER_K: int = 10             # lọc: số đặc trưng giữ lại
 SELECT_LASSO_ALPHAS: tuple[float, ...] = (1e-3, 1e-2, 1e-1, 1.0)  # nhúng: lưới α của Lasso, chọn theo MAPE val
+
+# --- B6.5 (T028): so sánh bộ đặc trưng, cùng mô hình, cùng train/val (16/12/2026) --------------------------------
+B65_MLP_CONFIG = ((64, 64, 32), "sigmoid", "xavier")  # cấu hình MLP có MAPE val nhỏ nhất ở bảng 5.4 (momentum, L2 = 0)
+B65_LC_FRACTIONS: tuple[float, ...] = (0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0)  # đường cong học: phần tuần train gần val nhất
