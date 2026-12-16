@@ -58,7 +58,7 @@ Hình và bảng PCA (đối chiếu sklearn); tự cài LDA hai lớp và đa l
 - 24 cột cộng lại bằng 24 nên S_W suy biến: đã cộng 1e-3·I (dòng `sw_cong_ridge`). Đối chiếu: bỏ một cột giờ thì S_W không suy biến, λ₁ = 8,04, val 0,896 (lệch 3 ngày); ridge có ảnh hưởng nhẹ, không bằng 0.
 - Test: `tests/test_features_viet.py` thêm 6 test (SFS chọn đúng cột thật, đường MAPE giảm ngặt, mô hình rỗng = trung bình train; Lasso α lớn giữ ít cột hơn; nhãn loại ngày với cờ lễ lệch 1 giờ; λ khớp `scipy.linalg.eigh(S_B, S_W)`; phân loại trung bình gần nhất). `python -m pytest`: 176 qua, không SKIP.
 - Chưa merge `origin/main` vào nhánh: merge xung đột ở `docs/ai_usage_log.md` (dòng T020 15/12 của Việt và dòng T028 của Phi cùng thêm sau một dòng). Theo TEAM.md mục 4, mình dừng, chưa tự giải.
-Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
+- Tự kiểm hiểu (model hỏi): `_class_stats` | qua | 16/12/2026 (3 câu: chia S_W cho n có đổi w không, khi S_W suy biến thì sao, qua sau khi trả lời lại theo mã; vì sao S_W của bảng 3.10 chỉ hạng 23 dù có 1.463 ngày; cộng 1e-3·I làm gì với trị riêng và vì sao phải nêu rõ. Sửa nhỏ: thêm `S_W = S_W / len(y)` trước `rank`, đoán trước đúng 2 test đỏ (ridge mạnh lên 4 lần; λ phóng đại 180 lần), chạy khớp, đã trả lại)
 
 ## Ghi chú AI đã dùng
 Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".
