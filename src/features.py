@@ -237,6 +237,7 @@ def run(seed: int, final: bool = False) -> None:
         print(f"đã ghi {path.relative_to(config.ROOT)}")
 
     run_selection()
+    run_r4()
 
 
 # --- B6.1 / B6.2 (T018): đặc trưng gốc, đặc trưng mới ---------------------------------------------
@@ -599,10 +600,19 @@ def day_profiles(df):
         raise ValueError("có ngày thiếu giờ; cần đủ 24 giờ mỗi ngày")
     P = table.to_numpy(dtype=np.float64)
     P = P / P.mean(axis=1, keepdims=True)
-    holiday = (df.groupby(day)["holiday"].sum() > _HOURS_PER_DAY / 2).reindex(table.index).to_numpy()
-    weekend = table.index.day_of_week >= _FIRST_WEEKEND_DAY
-    label = np.where(holiday, 2, np.where(weekend, 1, 0))
+    label = day_types(df).reindex(table.index).to_numpy()
     return P, label
+
+
+def day_types(df):
+    """Loại ngày của từng ngày lịch trong `df` (Series, chỉ số là ngày): 0 = làm việc, 1 = cuối tuần, 2 = lễ.
+    Quy tắc như `day_profiles`: lễ khi cờ `holiday` bật ở quá nửa số giờ trong ngày; lễ ưu tiên hơn cuối tuần."""
+    import pandas as pd
+
+    day = df[config.TIME_COL].dt.normalize()
+    holiday = df.groupby(day)["holiday"].sum() > _HOURS_PER_DAY / 2
+    weekend = holiday.index.day_of_week >= _FIRST_WEEKEND_DAY
+    return pd.Series(np.where(holiday, 2, np.where(weekend, 1, 0)), index=holiday.index)
 
 
 def _between_scatter(X, y, classes, means):
@@ -635,6 +645,21 @@ def nearest_mean_predict(Z_train, y_train, Z_other):
     return classes[np.argmin(dist, axis=1)]
 
 
+def lda_day_type_fit(train, val, k=2):
+    """LDA 3 loại ngày trên `day_profiles`: W, λ và trung bình lớp học trên train; dự đoán cho train và val.
+    Trả dict: W, lambda, ridge (S_W có phải cộng ridge không), y_train, y_val, pred_train, pred_val."""
+    P_tr, y_tr = day_profiles(train)
+    P_va, y_va = day_profiles(val)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", RuntimeWarning)
+        W = lda_multiclass(P_tr, y_tr, k)
+        lam = lda_eigvals(P_tr, y_tr, W)
+    Z_tr, Z_va = P_tr @ W, P_va @ W
+    return {"W": W, "lambda": lam, "ridge": any("suy biến" in str(w.message) for w in caught),
+            "y_train": y_tr, "y_val": y_va,
+            "pred_train": nearest_mean_predict(Z_tr, y_tr, Z_tr), "pred_val": nearest_mean_predict(Z_tr, y_tr, Z_va)}
+
+
 def lda_day_type_table(train, val, k=2):
     """Bảng 3.10: LDA 3 loại ngày trên véc tơ hình dạng 24 giờ (`day_profiles`), k = 2 = C − 1 hướng; W và trung
     bình lớp học trên train, độ chính xác đo trên val. Trả bảng dạng dài (chi_so, gia_tri, ghi_chu).
@@ -645,16 +670,9 @@ def lda_day_type_table(train, val, k=2):
     """
     import pandas as pd
 
-    P_tr, y_tr = day_profiles(train)
-    P_va, y_va = day_profiles(val)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", RuntimeWarning)
-        W = lda_multiclass(P_tr, y_tr, k)
-        lam = lda_eigvals(P_tr, y_tr, W)
-    ridge = any("suy biến" in str(w.message) for w in caught)
-    Z_tr, Z_va = P_tr @ W, P_va @ W
-    pred_tr = nearest_mean_predict(Z_tr, y_tr, Z_tr)
-    pred_va = nearest_mean_predict(Z_tr, y_tr, Z_va)
+    fit = lda_day_type_fit(train, val, k)
+    y_tr, y_va, pred_tr, pred_va = fit["y_train"], fit["y_val"], fit["pred_train"], fit["pred_val"]
+    lam, ridge = fit["lambda"], fit["ridge"]
 
     rows = [("so_huong_k", k, "C − 1 với C = 3 loại ngày")]
     for j, value in enumerate(lam, start=1):
@@ -689,4 +707,195 @@ def run_selection():
     print(sel[["ho", "cach_chay", "so_dac_trung", "mape_val_pct", "hoi_tu", "duoc_chon"]].to_string(index=False))
     print(lda.to_string(index=False))
     for p in paths:
+        print(f"đã ghi {p.relative_to(config.ROOT)}")
+
+
+# --- R4 (T021): đồ thị phụ tải ngày, ma trận nhầm lẫn LDA, độ nhạy theo nhiệt độ ------------------------------
+_R4_N_PC = 3  # đề R4: diễn giải 2–3 thành phần đầu của PCA đường ngày
+
+
+def daily_pca_tables(P, label, k=_R4_N_PC):
+    """PCA trên các véc tơ 24 giờ đã chia trung bình ngày (P từ `day_profiles` của TRAIN). Không z-score: 24 cột
+    cùng đơn vị (tỉ số so với trung bình ngày) nên chỉ trừ trung bình. Trả:
+      thanh_phan: mỗi giờ một dòng; ho_so_tb (đường ngày trung bình) và hệ số của PC1..PCk theo giờ
+      phuong_sai: mỗi thành phần một dòng; trị riêng, tỉ lệ, tích lũy, điểm chiếu trung bình theo từng loại ngày
+      scores: điểm chiếu (số ngày, k) để vẽ
+    Tổng mỗi hàng của P bằng 24 nên trị riêng nhỏ nhất bằng 0 (hướng (1, …, 1)); tỉ lệ vẫn tính trên tổng mọi trị riêng.
+    """
+    import pandas as pd
+
+    res = pca(P, P.shape[1])
+    comps = res["components"][:k]
+    scores = (P - res["mean"]) @ comps.T
+    names = [f"PC{j + 1}" for j in range(k)]
+    thanh_phan = pd.DataFrame({"gio": np.arange(P.shape[1]), "ho_so_tb": res["mean"],
+                               **{n: comps[j] for j, n in enumerate(names)}})
+    cum = np.cumsum(res["explained_ratio"])
+    rows = []
+    for j, n in enumerate(names):
+        row = {"thanh_phan": n, "tri_rieng": res["eigvals"][j], "ti_le_phuong_sai": res["explained_ratio"][j],
+               "ti_le_tich_luy": cum[j]}
+        for c, day_name in enumerate(DAY_TYPES):
+            row[f"diem_tb_{day_name.replace(' ', '_')}"] = scores[label == c, j].mean()
+        rows.append(row)
+    return thanh_phan, pd.DataFrame(rows), scores
+
+
+def plot_daily_pca(thanh_phan, phuong_sai, scores, label, path):
+    """Hình: trái, PC1..PCk vẽ dạng đường 24 giờ; phải, điểm chiếu PC1–PC2 của từng ngày train tô theo loại ngày."""
+    from matplotlib.figure import Figure
+
+    fig = Figure(figsize=(11, 4.2), layout="constrained")
+    ax1, ax2 = fig.subplots(1, 2)
+    for _, row in phuong_sai.iterrows():
+        n = row["thanh_phan"]
+        ax1.plot(thanh_phan["gio"], thanh_phan[n], "o-", ms=3, label=f"{n} ({100 * row['ti_le_phuong_sai']:.1f} %)")
+    ax1.axhline(0, color="grey", lw=0.8)
+    ax1.set_xticks(thanh_phan["gio"][::2])
+    ax1.set_xlabel("Giờ trong ngày")
+    ax1.set_ylabel("Hệ số của thành phần (véc tơ riêng đơn vị)")
+    ax1.set_title("Thành phần chính của đường tải ngày (train)")
+    ax1.grid(alpha=0.3)
+    ax1.legend()
+    for c, day_name in enumerate(DAY_TYPES):
+        m = label == c
+        ax2.scatter(scores[m, 0], scores[m, 1], s=8, alpha=0.5, label=f"{day_name} ({m.sum()} ngày)")
+    ax2.set_xlabel("Điểm chiếu PC1")
+    ax2.set_ylabel("Điểm chiếu PC2")
+    ax2.set_title("Ngày train trên mặt phẳng PC1–PC2")
+    ax2.grid(alpha=0.3)
+    ax2.legend()
+    fig.savefig(path, dpi=120)
+
+
+def confusion_table(fit):
+    """Ma trận nhầm lẫn của LDA 3 loại ngày (`lda_day_type_fit`), cho train và val: hàng = loại thực tế,
+    cột = loại dự đoán, ô = số ngày. Dùng sklearn.metrics.confusion_matrix (thư viện được phép cho chỉ số)."""
+    import pandas as pd
+    from sklearn.metrics import confusion_matrix
+
+    labels = list(range(len(DAY_TYPES)))
+    parts = []
+    for split in ("train", "val"):
+        cm = confusion_matrix(fit[f"y_{split}"], fit[f"pred_{split}"], labels=labels)
+        part = pd.DataFrame(cm, columns=[f"du_doan_{n.replace(' ', '_')}" for n in DAY_TYPES])
+        part.insert(0, "thuc_te", DAY_TYPES)
+        part.insert(0, "tap", split)
+        parts.append(part)
+    return pd.concat(parts, ignore_index=True)
+
+
+def plot_confusion(table, path, split="val"):
+    """Hình ma trận nhầm lẫn của tập `split`: số ngày trong ô, kèm tỉ lệ theo hàng (tỉ lệ của loại thực tế)."""
+    from matplotlib.figure import Figure
+
+    part = table[table["tap"] == split]
+    cm = part.drop(columns=["tap", "thuc_te"]).to_numpy()
+    share = cm / cm.sum(axis=1, keepdims=True)
+    fig = Figure(figsize=(5.2, 4.4), layout="constrained")
+    ax = fig.subplots()
+    im = ax.imshow(share, cmap="Blues", vmin=0, vmax=1)
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            ax.text(j, i, f"{cm[i, j]}\n({100 * share[i, j]:.0f} %)", ha="center", va="center",
+                    color="white" if share[i, j] > 0.5 else "black")
+    ticks = range(len(DAY_TYPES))
+    ax.set_xticks(ticks, DAY_TYPES)
+    ax.set_yticks(ticks, DAY_TYPES)
+    ax.set_xlabel("Loại ngày dự đoán")
+    ax.set_ylabel("Loại ngày thực tế")
+    ax.set_title(f"LDA 3 loại ngày, tập {split} ({cm.sum()} ngày)")
+    fig.colorbar(im, ax=ax, label="Tỉ lệ theo hàng")
+    fig.savefig(path, dpi=120)
+
+
+def temperature_sensitivity(train):
+    """Độ nhạy phụ tải theo nhiệt độ (MWh/°C) ở từng giờ trong ngày, chỉ dùng train (bỏ tuần khởi động).
+
+    Nhiệt độ là `t_tb` (trung bình T2M ba thành phố). Với mỗi giờ h, hai cách ước lượng hệ số của t_tb:
+      do_nhay_don          hồi quy đơn phụ tải ~ t_tb (lẫn cả xu hướng năm và loại ngày)
+      do_nhay_co_kiem_soat bình phương tối thiểu phụ tải ~ t_tb + cuối tuần + lễ + `tai_tb_tuan_tre_240` + 1
+                           (giữ cố định loại ngày và mức tải chung của tuần gần nhất được phép dùng)
+    Dòng cuối "tất cả": gộp mọi giờ, thêm biến giả cho từng giờ (bỏ giờ 0) để mỗi giờ có hệ số tự do riêng.
+    Hồi quy thường (không ridge) để hệ số giữ đúng đơn vị MWh/°C.
+    """
+    import pandas as pd
+
+    tref = tref_grid(t_mean(train), config.TREF_QUANTILES)
+    new = make_new_features(train, tref)
+    keep = (train["week_idx"] >= config.WARMUP_WEEKS).to_numpy()
+    hour = train[config.TIME_COL].dt.hour.to_numpy()
+    dtype = day_types(train).reindex(train[config.TIME_COL].dt.normalize()).to_numpy()
+    load = train[config.TARGET_COL].to_numpy(dtype=np.float64)
+    temp = new["t_tb"].to_numpy(dtype=np.float64)
+    level = new["tai_tb_tuan_tre_240"].to_numpy(dtype=np.float64)
+
+    def controlled(mask, extra=()):
+        X = np.column_stack([temp[mask], dtype[mask] == 1, dtype[mask] == 2, level[mask], *extra,
+                             np.ones(int(mask.sum()))]).astype(np.float64)
+        return float(np.linalg.lstsq(X, load[mask], rcond=None)[0][0])
+
+    rows = []
+    for h in range(_HOURS_PER_DAY):
+        m = keep & (hour == h)
+        rows.append({"gio": str(h), "so_gio": int(m.sum()), "do_nhay_don": float(np.polyfit(temp[m], load[m], 1)[0]),
+                     "do_nhay_co_kiem_soat": controlled(m)})
+    dummies = [hour[keep] == h for h in range(1, _HOURS_PER_DAY)]
+    rows.append({"gio": "tất cả", "so_gio": int(keep.sum()),
+                 "do_nhay_don": float(np.polyfit(temp[keep], load[keep], 1)[0]),
+                 "do_nhay_co_kiem_soat": controlled(keep, dummies)})
+    return pd.DataFrame(rows)
+
+
+def plot_sensitivity(table, path):
+    """Hình độ nhạy theo nhiệt độ từng giờ (MWh/°C): hồi quy đơn và có kiểm soát; đường ngang là giá trị gộp mọi giờ."""
+    from matplotlib.figure import Figure
+
+    by_hour = table[table["gio"] != "tất cả"]
+    pooled = table[table["gio"] == "tất cả"].iloc[0]
+    h = by_hour["gio"].astype(int)
+    fig = Figure(figsize=(8, 4.2), layout="constrained")
+    ax = fig.subplots()
+    ax.plot(h, by_hour["do_nhay_don"], "o-", ms=3, color="tab:grey", label="Hồi quy đơn")
+    ax.plot(h, by_hour["do_nhay_co_kiem_soat"], "o-", ms=3, color="tab:red", label="Có kiểm soát loại ngày, mức tải")
+    ax.axhline(pooled["do_nhay_co_kiem_soat"], color="tab:red", ls="--", lw=1,
+               label=f"Gộp mọi giờ, có kiểm soát: {pooled['do_nhay_co_kiem_soat']:.1f}")
+    ax.set_xticks(h[::2])
+    ax.set_xlabel("Giờ trong ngày")
+    ax.set_ylabel("Độ nhạy phụ tải theo nhiệt độ (MWh/°C)")
+    ax.set_title("Độ nhạy theo nhiệt độ trung bình ba thành phố (train)")
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.savefig(path, dpi=120)
+
+
+def run_r4():
+    """R4 (T021): PCA đường ngày, ma trận nhầm lẫn LDA 3 loại ngày, độ nhạy theo nhiệt độ. Đọc train và val, KHÔNG test.
+    Số hình, bảng 6.10–6.13 là tạm (UNKNOWN: hỏi Phi số chính thức của mục 6.5)."""
+    from . import data_prep
+
+    parts = data_prep.split_weeks(data_prep.load_raw())
+    train, val = parts["train"].reset_index(drop=True), parts["val"].reset_index(drop=True)
+    P_tr, y_tr = day_profiles(train)
+    thanh_phan, phuong_sai, scores = daily_pca_tables(P_tr, y_tr)
+    cm = confusion_table(lda_day_type_fit(train, val))
+    sens = temperature_sensitivity(train)
+
+    tables = {config.TABLE_DIR / "6_10_pca_duong_ngay_thanh_phan.csv": thanh_phan,
+              config.TABLE_DIR / "6_11_pca_duong_ngay_phuong_sai.csv": phuong_sai,
+              config.TABLE_DIR / "6_12_lda_nham_lan.csv": cm,
+              config.TABLE_DIR / "6_13_do_nhay_nhiet_do.csv": sens}
+    for p, table in tables.items():
+        table.to_csv(p, index=False, float_format="%.6g")
+    figs = [config.FIG_DIR / "6_10_pca_duong_ngay.png", config.FIG_DIR / "6_11_lda_nham_lan.png",
+            config.FIG_DIR / "6_12_do_nhay_nhiet_do.png"]
+    plot_daily_pca(thanh_phan, phuong_sai, scores, y_tr, figs[0])
+    plot_confusion(cm, figs[1])
+    plot_sensitivity(sens, figs[2])
+
+    print("R4: PCA đường ngày (train)")
+    print(phuong_sai.to_string(index=False))
+    print(cm.to_string(index=False))
+    print(sens.to_string(index=False))
+    for p in [*tables, *figs]:
         print(f"đã ghi {p.relative_to(config.ROOT)}")

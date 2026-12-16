@@ -1,0 +1,7 @@
+tap,thuc_te,du_doan_làm_việc,du_doan_cuối_tuần,du_doan_lễ
+train,làm việc,983,1,1
+train,cuối tuần,1,314,71
+train,lễ,10,26,56
+val,làm việc,121,1,1
+val,cuối tuần,0,36,12
+val,lễ,0,2,9

@@ -349,3 +349,58 @@ def test_nearest_mean_predict_separates_far_blobs():
     y = np.repeat([0, 1, 2], 20)
     assert (ft.nearest_mean_predict(Z, y, Z) == y).all()
     assert ft.nearest_mean_predict(Z, y, np.array([[9.0, 1.0]])).tolist() == [1]
+
+
+# --- T021: R4 (đường ngày, ma trận nhầm lẫn, độ nhạy nhiệt độ) ---------------------------------------------------
+def test_day_types_matches_day_profiles_labels():
+    df = _three_days()
+    _, label = ft.day_profiles(df)
+    assert ft.day_types(df).tolist() == label.tolist() == [0, 2, 1]
+
+
+def test_daily_pca_tables_shapes_ratios_and_scores():
+    rng = np.random.default_rng(8)
+    base = 1.0 + 0.3 * np.sin(2 * np.pi * np.arange(24) / 24)
+    P = base + rng.normal(scale=0.05, size=(50, 24))
+    P = P / P.mean(axis=1, keepdims=True)
+    label = np.repeat([0, 1, 2], [30, 15, 5])
+    P[label == 1] += 0.1 * np.cos(2 * np.pi * np.arange(24) / 24)  # cuối tuần lệch theo một hướng
+    thanh_phan, phuong_sai, scores = ft.daily_pca_tables(P, label, k=3)
+    assert list(thanh_phan.columns) == ["gio", "ho_so_tb", "PC1", "PC2", "PC3"] and len(thanh_phan) == 24
+    assert np.allclose(thanh_phan["ho_so_tb"], P.mean(axis=0))
+    V = thanh_phan[["PC1", "PC2", "PC3"]].to_numpy()
+    assert np.allclose(V.T @ V, np.eye(3))  # các thành phần trực chuẩn
+    assert np.all(np.diff(phuong_sai["ti_le_tich_luy"]) > 0) and phuong_sai["ti_le_tich_luy"].iloc[-1] <= 1
+    assert scores.shape == (50, 3)
+    assert np.isclose(phuong_sai.loc[0, "diem_tb_cuối_tuần"], scores[label == 1, 0].mean())
+
+
+def test_confusion_table_counts_match_predictions():
+    fit = {"y_train": np.array([0, 0, 1, 2]), "pred_train": np.array([0, 1, 1, 2]),
+           "y_val": np.array([0, 1, 1, 2, 2]), "pred_val": np.array([0, 1, 2, 2, 1])}
+    cm = ft.confusion_table(fit)
+    val = cm[cm["tap"] == "val"].drop(columns=["tap", "thuc_te"]).to_numpy()
+    assert val.tolist() == [[1, 0, 0], [0, 1, 1], [0, 1, 1]]  # hàng = thực tế, cột = dự đoán
+    assert int(np.trace(val)) == int(np.sum(fit["y_val"] == fit["pred_val"]))
+    assert cm[cm["tap"] == "train"].drop(columns=["tap", "thuc_te"]).to_numpy().sum() == 4
+
+
+def test_temperature_sensitivity_recovers_known_slope():
+    import pandas as pd
+
+    from src import config
+
+    rng = np.random.default_rng(9)
+    n = (config.WARMUP_WEEKS + 4) * config.HOURS_PER_WEEK
+    t = 27.0 + 3.0 * rng.standard_normal(n)
+    slope = 50.0
+    df = pd.DataFrame({"datetime": pd.date_range("2016-01-02", periods=n, freq="h"),
+                       "nat_demand": 1000.0 + slope * t + rng.normal(scale=5.0, size=n),
+                       "holiday": np.zeros(n, dtype=int), "week_idx": np.arange(n) // config.HOURS_PER_WEEK})
+    for c in config.WEATHER_COLS:
+        df[c] = t if c.startswith("T2M_") else 0.0
+    sens = ft.temperature_sensitivity(df)
+    assert len(sens) == 25 and sens["gio"].iloc[-1] == "tất cả"
+    assert np.allclose(sens["do_nhay_don"], slope, rtol=0.02)
+    assert np.allclose(sens["do_nhay_co_kiem_soat"], slope, rtol=0.02)
+    assert (sens["so_gio"].iloc[:-1] == 4 * config.HOURS_PER_WEEK // 24).all()  # chỉ tính sau tuần khởi động
