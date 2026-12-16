@@ -13,3 +13,5 @@ Mỗi hình hoặc bảng sinh ra từ mã thực nghiệm phục vụ báo cáo
 | Bảng 5.4 | `results/tables/5_4_mlp_toi_uu_l2.csv` | `src/mlp.py` (`run`) | T013 | SGD, momentum, L2, dừng sớm |
 | Hình 5.1 | `results/figures/5_1_mlp_duong_cong.png` | `src/mlp.py` (`plot_curves`) | T013 | Đường cong train–val của SGD và momentum |
 | Bảng 5.5 | `results/tables/5_5_mlp_doi_chung.csv` | `src/mlp.py` (`sklearn_comparison`) | T013 | Đối chứng MLPRegressor |
+| Bảng 3.7 | `results/tables/3_7_so_sanh_bo_dac_trung.csv` | `src/evaluate.py` (`feature_set_comparison`) | T028 | B6.5: ridge và MLP trên bốn bộ đặc trưng, MAPE val ± độ lệch chuẩn 5 hạt giống, CI 95% bootstrap theo tuần |
+| Bảng 3.8, Hình 3.3 | `results/tables/3_8_duong_cong_hoc.csv`, `results/figures/3_3_duong_cong_hoc.png` | `src/evaluate.py` (`learning_curve`, `plot_learning_curve`) | T028 | B6.5: đường cong học của ridge trên bốn bộ đặc trưng theo số tuần train gần val nhất |
