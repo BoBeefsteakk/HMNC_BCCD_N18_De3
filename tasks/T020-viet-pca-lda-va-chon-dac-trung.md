@@ -46,10 +46,18 @@ Hình và bảng PCA (đối chiếu sklearn); tự cài LDA hai lớp và đa l
 - Trị riêng khớp sklearn, sai lệch lớn nhất 2,7·10⁻¹⁵. Tỉ lệ tích lũy: k = 2 là 62,4 %, k = 3 là 77,3 %, k = 4 là 85,0 %, k = 5 là 90,1 %, k = 6 là 93,8 %. Sai số tái tạo đo trực tiếp trùng (n − 1)/n · tổng trị riêng bị bỏ.
 - Diễn giải thành phần qua loadings (Bảng 3.6): Việt tự viết.
 
-**Còn dở, cần Phi chốt thông số (chưa có trong `src/config.py`, mình không tự đặt):**
-1. Ngưỡng chọn k cho PCA theo tỉ lệ tích lũy. Đề xuất 0,90, khi đó k = 5.
-2. Chọn đặc trưng ≥ 2 họ trên 29 cột của `evaluate.model_tables` (đích phụ tải, mô hình ridge B3, MAPE trên val). Đề xuất: lọc = Fisher/|r| với đích, bỏ một biến trong cặp |r| > 0,95, giữ 10 biến; bọc = SFS tiến với ridge, dừng khi MAPE val không giảm; nhúng = L1 (Lasso), lưới α (1e-3, 1e-2, 1e-1, 1), chọn α theo MAPE val.
-3. ε cộng vào S_W khi suy biến: đề B7.3 ghi 10⁻³·I. Đề xuất thêm `LDA_SW_RIDGE = 1e-3` vào config; hiện `_class_stats` báo lỗi thay vì tự cộng.
+**Thông số (Phi đã chốt trong `src/config.py`, 14–15/12):** `PCA_VAR_THRESHOLD = 0.90` (k = 5), `LDA_SW_RIDGE = 1e-3` (`_class_stats` cộng vào S_W khi suy biến và cảnh báo), `SELECT_LASSO_ALPHAS`, `SELECT_CORR_MAX`, `SELECT_FILTER_K`. Họ lọc Phi làm ở `evaluate.filter_select` (T028, trên `main`).
+
+**Chọn đặc trưng B6.4 (16/12/2026), Bảng 3.9.** `run_selection` → `selection_table` trong `src/features.py`; dữ liệu `evaluate.model_tables()` (29 cột, train bỏ tuần khởi động, val), X chuẩn hóa bằng `evaluate.zscore_by_train`; chỉ train/val. Lệnh `python run_all.py --only features` (16 s).
+- Bọc (`sfs_forward`): SFS tiến, ridge nghiệm đóng λ = `B3_LAMBDA`, mỗi bước thêm cột làm MAPE val nhỏ nhất, dừng khi không giảm. Giữ 9 cột theo thứ tự thêm: `tai_tb_3_tre`, `T2M_san`, `holiday`, `tai_dlc_3_tre`, `TQL_toc`, `cuoi_tuan`, `W2M_toc`, `gio_sin`, `cdh_q75`. MAPE val 13,41 % (chỉ hệ số tự do) → 4,41 %.
+- Nhúng (`lasso_select`): sklearn `Lasso` trên X z-score, đích MWh; α = 1 có MAPE val nhỏ nhất (4,54 %), giữ 19 cột (tên đầy đủ ở cột `dac_trung_giu` của bảng). α = 1e-3 và 1e-2 giữ cả 29 cột và sklearn báo chưa hội tụ (cột `hoi_tu` = False); hai α này không được chọn.
+- Không chắc, hỏi Phi: lưới α (1e-3…1) so với đích ở thang MWh là nhỏ nên Lasso gần như không loại cột. Thử riêng (không đưa vào bảng): nếu chuẩn hóa cả đích theo train thì α = 1e-2 tốt nhất, giữ 16 cột, MAPE val 4,54 %. Giữ cách hiện tại (đúng mô tả của Phi) trừ khi Phi đổi.
+
+**LDA 3 loại ngày B6.4 (16/12/2026), Bảng 3.10.** `lda_day_type_table`: mỗi ngày là véc tơ 24 giờ chia trung bình ngày (`day_profiles`); loại ngày: lễ nếu cờ `holiday` bật ở quá nửa số giờ (nhãn giờ đã lùi 1 giờ nên ngày trước lễ có 1 giờ bật cờ, ngày lễ có 23 giờ), cuối tuần nếu Thứ Bảy/Chủ Nhật, còn lại làm việc. `lda_multiclass` k = 2, trị riêng `lda_eigvals`, phân loại theo trung bình lớp gần nhất trong không gian chiếu (`nearest_mean_predict`).
+- Train 1.463 ngày (985 / 386 / 92), val 182 ngày (123 / 48 / 11). λ₁ = 8,03, λ₂ = 0,127. Độ chính xác train 0,925, val 0,912 (làm việc 0,984, cuối tuần 0,750, lễ 0,818).
+- 24 cột cộng lại bằng 24 nên S_W suy biến: đã cộng 1e-3·I (dòng `sw_cong_ridge`). Đối chiếu: bỏ một cột giờ thì S_W không suy biến, λ₁ = 8,04, val 0,896 (lệch 3 ngày); ridge có ảnh hưởng nhẹ, không bằng 0.
+- Test: `tests/test_features_viet.py` thêm 6 test (SFS chọn đúng cột thật, đường MAPE giảm ngặt, mô hình rỗng = trung bình train; Lasso α lớn giữ ít cột hơn; nhãn loại ngày với cờ lễ lệch 1 giờ; λ khớp `scipy.linalg.eigh(S_B, S_W)`; phân loại trung bình gần nhất). `python -m pytest`: 176 qua, không SKIP.
+- Chưa merge `origin/main` vào nhánh: merge xung đột ở `docs/ai_usage_log.md` (dòng T020 15/12 của Việt và dòng T028 của Phi cùng thêm sau một dòng). Theo TEAM.md mục 4, mình dừng, chưa tự giải.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 
 ## Ghi chú AI đã dùng

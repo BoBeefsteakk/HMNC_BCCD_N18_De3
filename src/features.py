@@ -129,11 +129,7 @@ def lda_multiclass(X, y, k):
     if not 1 <= k <= min(classes.size - 1, d):
         raise ValueError(f"k phải trong [1, {min(classes.size - 1, d)}] (C − 1 = {classes.size - 1}, d = {d}); nhận {k}")
 
-    m = X.mean(axis=0)
-    S_B = np.zeros((d, d))
-    for c, mc in zip(classes, means):
-        diff = (mc - m)[:, None]
-        S_B += np.sum(y == c) * (diff @ diff.T)
+    S_B = _between_scatter(X, y, classes, means)
 
     lam_w, U = np.linalg.eigh(S_W)  # S_W đối xứng xác định dương (suy biến thì _class_stats đã cộng ridge) nên lam_w > 0
     P = U @ np.diag(lam_w ** -0.5) @ U.T
@@ -169,9 +165,10 @@ def fisher_score(x, y):
 def run(seed: int, final: bool = False) -> None:
     """B6.1 + B6.2 (T018): Fisher và tương quan của đặc trưng gốc; đặc trưng mới và Fisher của chúng.
     B6.3 (T020): PCA 12 biến thời tiết (bảng 3.5, 3.6, hình 3.2).
+    B6.4 (T020): `run_selection` (bảng 3.9, 3.10) là phần duy nhất đọc val, để chọn đặc trưng và đo LDA.
 
-    Chỉ đọc train. Nhãn ±1 "giờ cao điểm" với ngưỡng tính trên cả 209 tuần train (như bảng 4.1), rồi bỏ
-    `config.WARMUP_WEEKS` tuần khởi động: các tuần này chỉ làm lịch sử cho đặc trưng trễ. Không đọc val/test nên
+    Phần B6.1–B6.3 chỉ đọc train. Nhãn ±1 "giờ cao điểm" với ngưỡng tính trên cả 209 tuần train (như bảng 4.1), rồi bỏ
+    `config.WARMUP_WEEKS` tuần khởi động: các tuần này chỉ làm lịch sử cho đặc trưng trễ. Không phần nào đọc test nên
     `final` không đổi gì; `seed` không dùng (không có ngẫu nhiên).
     """
     from . import config, data_prep, guards
@@ -238,6 +235,8 @@ def run(seed: int, final: bool = False) -> None:
     print(pca_load.iloc[:, :3].to_string())
     for path in [*outputs, fig_path, pca_fig]:
         print(f"đã ghi {path.relative_to(config.ROOT)}")
+
+    run_selection()
 
 
 # --- B6.1 / B6.2 (T018): đặc trưng gốc, đặc trưng mới ---------------------------------------------
@@ -495,3 +494,199 @@ def plot_pca_variance(table, path):
     ax2.set_title("Sai số tái tạo theo k")
     ax2.grid(alpha=0.3)
     fig.savefig(path, dpi=120)
+
+
+# --- B6.4 (T020): chọn đặc trưng họ bọc và họ nhúng ---------------------------------------------------------
+def _ridge_val_mape(Z_tr, y_tr, Z_va, y_va, week_va, cols):
+    """MAPE val (%) của ridge nghiệm đóng (λ = config.B3_LAMBDA) chỉ dùng các cột `cols` của Z; cột 1 đặt cuối.
+    cols rỗng thì mô hình chỉ còn hệ số tự do (dự báo mọi giờ bằng trung bình train)."""
+    from . import evaluate, optim_linear
+
+    A_tr = np.column_stack([Z_tr[:, cols], np.ones(len(Z_tr))])
+    A_va = np.column_stack([Z_va[:, cols], np.ones(len(Z_va))])
+    w = optim_linear.ridge_closed_form(A_tr, y_tr, config.B3_LAMBDA)
+    return evaluate.weekly_mape(y_va, A_va @ w, week_va)
+
+
+def sfs_forward(Z_tr, y_tr, Z_va, y_va, week_va):
+    """Họ bọc: chọn tiến tuần tự (SFS) với ridge. Bắt đầu từ mô hình chỉ có hệ số tự do; mỗi bước thử thêm lần lượt
+    từng cột còn lại, giữ cột làm MAPE val nhỏ nhất; dừng khi cột tốt nhất không làm MAPE val giảm nữa.
+
+    Z_tr, Z_va đã z-score theo train. Trả (chỉ số cột theo thứ tự được thêm, MAPE val sau mỗi bước); path[0] là
+    MAPE của mô hình rỗng, path[i] là MAPE sau khi thêm cột kept[i − 1], nên path giảm ngặt.
+    """
+    kept, rest = [], list(range(Z_tr.shape[1]))
+    path = [_ridge_val_mape(Z_tr, y_tr, Z_va, y_va, week_va, kept)]
+    while rest:
+        scores = [_ridge_val_mape(Z_tr, y_tr, Z_va, y_va, week_va, kept + [j]) for j in rest]
+        best = int(np.argmin(scores))
+        if scores[best] >= path[-1]:
+            break
+        kept.append(rest.pop(best))
+        path.append(scores[best])
+    return kept, path
+
+
+def lasso_select(Z_tr, y_tr, Z_va, y_va, week_va, alphas=config.SELECT_LASSO_ALPHAS):
+    """Họ nhúng: Lasso của sklearn (hệ số tự do không bị phạt), X đã z-score theo train, đích ở thang MWh như ridge.
+    sklearn cực tiểu (1/2n)·‖y − Xw − b‖² + α·‖w‖₁; phạt L1 đẩy hệ số kém hữu ích về đúng 0.
+
+    Mỗi α một dict: cols (chỉ số cột có hệ số ≠ 0), mape_val, hoi_tu (False nếu sklearn báo chưa hội tụ sau số vòng
+    mặc định). Thuật toán tọa độ chạy tuần tự theo cột nên không có ngẫu nhiên. Người gọi chọn α có MAPE val nhỏ nhất.
+    """
+    from sklearn.exceptions import ConvergenceWarning
+    from sklearn.linear_model import Lasso
+
+    from . import evaluate
+
+    rows = []
+    for alpha in alphas:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", ConvergenceWarning)
+            model = Lasso(alpha=alpha).fit(Z_tr, y_tr)
+        rows.append({
+            "alpha": alpha,
+            "cols": np.flatnonzero(model.coef_).tolist(),
+            "mape_val": evaluate.weekly_mape(y_va, model.predict(Z_va), week_va),
+            "hoi_tu": not any(issubclass(w.category, ConvergenceWarning) for w in caught),
+        })
+    return rows
+
+
+def selection_table(data):
+    """Bảng 3.9: đặc trưng giữ lại theo họ bọc (SFS + ridge) và họ nhúng (Lasso, mỗi α một dòng).
+
+    data: kết quả `evaluate.model_tables()` (train đã bỏ tuần khởi động, val; KHÔNG có test). Chuẩn hóa bằng
+    `evaluate.zscore_by_train`; mọi lựa chọn chỉ nhìn MAPE val. Trả (bảng, đường MAPE của SFS).
+    """
+    import pandas as pd
+
+    from . import evaluate
+
+    (X_tr, y_tr, _), (X_va, y_va, week_va) = data["train"], data["val"]
+    names = data["cot"]
+    Z_tr, Z_va = evaluate.zscore_by_train(X_tr, X_va)
+
+    kept, path = sfs_forward(Z_tr, y_tr, Z_va, y_va, week_va)
+    rows = [{"ho": "bọc", "cach_chay": f"SFS tiến, ridge nghiệm đóng λ = {config.B3_LAMBDA:g}, dừng khi MAPE val không giảm",
+             "so_dac_trung": len(kept), "dac_trung_giu": "; ".join(names[j] for j in kept),
+             "mape_val_pct": path[-1], "hoi_tu": True, "duoc_chon": True}]
+    lasso = lasso_select(Z_tr, y_tr, Z_va, y_va, week_va)
+    best = min(range(len(lasso)), key=lambda i: lasso[i]["mape_val"])
+    for i, r in enumerate(lasso):
+        rows.append({"ho": "nhúng", "cach_chay": f"Lasso α = {r['alpha']:g}", "so_dac_trung": len(r["cols"]),
+                     "dac_trung_giu": "; ".join(names[j] for j in r["cols"]), "mape_val_pct": r["mape_val"],
+                     "hoi_tu": r["hoi_tu"], "duoc_chon": i == best})
+    return pd.DataFrame(rows), [names[j] for j in kept], path
+
+
+# --- B6.4 (T020): LDA 3 loại ngày ----------------------------------------------------------------------------
+DAY_TYPES = ("làm việc", "cuối tuần", "lễ")  # nhãn 0, 1, 2
+
+
+def day_profiles(df):
+    """Mỗi ngày lịch một dòng: véc tơ 24 giờ phụ tải chia trung bình của chính ngày đó (giữ hình dạng, bỏ mức tải),
+    và loại ngày 0 = làm việc, 1 = cuối tuần, 2 = lễ (lễ ưu tiên hơn cuối tuần).
+
+    Ngày lễ: cờ `holiday` bật ở QUÁ NỬA số giờ trong ngày. Nhãn giờ đã lùi 1 giờ (config.TIMESTAMP_SHIFT_HOURS) nên
+    ngày lễ có 23 giờ bật cờ, còn ngày liền trước có 1 giờ (23:00) bật cờ; đếm "có giờ nào bật" sẽ gán nhầm ngày đó.
+    Trả (P (số ngày, 24), nhãn (số ngày,)). Các hàng của P cộng lại bằng 24, nên 24 cột phụ thuộc tuyến tính.
+    """
+    t = df[config.TIME_COL]
+    day = t.dt.normalize()
+    table = df.assign(_ngay=day, _gio=t.dt.hour).pivot(index="_ngay", columns="_gio", values=config.TARGET_COL)
+    if table.shape[1] != _HOURS_PER_DAY or table.isna().any().any():
+        raise ValueError("có ngày thiếu giờ; cần đủ 24 giờ mỗi ngày")
+    P = table.to_numpy(dtype=np.float64)
+    P = P / P.mean(axis=1, keepdims=True)
+    holiday = (df.groupby(day)["holiday"].sum() > _HOURS_PER_DAY / 2).reindex(table.index).to_numpy()
+    weekend = table.index.day_of_week >= _FIRST_WEEKEND_DAY
+    label = np.where(holiday, 2, np.where(weekend, 1, 0))
+    return P, label
+
+
+def _between_scatter(X, y, classes, means):
+    """S_B = Σ_c n_c (m_c − m)(m_c − m)ᵀ, m là trung bình chung của X."""
+    m = X.mean(axis=0)
+    S_B = np.zeros((X.shape[1], X.shape[1]))
+    for c, mc in zip(classes, means):
+        diff = (mc - m)[:, None]
+        S_B += np.sum(y == c) * (diff @ diff.T)
+    return S_B
+
+
+def lda_eigvals(X, y, W):
+    """Trị riêng λ_j ứng với từng cột w_j của W = lda_multiclass(X, y, k): thương Rayleigh tổng quát
+    λ_j = (w_jᵀ S_B w_j) / (w_jᵀ S_W w_j), bằng đúng λ của S_B·w = λ·S_W·w khi w_j là véc tơ riêng.
+    λ_j là tỉ số tán xạ giữa lớp / trong lớp dọc theo hướng j: càng lớn càng tách lớp tốt."""
+    X = np.asarray(X, dtype=np.float64)
+    y = np.asarray(y).ravel()
+    classes, means, S_W = _class_stats(X, y)
+    S_B = _between_scatter(X, y, classes, means)
+    return np.array([(w @ S_B @ w) / (w @ S_W @ w) for w in W.T])
+
+
+def nearest_mean_predict(Z_train, y_train, Z_other):
+    """Phân loại theo trung bình lớp gần nhất (khoảng cách Euclid) trong không gian đã chiếu LDA, Z = X @ W.
+    Trung bình lớp chỉ tính trên train."""
+    classes = np.unique(y_train)
+    centers = np.array([Z_train[y_train == c].mean(axis=0) for c in classes])
+    dist = ((Z_other[:, None, :] - centers[None, :, :]) ** 2).sum(axis=2)
+    return classes[np.argmin(dist, axis=1)]
+
+
+def lda_day_type_table(train, val, k=2):
+    """Bảng 3.10: LDA 3 loại ngày trên véc tơ hình dạng 24 giờ (`day_profiles`), k = 2 = C − 1 hướng; W và trung
+    bình lớp học trên train, độ chính xác đo trên val. Trả bảng dạng dài (chi_so, gia_tri, ghi_chu).
+
+    24 cột cộng lại bằng 24 nên S_W suy biến (hạng 23): `_class_stats` cộng config.LDA_SW_RIDGE·I; cảnh báo được bắt
+    lại và ghi vào bảng ở dòng `sw_cong_ridge`. Ridge làm λ và vài dự đoán lệch nhẹ so với cách bỏ hẳn một cột giờ
+    (cách đó S_W không suy biến); ở đây giữ đủ 24 giờ và dùng ridge theo quy ước B7.3.
+    """
+    import pandas as pd
+
+    P_tr, y_tr = day_profiles(train)
+    P_va, y_va = day_profiles(val)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", RuntimeWarning)
+        W = lda_multiclass(P_tr, y_tr, k)
+        lam = lda_eigvals(P_tr, y_tr, W)
+    ridge = any("suy biến" in str(w.message) for w in caught)
+    Z_tr, Z_va = P_tr @ W, P_va @ W
+    pred_tr = nearest_mean_predict(Z_tr, y_tr, Z_tr)
+    pred_va = nearest_mean_predict(Z_tr, y_tr, Z_va)
+
+    rows = [("so_huong_k", k, "C − 1 với C = 3 loại ngày")]
+    for j, value in enumerate(lam, start=1):
+        rows.append((f"lambda_{j}", value, f"trị riêng của S_B·w = λ·S_W·w theo hướng {j}"))
+    rows.append(("sw_cong_ridge", ridge, f"S_W suy biến thì cộng {config.LDA_SW_RIDGE:g}·I (đề B7.3)"))
+    rows.append(("do_chinh_xac_train", float(np.mean(pred_tr == y_tr)), f"{len(y_tr)} ngày train"))
+    rows.append(("do_chinh_xac_val", float(np.mean(pred_va == y_va)), f"{len(y_va)} ngày val"))
+    for c, name in enumerate(DAY_TYPES):
+        mask = y_va == c
+        rows.append((f"so_ngay_train_{c}", int(np.sum(y_tr == c)), name))
+        rows.append((f"so_ngay_val_{c}", int(mask.sum()), name))
+        acc = float(np.mean(pred_va[mask] == c)) if mask.any() else float("nan")
+        rows.append((f"do_chinh_xac_val_{c}", acc, f"{name}: tỉ lệ ngày val đoán đúng"))
+    return pd.DataFrame(rows, columns=["chi_so", "gia_tri", "ghi_chu"])
+
+
+def run_selection():
+    """B6.4 (T020): bảng 3.9 (chọn đặc trưng bọc, nhúng) và 3.10 (LDA 3 loại ngày). Đọc train và val, KHÔNG đọc test."""
+    from . import data_prep, evaluate
+
+    sel, sfs_names, path = selection_table(evaluate.model_tables())
+    parts = data_prep.split_weeks(data_prep.load_raw())
+    lda = lda_day_type_table(parts["train"], parts["val"])
+    paths = {config.TABLE_DIR / "3_9_chon_dac_trung.csv": sel, config.TABLE_DIR / "3_10_lda_loai_ngay.csv": lda}
+    for p, table in paths.items():
+        table.to_csv(p, index=False, float_format="%.6g")
+
+    print("B6.4: SFS tiến (thứ tự thêm, MAPE val %):")
+    print(f"  (rỗng) {path[0]:.4f}")
+    for name, mape in zip(sfs_names, path[1:]):
+        print(f"  + {name}: {mape:.4f}")
+    print(sel[["ho", "cach_chay", "so_dac_trung", "mape_val_pct", "hoi_tu", "duoc_chon"]].to_string(index=False))
+    print(lda.to_string(index=False))
+    for p in paths:
+        print(f"đã ghi {p.relative_to(config.ROOT)}")
