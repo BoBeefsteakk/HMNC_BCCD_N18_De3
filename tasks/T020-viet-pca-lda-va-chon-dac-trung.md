@@ -4,7 +4,7 @@ title: PCA, LDA và chọn đặc trưng
 phase: P3
 checklist: B6.3,B6.4
 owner: viet
-status: doing
+status: review
 due: 16/12/2026
 files: src/features.py,tests/test_features_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: T018
@@ -44,7 +44,7 @@ Hình và bảng PCA (đối chiếu sklearn); tự cài LDA hai lớp và đa l
 
 **PCA (13/12/2026, xong bảng và hình).** PCA trên 12 biến thời tiết, z-score theo train (34.440 giờ, bỏ tuần khởi động), trong `run` của features: Bảng 3.5 (`pca_variance_table`), Bảng 3.6 (`pca_loading_table`), Hình 3.2 (`plot_pca_variance`), `reconstruction_error`. Lệnh `python run_all.py --only features` (7 s); bảng 3.1–3.4 không đổi.
 - Trị riêng khớp sklearn, sai lệch lớn nhất 2,7·10⁻¹⁵. Tỉ lệ tích lũy: k = 2 là 62,4 %, k = 3 là 77,3 %, k = 4 là 85,0 %, k = 5 là 90,1 %, k = 6 là 93,8 %. Sai số tái tạo đo trực tiếp trùng (n − 1)/n · tổng trị riêng bị bỏ.
-- Diễn giải thành phần qua loadings (Bảng 3.6): Việt tự viết.
+- Diễn giải PCA chuyển cho T033 (Huấn), đã gửi ghi chú loadings (Phi chốt 16/12/2026).
 
 **Thông số (Phi đã chốt trong `src/config.py`, 14–15/12):** `PCA_VAR_THRESHOLD = 0.90` (k = 5), `LDA_SW_RIDGE = 1e-3` (`_class_stats` cộng vào S_W khi suy biến và cảnh báo), `SELECT_LASSO_ALPHAS`, `SELECT_CORR_MAX`, `SELECT_FILTER_K`. Họ lọc Phi làm ở `evaluate.filter_select` (T028, trên `main`).
 
