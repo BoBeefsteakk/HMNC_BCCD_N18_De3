@@ -4,7 +4,7 @@ title: PCA đường ngày và LDA loại ngày
 phase: P3
 checklist: R4
 owner: viet
-status: doing
+status: review
 due: 16/12/2026
 files: src/features.py,tests/test_features_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: T020
