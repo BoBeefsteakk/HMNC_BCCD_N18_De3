@@ -4,7 +4,7 @@ title: Lý thuyết và suy dẫn LDA
 phase: P3
 checklist: B2.1,B2.2
 owner: viet
-status: review
+status: done
 due: 16/12/2026
 files: docs/trace_viet.md
 depends: -

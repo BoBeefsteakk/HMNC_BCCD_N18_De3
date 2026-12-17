@@ -4,7 +4,7 @@ title: Báo cáo tiến độ 2–3 trang
 phase: P2
 checklist: TĐ
 owner: huan
-status: review
+status: done
 due: 16/12/2026
 files: docs/BAOCAO_DAN_Y.md,docs/trace_huan.md
 depends: T003,T005,T006
