@@ -4,7 +4,7 @@ title: Viết Chương 5 Mạng neural nhiều lớp
 phase: P4
 checklist: B5.3
 owner: phi
-status: todo
+status: done
 due: 18/12/2026
 files: docs/trace_phi.md,docs/ai_usage_log.md
 depends: T013
