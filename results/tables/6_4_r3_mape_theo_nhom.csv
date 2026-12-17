@@ -1,0 +1,55 @@
+mo_hinh,chieu,nhom,so_gio,mape_pct
+ridge (B3),loai_ngay,cuối tuần,1153,5.7670
+ridge (B3),loai_ngay,làm việc,2951,3.7040
+ridge (B3),loai_ngay,lễ,264,8.8224
+ridge (B3),gio_trong_ngay,0,182,3.9156
+ridge (B3),gio_trong_ngay,1,182,4.0113
+ridge (B3),gio_trong_ngay,2,182,3.9399
+ridge (B3),gio_trong_ngay,3,182,3.7448
+ridge (B3),gio_trong_ngay,4,182,3.5593
+ridge (B3),gio_trong_ngay,5,182,3.2941
+ridge (B3),gio_trong_ngay,6,182,3.4715
+ridge (B3),gio_trong_ngay,7,182,4.0346
+ridge (B3),gio_trong_ngay,8,182,4.0108
+ridge (B3),gio_trong_ngay,9,182,4.2150
+ridge (B3),gio_trong_ngay,10,182,4.4535
+ridge (B3),gio_trong_ngay,11,182,11.1959
+ridge (B3),gio_trong_ngay,12,182,8.5442
+ridge (B3),gio_trong_ngay,13,182,6.3235
+ridge (B3),gio_trong_ngay,14,182,5.3930
+ridge (B3),gio_trong_ngay,15,182,4.9154
+ridge (B3),gio_trong_ngay,16,182,3.4303
+ridge (B3),gio_trong_ngay,17,182,3.2118
+ridge (B3),gio_trong_ngay,18,182,3.6241
+ridge (B3),gio_trong_ngay,19,182,3.8636
+ridge (B3),gio_trong_ngay,20,182,4.0841
+ridge (B3),gio_trong_ngay,21,182,4.1107
+ridge (B3),gio_trong_ngay,22,182,4.0225
+ridge (B3),gio_trong_ngay,23,182,4.0200
+MLP (B5),loai_ngay,cuối tuần,1153,5.6341
+MLP (B5),loai_ngay,làm việc,2951,3.5722
+MLP (B5),loai_ngay,lễ,264,6.2569
+MLP (B5),gio_trong_ngay,0,182,3.5278
+MLP (B5),gio_trong_ngay,1,182,3.6749
+MLP (B5),gio_trong_ngay,2,182,3.6511
+MLP (B5),gio_trong_ngay,3,182,3.4980
+MLP (B5),gio_trong_ngay,4,182,3.4883
+MLP (B5),gio_trong_ngay,5,182,3.4354
+MLP (B5),gio_trong_ngay,6,182,3.3956
+MLP (B5),gio_trong_ngay,7,182,3.3422
+MLP (B5),gio_trong_ngay,8,182,3.2658
+MLP (B5),gio_trong_ngay,9,182,3.5545
+MLP (B5),gio_trong_ngay,10,182,4.0367
+MLP (B5),gio_trong_ngay,11,182,10.8347
+MLP (B5),gio_trong_ngay,12,182,8.2723
+MLP (B5),gio_trong_ngay,13,182,6.0988
+MLP (B5),gio_trong_ngay,14,182,5.1017
+MLP (B5),gio_trong_ngay,15,182,4.5899
+MLP (B5),gio_trong_ngay,16,182,3.5069
+MLP (B5),gio_trong_ngay,17,182,3.5231
+MLP (B5),gio_trong_ngay,18,182,3.4254
+MLP (B5),gio_trong_ngay,19,182,3.4912
+MLP (B5),gio_trong_ngay,20,182,3.7215
+MLP (B5),gio_trong_ngay,21,182,3.7490
+MLP (B5),gio_trong_ngay,22,182,3.7313
+MLP (B5),gio_trong_ngay,23,182,3.7730

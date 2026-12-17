@@ -82,3 +82,30 @@ def test_perceptron_loss_ignores_correct_points_near_boundary():
     parts = evaluate.perceptron_loss_parts(w, Xa, label)
     assert np.isclose(parts["j_p_tren_n"], 2.0 / 3)   # chỉ mẫu sai góp: −y·g = 2
     assert parts["so_mau_dung_sat_bien"] == 1
+
+
+def test_day_kind_holiday_beats_weekend():
+    times = ["2019-01-04 10:00", "2019-01-05 10:00", "2019-01-06 10:00", "2019-01-07 10:00"]  # Thứ Sáu..Thứ Hai
+    kinds = evaluate.day_kind(times, [0, 0, 1, 0])
+    assert kinds.tolist() == ["làm việc", "cuối tuần", "lễ", "làm việc"]
+
+
+def test_group_mape_per_group():
+    out = evaluate.group_mape([100.0, 100.0, 200.0], [90.0, 110.0, 100.0], ["a", "a", "b"])
+    assert out == {"a": (2, 10.0), "b": (1, 50.0)}
+
+
+def test_change_point_finds_level_shift():
+    series = np.r_[np.zeros(30), np.full(40, 5.0)]
+    k, before, after = evaluate.change_point(series, min_seg=5)
+    assert (k, before, after) == (30, 0.0, 5.0)
+
+
+def test_weighted_ridge_equals_ridge_when_weights_equal():
+    rng = np.random.default_rng(0)
+    A = np.column_stack([rng.normal(size=(50, 3)), np.ones(50)])
+    y = rng.normal(size=50)
+    from src import optim_linear
+    assert np.allclose(evaluate.weighted_ridge(A, y, 0.1, np.full(50, 7.0)), optim_linear.ridge_closed_form(A, y, 0.1))
+    w0 = evaluate.weighted_ridge(A, y, 0.1, np.r_[np.ones(25), np.full(25, 1e-9)])  # gần như chỉ học nửa đầu
+    assert np.allclose(w0, optim_linear.ridge_closed_form(A[:25], y[:25], 0.1), atol=1e-6)

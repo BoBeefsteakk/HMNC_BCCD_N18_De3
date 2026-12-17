@@ -56,8 +56,8 @@
 | T033 | huan | todo | 17/12/2026 | B6.4 | [Viết Chương 3 Đặc trưng và giảm chiều](T033-huan-viet-chuong-3-dac-trung-va-giam-chieu.md) |
 | T034 | huan | todo | 17/12/2026 | B3.4 | [Viết mục 4.1–4.4 Hồi quy tuyến tính và GD](T034-huan-viet-muc-4-1-4-4-hoi-quy-tuyen-tinh-va-g.md) |
 | T028 | phi | doing | 18/12/2026 | B6.5 | [Bảng so sánh các bộ đặc trưng](T028-phi-bang-so-sanh-cac-bo-dac-trung.md) |
-| T030 | phi | todo | 18/12/2026 | R3 | [Phân tích sai số theo bối cảnh và thử thích nghi](T030-phi-phan-tich-sai-so-theo-boi-canh-va-thu-th.md) |
-| T036 | phi | todo | 18/12/2026 | B5.3 | [Viết Chương 5 Mạng neural nhiều lớp](T036-phi-viet-chuong-5-mang-neural-nhieu-lop.md) |
+| T030 | phi | doing | 18/12/2026 | R3 | [Phân tích sai số theo bối cảnh và thử thích nghi](T030-phi-phan-tich-sai-so-theo-boi-canh-va-thu-th.md) |
+| T036 | phi | review | 18/12/2026 | B5.3 | [Viết Chương 5 Mạng neural nhiều lớp](T036-phi-viet-chuong-5-mang-neural-nhieu-lop.md) |
 | T031 | phi | todo | 19/12/2026 | B9.1 | [Chạy tập kiểm tra một lần và bootstrap](T031-phi-chay-tap-kiem-tra-mot-lan-va-bootstrap.md) |
 | T035 | viet | todo | 19/12/2026 | B4.3 | [Viết mục 4.5–4.8 Perceptron](T035-viet-viet-muc-4-5-4-8-perceptron.md) |
 | T032 | phi | todo | 20/12/2026 | B9.2 | [Phân tích lỗi, mục 6.6 và Kết luận](T032-phi-phan-tich-loi-muc-6-6-va-ket-luan.md) |

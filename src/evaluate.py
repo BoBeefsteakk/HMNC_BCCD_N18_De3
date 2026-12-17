@@ -377,6 +377,149 @@ def run_b44(seed=None):
     return table
 
 
+# --- R3 (T030): sai số theo bối cảnh, điểm đổi cấu trúc, thích nghi (chỉ train/val) -------------------------------
+DAY_KINDS = ("làm việc", "cuối tuần", "lễ")
+
+
+def day_kind(times, holiday):
+    """Loại ngày của từng giờ: lễ nếu cờ holiday bật, không thì cuối tuần nếu thứ Bảy/Chủ nhật, còn lại làm việc."""
+    import pandas as pd
+
+    times = pd.to_datetime(pd.Series(times)).reset_index(drop=True)
+    weekend = (times.dt.dayofweek >= 5).to_numpy()
+    return np.where(np.asarray(holiday) > 0, DAY_KINDS[2], np.where(weekend, DAY_KINDS[1], DAY_KINDS[0]))
+
+
+def group_mape(y, y_hat, groups):
+    """MAPE (%) theo nhóm: trung bình |y − ŷ|/y của các giờ trong nhóm (không qua tuần, vì nhóm cắt ngang tuần).
+    Trả {nhóm: (số giờ, MAPE)} theo thứ tự nhóm xuất hiện đã sắp."""
+    y, y_hat, groups = np.asarray(y, float), np.asarray(y_hat, float), np.asarray(groups)
+    ape = 100 * np.abs(y - y_hat) / y
+    return {g: (int(np.sum(groups == g)), float(ape[groups == g].mean())) for g in np.unique(groups)}
+
+
+def change_point(series, min_seg=config.R3_MIN_SEGMENT_WEEKS):
+    """Một điểm đổi cấu trúc: vị trí k chia chuỗi thành hai đoạn có trung bình riêng sao cho tổng bình phương độ lệch
+    nhỏ nhất (mỗi đoạn >= min_seg phần tử). Trả (k, trung bình trước, trung bình sau); đoạn sau bắt đầu ở k."""
+    x = np.asarray(series, float)
+    best = None
+    for k in range(min_seg, len(x) - min_seg + 1):
+        sse = ((x[:k] - x[:k].mean()) ** 2).sum() + ((x[k:] - x[k:].mean()) ** 2).sum()
+        if best is None or sse < best[0]:
+            best = (sse, k)
+    k = best[1]
+    return k, float(x[:k].mean()), float(x[k:].mean())
+
+
+def weighted_ridge(A, y, lam, weight):
+    """Ridge có trọng số mẫu: cực tiểu (1/2n)Σ s_i (y_i − a_iᵀw)² + (λ/2)‖w‖² (không phạt hệ số tự do), với s chuẩn
+    hóa có trung bình 1 để λ giữ cùng thang với ridge thường; s ≡ 1 thì trùng ridge_closed_form."""
+    s = np.asarray(weight, float)
+    s = np.sqrt(s / s.mean())
+    return optim_linear.ridge_closed_form(A * s[:, None], y * s, lam)
+
+
+def _r3_data():
+    """Bảng đặc trưng (train, val) như model_tables, thêm thời điểm và cờ lễ của từng giờ val."""
+    data = model_tables()
+    val = data_prep.split_weeks(data_prep.load_raw())["val"]
+    data["val_time"] = val[config.TIME_COL].to_numpy()
+    data["val_holiday"] = val["holiday"].to_numpy()
+    return data
+
+
+def context_error_table(data, seed=None):
+    """Bảng R3 (a): MAPE val của ridge (B3) và MLP (bảng 5.4) theo giờ trong ngày và loại ngày."""
+    import pandas as pd
+    from . import mlp
+
+    seed = config.get_seed() if seed is None else seed
+    (X_tr, y_tr, _), (X_va, y_va, _) = data["train"], data["val"]
+    Z_tr, Z_va = zscore_by_train(X_tr, X_va)
+    A_tr, A_va = (np.column_stack([Z, np.ones(len(Z))]) for Z in (Z_tr, Z_va))
+    preds = {"ridge (B3)": A_va @ optim_linear.ridge_closed_form(A_tr, y_tr, config.B3_LAMBDA)}
+    hidden, act, init = config.B65_MLP_CONFIG
+    y_mean, y_std = y_tr.mean(), y_tr.std()
+    net = mlp.MLP([Z_tr.shape[1], *hidden, 1], hidden=act, init=init, seed=seed)
+    net.fit(Z_tr, ((y_tr - y_mean) / y_std)[:, None], config.B5_LR, config.B5_EPOCHS, config.B5_BATCH_SIZE,
+            optimizer="momentum")
+    preds["MLP (B5)"] = np.ravel(net.predict(Z_va)) * y_std + y_mean
+    hours = pd.to_datetime(pd.Series(data["val_time"])).dt.hour.to_numpy()
+    kinds = day_kind(data["val_time"], data["val_holiday"])
+    rows = []
+    for model, y_hat in preds.items():
+        for dim, groups in (("loai_ngay", kinds), ("gio_trong_ngay", hours)):
+            for g, (n, mape) in group_mape(y_va, y_hat, groups).items():
+                rows.append({"mo_hinh": model, "chieu": dim, "nhom": g, "so_gio": n, "mape_pct": mape})
+    return pd.DataFrame(rows)
+
+
+def structural_change_table(data):
+    """Bảng R3 (đổi cấu trúc): ridge học trên toàn train, phần dư trung bình theo tuần (MWh) trên train + val (tuần
+    đánh số liên tục, tuần 0 là tuần train đầu tiên), và
+    phụ tải trung bình tuần; mỗi chuỗi tìm một điểm đổi cấu trúc bằng change_point."""
+    import pandas as pd
+
+    (X_tr, y_tr, w_tr), (X_va, y_va, w_va) = data["train"], data["val"]
+    Z_tr, Z_va = zscore_by_train(X_tr, X_va)
+    A_tr, A_va = (np.column_stack([Z, np.ones(len(Z))]) for Z in (Z_tr, Z_va))
+    w = optim_linear.ridge_closed_form(A_tr, y_tr, config.B3_LAMBDA)
+    y = np.r_[y_tr, y_va]
+    resid = y - np.r_[A_tr @ w, A_va @ w]
+    first_val = int(w_tr.max()) + 1  # week_idx của val đếm lại từ 0: nối tiếp sau tuần train cuối
+    week = np.r_[w_tr, w_va + first_val]
+    weeks = np.unique(week)
+    start = pd.Timestamp(data_prep.week_starts("train")[0])
+    rows = []
+    for name, values in (("phan_du_ridge_mwh", resid), ("phu_tai_tb_mwh", y)):
+        series = np.array([values[week == k].mean() for k in weeks])
+        k, before, after = change_point(series)
+        rows.append({"chuoi": name, "tuan_doi_cau_truc": int(weeks[k]),
+                     "ngay_bat_dau_tuan": (start + pd.Timedelta(weeks=int(weeks[k]))).date().isoformat(), "nam_trong_val": bool(weeks[k] >= first_val),
+                     "tb_truoc": before, "tb_sau": after, "chenh_lech": after - before, "so_tuan": len(weeks)})
+    return pd.DataFrame(rows)
+
+
+def adaptation_table(data):
+    """Bảng R3 (thích nghi): ridge (B3) với (1) toàn bộ train, (2) cửa sổ trượt N tuần gần val nhất,
+    (3) trọng số mẫu giảm theo hàm mũ với chu kỳ bán rã H tuần (tính từ tuần train cuối). MAPE theo tuần trên val."""
+    import pandas as pd
+
+    (X_tr, y_tr, w_tr), (X_va, y_va, w_va) = data["train"], data["val"]
+    Z_tr, Z_va = zscore_by_train(X_tr, X_va)
+    A_tr, A_va = (np.column_stack([Z, np.ones(len(Z))]) for Z in (Z_tr, Z_va))
+    last = w_tr.max()
+    rows = []
+
+    def add(kind, param, w, n):
+        y_hat = A_va @ w
+        rows.append({"cach": kind, "tham_so_tuan": param, "so_gio_hoc": n, "mape_val_pct": weekly_mape(y_va, y_hat, w_va),
+                     "ci95_duoi": bootstrap_ci(per_week_mape(y_va, y_hat, w_va))[0],
+                     "ci95_tren": bootstrap_ci(per_week_mape(y_va, y_hat, w_va))[1]})
+
+    add("toàn bộ train", "", optim_linear.ridge_closed_form(A_tr, y_tr, config.B3_LAMBDA), len(y_tr))
+    for n_weeks in config.R3_WINDOW_WEEKS:
+        m = w_tr > last - n_weeks
+        add("cửa sổ trượt", n_weeks, optim_linear.ridge_closed_form(A_tr[m], y_tr[m], config.B3_LAMBDA), int(m.sum()))
+    for half in config.R3_HALF_LIFE_WEEKS:
+        weight = 0.5 ** ((last - w_tr) / half)
+        add("trọng số mẫu gần", half, weighted_ridge(A_tr, y_tr, config.B3_LAMBDA, weight), len(y_tr))
+    return pd.DataFrame(rows)
+
+
+def run_r3(seed=None):
+    """R3: ghi bảng 6.4 (MAPE theo nhóm), 6.5 (điểm đổi cấu trúc), 6.6 (thích nghi). Chỉ train/val; phần (a)/(b) của
+    tập kiểm tra để T031 chạy cùng --final."""
+    data = _r3_data()
+    out = {"6_4_r3_mape_theo_nhom.csv": context_error_table(data, seed),
+           "6_5_r3_doi_cau_truc.csv": structural_change_table(data),
+           "6_6_r3_thich_nghi.csv": adaptation_table(data)}
+    config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    for name, table in out.items():
+        table.to_csv(config.TABLE_DIR / name, index=False, float_format="%.4f")
+    return out
+
+
 def run(seed: int, final: bool = False) -> None:
     """R1 (T015): ghi bảng độ trễ và thí nghiệm rò rỉ. B9 (tập kiểm tra) chưa cài đặt nên cuối hàm báo TODO."""
     config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
@@ -389,6 +532,8 @@ def run(seed: int, final: bool = False) -> None:
     b65.to_csv(config.TABLE_DIR / "3_7_so_sanh_bo_dac_trung.csv", index=False, float_format="%.4f")
     print(b65.drop(columns="dac_trung").to_string(index=False))
     print(run_b44(seed).to_string(index=False))
+    for table in run_r3(seed).values():
+        print(table.to_string(index=False))
     config.FIG_DIR.mkdir(parents=True, exist_ok=True)
     curve = learning_curve(model_tables())
     curve.to_csv(config.TABLE_DIR / "3_8_duong_cong_hoc.csv", index=False, float_format="%.4f")
