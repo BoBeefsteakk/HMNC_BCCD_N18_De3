@@ -52,7 +52,7 @@
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
 | T027 | phi | todo | 17/12/2026 | B4.4 | [So sánh perceptron với tuyến tính và MLP](T027-phi-so-sanh-perceptron-voi-tuyen-tinh-va-mlp.md) |
-| T029 | huan | todo | 17/12/2026 | R2 | [So sánh với CND và mô hình cơ sở, viết mục 6.3](T029-huan-so-sanh-voi-cnd-va-mo-hinh-co-so-viet-mu.md) |
+| T029 | huan | doing | 17/12/2026 | R2 | [So sánh với CND và mô hình cơ sở, viết mục 6.3](T029-huan-so-sanh-voi-cnd-va-mo-hinh-co-so-viet-mu.md) |
 | T034 | huan | todo | 17/12/2026 | B3.4 | [Viết mục 4.1–4.4 Hồi quy tuyến tính và GD](T034-huan-viet-muc-4-1-4-4-hoi-quy-tuyen-tinh-va-g.md) |
 | T028 | phi | todo | 18/12/2026 | B6.5 | [Bảng so sánh các bộ đặc trưng](T028-phi-bang-so-sanh-cac-bo-dac-trung.md) |
 | T030 | phi | todo | 18/12/2026 | R3 | [Phân tích sai số theo bối cảnh và thử thích nghi](T030-phi-phan-tich-sai-so-theo-boi-canh-va-thu-th.md) |
