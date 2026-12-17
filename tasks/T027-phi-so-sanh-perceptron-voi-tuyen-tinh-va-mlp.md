@@ -4,7 +4,7 @@ title: So sánh perceptron với tuyến tính và MLP
 phase: P4
 checklist: B4.4
 owner: phi
-status: todo
+status: doing
 due: 17/12/2026
 files: src/evaluate.py,src/config.py,tests/test_evaluate_phi.py,run_all.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
 depends: T013

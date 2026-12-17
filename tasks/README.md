@@ -40,10 +40,10 @@
 | T024 | phi | done | 10/12/2026 | B1.4 | [Viết mục 1.5 Tiền xử lý và chia dữ liệu](T024-phi-viet-muc-1-5-tien-xu-ly-va-chia-du-lieu.md) |
 | T013 | phi | done | 12/12/2026 | B5.3,B5.4,B5.5 | [Thí nghiệm MLP và đối chứng thư viện](T013-phi-thi-nghiem-mlp-va-doi-chung-thu-vien.md) |
 | T015 | phi | done | 12/12/2026 | R1 | [Giao thức dự báo không rò rỉ](T015-phi-giao-thuc-du-bao-khong-ro-ri.md) |
-| T020 | viet | doing | 16/12/2026 | B6.3,B6.4 | [PCA, LDA và chọn đặc trưng](T020-viet-pca-lda-va-chon-dac-trung.md) |
+| T020 | viet | review | 16/12/2026 | B6.3,B6.4 | [PCA, LDA và chọn đặc trưng](T020-viet-pca-lda-va-chon-dac-trung.md) |
 | T021 | viet | todo | 16/12/2026 | R4 | [PCA đường ngày và LDA loại ngày](T021-viet-pca-duong-ngay-va-lda-loai-ngay.md) |
 | T022 | viet | doing | 16/12/2026 | B7.1,B7.3 | [Tính tay PLA, PCA và LDA](T022-viet-tinh-tay-pla-pca-va-lda.md) |
-| T023 | viet | todo | 16/12/2026 | B2.1,B2.2 | [Lý thuyết và suy dẫn LDA](T023-viet-ly-thuyet-va-suy-dan-lda.md) |
+| T023 | viet | review | 16/12/2026 | B2.1,B2.2 | [Lý thuyết và suy dẫn LDA](T023-viet-ly-thuyet-va-suy-dan-lda.md) |
 | T025 | phi | review | 16/12/2026 | B2.1 | [Viết mục 2.3 MLP, hàm kích hoạt và lan truyền ngược](T025-phi-viet-muc-2-3-mlp-ham-kich-hoat-va-lan-tr.md) |
 | T026 | phi | review | 17/12/2026 | B2.1 | [Viết mục 2.5 Các chỉ số đánh giá](T026-phi-viet-muc-2-5-cac-chi-so-danh-gia.md) |
 
@@ -51,7 +51,7 @@
 
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
-| T027 | phi | todo | 17/12/2026 | B4.4 | [So sánh perceptron với tuyến tính và MLP](T027-phi-so-sanh-perceptron-voi-tuyen-tinh-va-mlp.md) |
+| T027 | phi | doing | 17/12/2026 | B4.4 | [So sánh perceptron với tuyến tính và MLP](T027-phi-so-sanh-perceptron-voi-tuyen-tinh-va-mlp.md) |
 | T029 | huan | todo | 17/12/2026 | R2 | [So sánh với CND và mô hình cơ sở, viết mục 6.3](T029-huan-so-sanh-voi-cnd-va-mo-hinh-co-so-viet-mu.md) |
 | T033 | huan | todo | 17/12/2026 | B6.4 | [Viết Chương 3 Đặc trưng và giảm chiều](T033-huan-viet-chuong-3-dac-trung-va-giam-chieu.md) |
 | T034 | huan | todo | 17/12/2026 | B3.4 | [Viết mục 4.1–4.4 Hồi quy tuyến tính và GD](T034-huan-viet-muc-4-1-4-4-hoi-quy-tuyen-tinh-va-g.md) |
