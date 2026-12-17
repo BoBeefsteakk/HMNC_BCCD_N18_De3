@@ -1,0 +1,16 @@
+chi_so,gia_tri,ghi_chu
+so_huong_k,2,C − 1 với C = 3 loại ngày
+lambda_1,8.02808282028956,trị riêng của S_B·w = λ·S_W·w theo hướng 1
+lambda_2,0.12741042952259146,trị riêng của S_B·w = λ·S_W·w theo hướng 2
+sw_cong_ridge,True,S_W suy biến thì cộng 0.001·I (đề B7.3)
+do_chinh_xac_train,0.924812030075188,1463 ngày train
+do_chinh_xac_val,0.9120879120879121,182 ngày val
+so_ngay_train_0,985,làm việc
+so_ngay_val_0,123,làm việc
+do_chinh_xac_val_0,0.983739837398374,làm việc: tỉ lệ ngày val đoán đúng
+so_ngay_train_1,386,cuối tuần
+so_ngay_val_1,48,cuối tuần
+do_chinh_xac_val_1,0.75,cuối tuần: tỉ lệ ngày val đoán đúng
+so_ngay_train_2,92,lễ
+so_ngay_val_2,11,lễ
+do_chinh_xac_val_2,0.8181818181818182,lễ: tỉ lệ ngày val đoán đúng

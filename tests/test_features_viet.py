@@ -2,6 +2,8 @@
 
 Bổ sung cho tests/test_interfaces.py (test_b6_*), không thay thế.
 """
+import warnings
+
 import numpy as np
 import pytest
 
@@ -183,10 +185,22 @@ def test_lda_two_class_sign_points_to_larger_label_and_coding_does_not_matter():
     assert np.allclose(w, ft.lda_two_class(X, (y + 1) // 2))  # nhãn {0,1} cho cùng w
 
 
-def test_lda_two_class_raises_on_singular_within_scatter():
+def test_lda_two_class_adds_ridge_and_warns_on_singular_within_scatter():
     X, y = _lda_hand_example()
     X = np.c_[X, 2.0 * X[:, 0]]  # cột thứ 3 cộng tuyến -> S_W suy biến
-    with pytest.raises(np.linalg.LinAlgError):
+    with pytest.warns(RuntimeWarning, match="suy biến"):
+        w = ft.lda_two_class(X, y)
+    # Tính lại độc lập: S_W của ví dụ tay mở rộng cho cột 3 = 2·cột 1, rồi cộng ridge (đề B7.3).
+    Xc = np.vstack([X[y == c] - X[y == c].mean(axis=0) for c in (-1, 1)])
+    S_W = Xc.T @ Xc + config.LDA_SW_RIDGE * np.eye(3)
+    expected = np.linalg.solve(S_W, X[y == 1].mean(axis=0) - X[y == -1].mean(axis=0))
+    assert np.allclose(w, expected / np.linalg.norm(expected))
+
+
+def test_lda_two_class_no_warning_when_within_scatter_is_full_rank():
+    X, y = _lda_hand_example()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # có cảnh báo nào là test đỏ
         ft.lda_two_class(X, y)
 
 
@@ -258,3 +272,80 @@ def test_pca_loading_table_columns_are_unit_and_orthogonal():
     Z = rng.normal(size=(50, 3)) @ rng.normal(size=(3, 3))
     L = ft.pca_loading_table(Z, ["a", "b", "c"]).to_numpy()
     assert np.allclose(L.T @ L, np.eye(3), atol=1e-10)
+
+
+# --- T020: chọn đặc trưng (B6.4) -------------------------------------------------------------------------------
+def _regression_split(seed=11):
+    """Đích chỉ phụ thuộc cột 0 và cột 2 (cột 1, 3, 4 là nhiễu); y dương để MAPE xác định."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for n in (400, 200):
+        Z = rng.normal(size=(n, 5))
+        y = 1000.0 + 80.0 * Z[:, 0] - 50.0 * Z[:, 2] + rng.normal(scale=5.0, size=n)
+        out.append((Z, y, np.arange(n) // 50))  # 50 "giờ" mỗi tuần
+    return out
+
+
+def test_sfs_forward_picks_informative_columns_first_and_path_decreases():
+    (Z_tr, y_tr, _), (Z_va, y_va, w_va) = _regression_split()
+    kept, path = ft.sfs_forward(Z_tr, y_tr, Z_va, y_va, w_va)
+    assert kept[:2] == [0, 2]  # cột 0 có hệ số lớn hơn nên vào trước
+    assert len(path) == len(kept) + 1
+    assert all(b < a for a, b in zip(path, path[1:]))  # mỗi bước giữ lại đều làm MAPE val giảm
+
+
+def test_sfs_forward_empty_model_is_train_mean():
+    (Z_tr, y_tr, _), (Z_va, y_va, w_va) = _regression_split()
+    from src import evaluate
+
+    _, path = ft.sfs_forward(Z_tr, y_tr, Z_va, y_va, w_va)
+    assert path[0] == pytest.approx(evaluate.weekly_mape(y_va, np.full_like(y_va, y_tr.mean()), w_va))
+
+
+def test_lasso_select_larger_alpha_keeps_fewer_and_finds_true_columns():
+    (Z_tr, y_tr, _), (Z_va, y_va, w_va) = _regression_split()
+    rows = ft.lasso_select(Z_tr, y_tr, Z_va, y_va, w_va, alphas=(0.01, 10.0, 1000.0))
+    assert [r["alpha"] for r in rows] == [0.01, 10.0, 1000.0]
+    counts = [len(r["cols"]) for r in rows]
+    assert counts == sorted(counts, reverse=True)
+    assert rows[1]["cols"] == [0, 2]  # α vừa phải: chỉ còn hai cột thật
+    assert rows[2]["cols"] == []      # α rất lớn: mọi hệ số về 0, chỉ còn hệ số tự do
+    assert all(r["hoi_tu"] for r in rows)
+
+
+# --- T020: LDA 3 loại ngày (B6.4) ------------------------------------------------------------------------------
+def _three_days():
+    import pandas as pd
+
+    # Thứ Năm 07/01/2016 (làm việc, giờ 23 bật cờ do lùi 1 giờ), Thứ Sáu 08/01 (lễ, 23 giờ bật cờ), Thứ Bảy 09/01.
+    t = pd.date_range("2016-01-07", periods=72, freq="h")
+    holiday = np.zeros(72, dtype=int)
+    holiday[23:47] = 1
+    load = 1000.0 + 100.0 * np.sin(2 * np.pi * np.arange(72) / 24)
+    return pd.DataFrame({"datetime": t, "nat_demand": load, "holiday": holiday})
+
+
+def test_day_profiles_labels_and_rows_average_to_one():
+    P, label = ft.day_profiles(_three_days())
+    assert P.shape == (3, 24)
+    assert np.allclose(P.mean(axis=1), 1.0)
+    assert label.tolist() == [0, 2, 1]  # 1 giờ cờ lễ không đủ thành ngày lễ; 23 giờ thì đủ
+
+
+def test_lda_eigvals_match_scipy_generalized_eigenvalues():
+    from scipy.linalg import eigh
+
+    X, y = _three_blobs()
+    W = ft.lda_multiclass(X, y, 2)
+    S_W, S_B = _scatter(X, y)
+    lam_ref = eigh(S_B, S_W, eigvals_only=True)[::-1][:2]
+    assert np.allclose(ft.lda_eigvals(X, y, W), lam_ref, rtol=1e-9)
+
+
+def test_nearest_mean_predict_separates_far_blobs():
+    rng = np.random.default_rng(3)
+    centers = np.array([[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]])
+    Z = np.vstack([rng.normal(c, 0.5, size=(20, 2)) for c in centers])
+    y = np.repeat([0, 1, 2], 20)
+    assert (ft.nearest_mean_predict(Z, y, Z) == y).all()
+    assert ft.nearest_mean_predict(Z, y, np.array([[9.0, 1.0]])).tolist() == [1]
