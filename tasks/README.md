@@ -41,8 +41,8 @@
 | T013 | phi | done | 12/12/2026 | B5.3,B5.4,B5.5 | [Thí nghiệm MLP và đối chứng thư viện](T013-phi-thi-nghiem-mlp-va-doi-chung-thu-vien.md) |
 | T015 | phi | done | 12/12/2026 | R1 | [Giao thức dự báo không rò rỉ](T015-phi-giao-thuc-du-bao-khong-ro-ri.md) |
 | T020 | viet | done | 16/12/2026 | B6.3,B6.4 | [PCA, LDA và chọn đặc trưng](T020-viet-pca-lda-va-chon-dac-trung.md) |
-| T021 | viet | todo | 16/12/2026 | R4 | [PCA đường ngày và LDA loại ngày](T021-viet-pca-duong-ngay-va-lda-loai-ngay.md) |
-| T022 | viet | doing | 16/12/2026 | B7.1,B7.3 | [Tính tay PLA, PCA và LDA](T022-viet-tinh-tay-pla-pca-va-lda.md) |
+| T021 | viet | review | 16/12/2026 | R4 | [PCA đường ngày và LDA loại ngày](T021-viet-pca-duong-ngay-va-lda-loai-ngay.md) |
+| T022 | viet | done | 16/12/2026 | B7.1,B7.3 | [Tính tay PLA, PCA và LDA](T022-viet-tinh-tay-pla-pca-va-lda.md) |
 | T023 | viet | done | 16/12/2026 | B2.1,B2.2 | [Lý thuyết và suy dẫn LDA](T023-viet-ly-thuyet-va-suy-dan-lda.md) |
 | T025 | phi | done | 16/12/2026 | B2.1 | [Viết mục 2.3 MLP, hàm kích hoạt và lan truyền ngược](T025-phi-viet-muc-2-3-mlp-ham-kich-hoat-va-lan-tr.md) |
 | T026 | phi | done | 17/12/2026 | B2.1 | [Viết mục 2.5 Các chỉ số đánh giá](T026-phi-viet-muc-2-5-cac-chi-so-danh-gia.md) |
@@ -59,7 +59,7 @@
 | T030 | phi | doing | 18/12/2026 | R3 | [Phân tích sai số theo bối cảnh và thử thích nghi](T030-phi-phan-tich-sai-so-theo-boi-canh-va-thu-th.md) |
 | T036 | phi | done | 18/12/2026 | B5.3 | [Viết Chương 5 Mạng neural nhiều lớp](T036-phi-viet-chuong-5-mang-neural-nhieu-lop.md) |
 | T031 | phi | todo | 19/12/2026 | B9.1 | [Chạy tập kiểm tra một lần và bootstrap](T031-phi-chay-tap-kiem-tra-mot-lan-va-bootstrap.md) |
-| T035 | viet | todo | 19/12/2026 | B4.3 | [Viết mục 4.5–4.8 Perceptron](T035-viet-viet-muc-4-5-4-8-perceptron.md) |
+| T035 | viet | done | 19/12/2026 | B4.3 | [Viết mục 4.5–4.8 Perceptron](T035-viet-viet-muc-4-5-4-8-perceptron.md) |
 | T032 | phi | todo | 20/12/2026 | B9.2 | [Phân tích lỗi, mục 6.6 và Kết luận](T032-phi-phan-tich-loi-muc-6-6-va-ket-luan.md) |
 | T037 | phi | todo | 20/12/2026 | R1 | [Viết mục 6.1, 6.2, 6.4 của Chương 6](T037-phi-viet-muc-6-1-6-2-6-4-cua-chuong-6.md) |
 

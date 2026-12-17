@@ -4,7 +4,7 @@ title: Viết mục 4.5–4.8 Perceptron
 phase: P4
 checklist: B4.3
 owner: viet
-status: review
+status: done
 due: 19/12/2026
 files: docs/trace_viet.md,docs/ai_usage_log.md
 depends: T027
