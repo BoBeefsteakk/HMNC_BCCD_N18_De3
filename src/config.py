@@ -174,3 +174,8 @@ B65_LC_FRACTIONS: tuple[float, ...] = (0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0)  # đ
 B44_PLANE_FEATURES: tuple[str, str] = ("tai_tb_3_tre", "tai_tre_336")  # 2 đặc trưng Fisher lớn nhất (quyết định 11/12)
 B44_GRID_POINTS: int = 200            # số điểm lưới mỗi trục khi vẽ vùng quyết định
 B44_PLOT_POINTS: int = 1500           # số giờ val vẽ lên hình (chọn ngẫu nhiên theo hạt giống) cho đỡ rối
+
+# --- R3 (T030): sai số theo bối cảnh, điểm đổi cấu trúc, thích nghi (17/12/2026) ----------------------------------
+R3_WINDOW_WEEKS: tuple[int, ...] = (26, 52, 104, 156)  # cửa sổ trượt: học lại chỉ trên N tuần train gần val nhất
+R3_HALF_LIFE_WEEKS: tuple[int, ...] = (13, 26, 52, 104)  # trọng số mẫu gần: trọng số giảm một nửa sau mỗi N tuần
+R3_MIN_SEGMENT_WEEKS: int = 26        # điểm đổi cấu trúc: mỗi đoạn hai bên có ít nhất ngần này tuần
