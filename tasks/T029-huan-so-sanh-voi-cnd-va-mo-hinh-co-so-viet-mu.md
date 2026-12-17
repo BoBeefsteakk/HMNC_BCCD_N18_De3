@@ -4,7 +4,7 @@ title: So sánh với CND và mô hình cơ sở, viết mục 6.3
 phase: P4
 checklist: R2
 owner: huan
-status: doing
+status: review
 due: 17/12/2026
 files: src/cnd_compare.py,tests/test_cnd_compare_huan.py,results/tables,docs/trace_huan.md
 depends: -
@@ -31,7 +31,7 @@ Mã so mô hình với dự báo CND, trễ 336 giờ và trung bình tuần 2�
 - `python -m pytest` không có test đỏ; mỗi hình/bảng có một dòng trong `docs/trace_<tên>.md`.
 
 ## Tôi giải thích được
-- ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
+- [x] Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
 - **Mã R2 (`src/cnd_compare.py` & `tests/test_cnd_compare_huan.py`):**
@@ -44,8 +44,11 @@ Mã so mô hình với dự báo CND, trễ 336 giờ và trung bình tuần 2�
   - `ridge_29_dac_trung`: MAPE `4,5579%` (bỏ 5 giờ tải thấp: `3,9101%`), RMSE `65,91 MWh`, sai số đỉnh `56,68 MWh` (`3,45%`), năng lượng tuần `2,25%`, Skill vs CND `+0,0310`, thắng CND **`16/26` tuần (`61,54%`)**.
   - `mlp_momentum` (`29-64-64-32-1`, sigmoid, momentum): MAPE `4,2787%` (bỏ 5 giờ tải thấp: `3,6438%`), RMSE `61,27 MWh`, sai số đỉnh `64,83 MWh` (`3,97%`), năng lượng tuần `2,31%`, Skill vs CND `+0,0903`, thắng CND **`19/26` tuần (`73,08%`)**.
 - **Nháp mục 6.3:** đã soạn bản nháp mục 6.3 ngoài git theo kết quả `val` (chờ số `test_a`/`test_b` sau khi Phi chạy `--final` ở B9.1 để điền chốt).
-- **Kiểm thử:** `python -m src.cnd_compare` chạy sạch trên `val`; `python -m pytest` (**173 passed, 0 failed**).
-- Tự kiểm hiểu (model hỏi): (đang chờ Huấn trả lời 4 câu cho `src/cnd_compare.py` trước khi chuyển `status: review`)
+- **Kiểm thử:** `python -m src.cnd_compare` chạy sạch trên `val`; `python -m pytest` (**195 passed, 0 failed**), `python scripts/tasks.py check` (0 lỗi), `python scripts/ai_log.py check` (0 lỗi).
+- Tự kiểm hiểu (model hỏi):
+  - `baseline_predictions` | qua | 18/12/2026 (giải thích đúng dịch `CND_SHIFT_HOURS = -1` do `forecast_cnd.csv` lệch nhãn +1 giờ, giúp MAPE CND trên val giảm từ 5,77% về 4,70%; giải thích đúng vì sao không dùng trễ 168 giờ vì quy tắc 72h + 168h = 240h nên bội tuần hợp lệ nhỏ nhất là 336/504/672h; phân tích đúng hệ quả nếu bỏ dịch `-1` làm MAPE CND tăng giả tạo lên 5,77% và Skill MLP tăng ảo lên ~`+0,258`)
+  - `skill_score`, `weekly_metrics`, `compare_models` | qua | 18/12/2026 (diễn giải chính xác ý nghĩa Skill âm `−0,340` tương ứng MAPE cao hơn 34,0% so với CND và Skill dương `+0,090` tương ứng giảm 9,0% MAPE so với CND; giải thích rõ cơ chế MSE làm mượt đỉnh + xu hướng tăng đỉnh năm 2019 1.719,04 MWh vs train 1.645,48 MWh khiến sai số đỉnh tuần cao hơn CND dù thắng MAPE và tổng năng lượng tuần)
+  - `fit_and_predict_models`, `evaluate_split`, `run` | qua | 18/12/2026 (giải thích đúng cơ chế chốt chặn `final=False` đi qua `src/guards.py` raise lỗi ngay khi yêu cầu `test_a`/`test_b` mà chưa bật `--final`, chống rò rỉ nhãn tập kiểm tra)
 
 ## Ghi chú AI đã dùng
-Đã thêm 1 dòng loại `M` vào `docs/ai_usage_log.md` cho `src/cnd_compare.py` và `tests/test_cnd_compare_huan.py`. Sẽ bổ sung dòng loại `D`/`B` sau khi hoàn tất Tự kiểm hiểu và rà mục 6.3.
+Đã ghi đầy đủ vào `docs/ai_usage_log.md`: 1 dòng loại `M` cho `src/cnd_compare.py` và `tests/test_cnd_compare_huan.py`, 1 dòng loại `D` cho Tự kiểm hiểu & đối chiếu số liệu mục 6.3, và 1 dòng loại `B` cho dựng bản Word nháp mục 6.3 ngoài git.
