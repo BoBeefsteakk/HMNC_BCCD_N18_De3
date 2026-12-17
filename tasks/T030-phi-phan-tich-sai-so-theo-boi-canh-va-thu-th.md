@@ -4,7 +4,7 @@ title: Phân tích sai số theo bối cảnh và thử thích nghi
 phase: P4
 checklist: R3
 owner: phi
-status: todo
+status: doing
 due: 18/12/2026
 files: src/evaluate.py,src/config.py,tests/test_evaluate_phi.py,docs/decisions/,results/tables,docs/trace_phi.md
 depends: -

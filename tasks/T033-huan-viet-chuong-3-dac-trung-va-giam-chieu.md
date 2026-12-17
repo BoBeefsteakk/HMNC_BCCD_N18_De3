@@ -3,10 +3,10 @@ id: T033
 title: Viết Chương 3 Đặc trưng và giảm chiều
 phase: P4
 checklist: B6.4
-owner: viet
+owner: huan
 status: todo
-due: 19/12/2026
-files: docs/trace_viet.md,docs/ai_usage_log.md
+due: 17/12/2026
+files: docs/trace_huan.md,docs/ai_usage_log.md
 depends: T028
 ---
 # T033 — Viết Chương 3 Đặc trưng và giảm chiều
@@ -14,10 +14,10 @@ depends: T028
 > Phi tạo task. Người làm chỉ đổi `status` và điền mục "Kết quả". Chỉ sửa các file ghi ở `files:` ở trên.
 
 ## Mục tiêu
-Việt tự viết mục 3.1–3.5 (5–6 trang) theo `docs/BAOCAO_DAN_Y.md`.
+Huấn tự viết mục 3.1–3.5 (chuyển từ Việt ngày 16/12/2026) (5–6 trang) theo `docs/BAOCAO_DAN_Y.md`.
 
 ## Đầu vào cần đọc
-- `TEAM.md`, `docs/VIET.md`, `docs/CONVENTIONS.md`, `src/config.py`
+- `TEAM.md`, `docs/HUAN.md`, `docs/CONVENTIONS.md`, `src/config.py`
 - `docs/CHECKLIST.md` (dòng B6.4), `docs/BAOCAO_DAN_Y.md`
 
 ## Không được làm

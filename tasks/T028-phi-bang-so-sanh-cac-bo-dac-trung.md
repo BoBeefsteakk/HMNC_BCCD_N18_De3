@@ -4,7 +4,7 @@ title: Bảng so sánh các bộ đặc trưng
 phase: P4
 checklist: B6.5
 owner: phi
-status: todo
+status: doing
 due: 18/12/2026
 files: src/evaluate.py,src/config.py,tests/test_evaluate_phi.py,run_all.py,docs/decisions/,results/tables,results/figures,docs/trace_phi.md
 depends: T020,T013

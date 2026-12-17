@@ -4,7 +4,7 @@ title: Viết mục 2.3 MLP, hàm kích hoạt và lan truyền ngược
 phase: P3
 checklist: B2.1
 owner: phi
-status: todo
+status: done
 due: 16/12/2026
 files: docs/trace_phi.md,docs/ai_usage_log.md
 depends: T012
