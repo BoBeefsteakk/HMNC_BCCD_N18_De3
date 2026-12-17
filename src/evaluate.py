@@ -243,6 +243,140 @@ def feature_set_comparison(seed=None):
     return pd.DataFrame(rows)
 
 
+# --- B4.4 (T027): perceptron so với tuyến tính (B3) và MLP (B5) trên cùng val -----------------------------------
+def classification_scores(label, pred):
+    """Chỉ số phân loại cho nhãn ±1 (lớp +1 = giờ cao điểm, chỉ khoảng 10 % số giờ nên báo thêm precision, recall, F1)."""
+    label, pred = np.asarray(label).ravel(), np.asarray(pred).ravel()
+    tp = int(np.sum((pred == 1) & (label == 1)))
+    fp = int(np.sum((pred == 1) & (label == -1)))
+    fn = int(np.sum((pred == -1) & (label == 1)))
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {"ti_le_loi_pct": 100 * float(np.mean(pred != label)), "precision": precision, "recall": recall, "f1": f1}
+
+
+def perceptron_loss_parts(w, Xa, label):
+    """Hàm mất mát perceptron J_P = Σ_{i sai} −y_i·g_i (chia n), và số mẫu ĐÚNG nằm sát biên (0 < y·g < 1 sau khi
+    chia g cho ‖w̃‖): J_P không phạt các mẫu này, còn bình phương sai số thì có (B4.4)."""
+    g = Xa @ w
+    margin = label * g
+    near = margin / (np.linalg.norm(w) or 1.0)
+    return {"j_p_tren_n": float(np.sum(-margin[margin <= 0]) / len(label)),
+            "so_mau_dung_sat_bien": int(np.sum((near > 0) & (near < 1)))}
+
+
+def _sign(v):
+    """Dấu theo quy ước B4.1: g = 0 tính là sai nên gán −1 (không phải cao điểm)."""
+    return np.where(np.ravel(v) > 0, 1, -1)
+
+
+def perceptron_comparison(seed=None):
+    """B4.4: cùng nhãn "giờ cao điểm" (ngưỡng từ train), cùng 29 đặc trưng z-score, đo trên val.
+
+    Mô hình: PLA và Pocket (x̃ = (z, 1), w̃(0) = 0, duyệt cố định); ridge (B3) dự báo phụ tải rồi so với ngưỡng;
+    ridge hồi quy thẳng lên nhãn ±1 (bình phương sai số làm hàm mất mát phân loại); MLP (B5, bảng 5.4) dự báo phụ tải
+    rồi so với ngưỡng. Trả bảng và dữ liệu đã chuẩn bị (để vẽ vùng quyết định)."""
+    import pandas as pd
+    from . import mlp, perceptron
+
+    seed = config.get_seed() if seed is None else seed
+    data = model_tables()
+    (X_tr, y_tr, _), (X_va, y_va, _) = data["train"], data["val"]
+    thr = data_prep.peak_threshold(y_tr)
+    lab_tr, lab_va = np.where(y_tr > thr, 1, -1), np.where(y_va > thr, 1, -1)
+    Z_tr, Z_va = zscore_by_train(X_tr, X_va)
+    A_tr, A_va = (np.column_stack([Z, np.ones(len(Z))]) for Z in (Z_tr, Z_va))
+
+    rows = []
+
+    def add(name, loss, pred_va, extra=None):
+        rows.append({"mo_hinh": name, "ham_mat_mat": loss, **classification_scores(lab_va, pred_va), **(extra or {})})
+
+    epochs = config.PERCEPTRON_MAX_EPOCHS
+    w_pla, _ = perceptron.pla(A_tr, lab_tr, max_epochs=epochs)
+    w_pocket, _ = perceptron.pocket(A_tr, lab_tr, max_epochs=epochs)
+    add("PLA (w cuối)", "J_P", _sign(A_va @ w_pla), perceptron_loss_parts(w_pla, A_va, lab_va))
+    add("Pocket", "J_P + giữ w ít lỗi nhất", _sign(A_va @ w_pocket), perceptron_loss_parts(w_pocket, A_va, lab_va))
+    w_lab = optim_linear.ridge_closed_form(A_tr, lab_tr.astype(float), config.B3_LAMBDA)
+    add("ridge trên nhãn ±1", "bình phương sai số + L2", _sign(A_va @ w_lab), perceptron_loss_parts(w_lab, A_va, lab_va))
+    w_load = optim_linear.ridge_closed_form(A_tr, y_tr, config.B3_LAMBDA)
+    add("ridge (B3) dự báo tải > ngưỡng", "bình phương sai số + L2 (trên MWh)", _sign(A_va @ w_load - thr))
+    hidden, act, init = config.B65_MLP_CONFIG
+    y_mean, y_std = y_tr.mean(), y_tr.std()
+    net = mlp.MLP([Z_tr.shape[1], *hidden, 1], hidden=act, init=init, seed=seed)
+    net.fit(Z_tr, ((y_tr - y_mean) / y_std)[:, None], config.B5_LR, config.B5_EPOCHS, config.B5_BATCH_SIZE,
+            optimizer="momentum")
+    add("MLP (B5) dự báo tải > ngưỡng", "bình phương sai số (trên tải chuẩn hóa)",
+        _sign(np.ravel(net.predict(Z_va)) * y_std + y_mean - thr))
+    table = pd.DataFrame(rows)
+    table.insert(1, "so_dac_trung", Z_tr.shape[1])
+    return table, {"Z_tr": Z_tr, "Z_va": Z_va, "lab_tr": lab_tr, "lab_va": lab_va, "cot": data["cot"]}
+
+
+def decision_plane(prep, seed=None):
+    """B4.4: Pocket và MLP phân loại (hồi quy lên nhãn ±1, lấy dấu) chỉ trên 2 đặc trưng config.B44_PLANE_FEATURES.
+    Trả (các dòng bảng cho 2 mô hình 2 chiều, hàm dự đoán của từng mô hình, dữ liệu 2 chiều)."""
+    from . import mlp, perceptron
+
+    seed = config.get_seed() if seed is None else seed
+    idx = [prep["cot"].index(c) for c in config.B44_PLANE_FEATURES]
+    P_tr, P_va = prep["Z_tr"][:, idx], prep["Z_va"][:, idx]
+    lab_tr, lab_va = prep["lab_tr"], prep["lab_va"]
+    w, _ = perceptron.pocket(np.column_stack([P_tr, np.ones(len(P_tr))]), lab_tr, max_epochs=config.PERCEPTRON_MAX_EPOCHS)
+    hidden, act, init = config.B65_MLP_CONFIG
+    net = mlp.MLP([2, *hidden, 1], hidden=act, init=init, seed=seed)
+    net.fit(P_tr, lab_tr.astype(float)[:, None], config.B5_LR, config.B5_EPOCHS, config.B5_BATCH_SIZE,
+            optimizer="momentum")
+    predict = {"Pocket": lambda P: _sign(np.column_stack([P, np.ones(len(P))]) @ w),
+               "MLP": lambda P: _sign(net.predict(P))}
+    name = " và ".join(config.B44_PLANE_FEATURES)
+    rows = [{"mo_hinh": f"{m} (2 đặc trưng: {name})", "so_dac_trung": 2,
+             "ham_mat_mat": "J_P + giữ w ít lỗi nhất" if m == "Pocket" else "bình phương sai số trên nhãn ±1",
+             **classification_scores(lab_va, f(P_va))} for m, f in predict.items()]
+    return rows, predict, (P_va, lab_va)
+
+
+def plot_decision_plane(predict, val, path, seed=None):
+    """Hình 4.5: vùng quyết định của Pocket (biên thẳng) và MLP (biên cong) trên 2 đặc trưng z-score, kèm giờ val."""
+    from matplotlib.colors import ListedColormap
+    from matplotlib.figure import Figure
+
+    P_va, lab_va = val
+    rng = np.random.default_rng(config.get_seed() if seed is None else seed)
+    show = rng.choice(len(P_va), size=min(config.B44_PLOT_POINTS, len(P_va)), replace=False)
+    lo, hi = P_va.min(axis=0) - 0.5, P_va.max(axis=0) + 0.5
+    g0, g1 = (np.linspace(lo[j], hi[j], config.B44_GRID_POINTS) for j in range(2))
+    G0, G1 = np.meshgrid(g0, g1)
+    grid = np.column_stack([G0.ravel(), G1.ravel()])
+    fig = Figure(figsize=(11, 4.8), layout="constrained")
+    for ax, (name, f) in zip(fig.subplots(1, 2, sharey=True), predict.items()):
+        ax.contourf(G0, G1, f(grid).reshape(G0.shape), levels=[-2, 0, 2], cmap=ListedColormap(["#dbe9f6", "#f7d9d4"]))
+        for c, color, label in ((-1, "#2b6cb0", "giờ thường (−1)"), (1, "#c0392b", "cao điểm (+1)")):
+            m = show[lab_va[show] == c]
+            ax.scatter(P_va[m, 0], P_va[m, 1], s=6, color=color, alpha=0.6, label=label)
+        ax.set_title(f"{name}: vùng đỏ = dự đoán cao điểm")
+        ax.set_xlabel(f"{config.B44_PLANE_FEATURES[0]} (z-score)")
+        ax.grid(alpha=0.3)
+    fig.axes[0].set_ylabel(f"{config.B44_PLANE_FEATURES[1]} (z-score)")
+    fig.axes[0].legend(fontsize=8, loc="upper left")
+    fig.savefig(path, dpi=120)
+
+
+def run_b44(seed=None):
+    """B4.4: ghi bảng 4.7 (29 đặc trưng và 2 đặc trưng) và hình 4.5. Chỉ train/val."""
+    import pandas as pd
+
+    table, prep = perceptron_comparison(seed)
+    rows, predict, val = decision_plane(prep, seed)
+    table = pd.concat([table, pd.DataFrame(rows)], ignore_index=True)
+    config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    config.FIG_DIR.mkdir(parents=True, exist_ok=True)
+    table.to_csv(config.TABLE_DIR / "4_7_so_sanh_perceptron.csv", index=False, float_format="%.4f")
+    plot_decision_plane(predict, val, config.FIG_DIR / "4_5_vung_quyet_dinh.png", seed)
+    return table
+
+
 def run(seed: int, final: bool = False) -> None:
     """R1 (T015): ghi bảng độ trễ và thí nghiệm rò rỉ. B9 (tập kiểm tra) chưa cài đặt nên cuối hàm báo TODO."""
     config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
@@ -254,6 +388,7 @@ def run(seed: int, final: bool = False) -> None:
     b65 = feature_set_comparison(seed)
     b65.to_csv(config.TABLE_DIR / "3_7_so_sanh_bo_dac_trung.csv", index=False, float_format="%.4f")
     print(b65.drop(columns="dac_trung").to_string(index=False))
+    print(run_b44(seed).to_string(index=False))
     config.FIG_DIR.mkdir(parents=True, exist_ok=True)
     curve = learning_curve(model_tables())
     curve.to_csv(config.TABLE_DIR / "3_8_duong_cong_hoc.csv", index=False, float_format="%.4f")

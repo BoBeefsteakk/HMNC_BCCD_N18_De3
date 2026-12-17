@@ -169,3 +169,8 @@ SELECT_LASSO_ALPHAS: tuple[float, ...] = (1e-3, 1e-2, 1e-1, 1.0)  # nhúng: lư�
 # --- B6.5 (T028): so sánh bộ đặc trưng, cùng mô hình, cùng train/val (16/12/2026) --------------------------------
 B65_MLP_CONFIG = ((64, 64, 32), "sigmoid", "xavier")  # cấu hình MLP có MAPE val nhỏ nhất ở bảng 5.4 (momentum, L2 = 0)
 B65_LC_FRACTIONS: tuple[float, ...] = (0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0)  # đường cong học: phần tuần train gần val nhất
+
+# --- B4.4 (T027): perceptron so với tuyến tính (B3) và MLP (B5), cùng val (17/12/2026) ---------------------------
+B44_PLANE_FEATURES: tuple[str, str] = ("tai_tb_3_tre", "tai_tre_336")  # 2 đặc trưng Fisher lớn nhất (quyết định 11/12)
+B44_GRID_POINTS: int = 200            # số điểm lưới mỗi trục khi vẽ vùng quyết định
+B44_PLOT_POINTS: int = 1500           # số giờ val vẽ lên hình (chọn ngẫu nhiên theo hạt giống) cho đỡ rối
