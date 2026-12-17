@@ -1,6 +1,9 @@
 ho,cach_chay,so_dac_trung,dac_trung_giu,mape_val_pct,hoi_tu,duoc_chon
+bọc,"SFS bước 0 (chỉ hệ số tự do, trung bình train)",0,,13.4081,True,False
 bọc,"SFS tiến, ridge nghiệm đóng λ = 0.1, dừng khi MAPE val không giảm",9,tai_tb_3_tre; T2M_san; holiday; tai_dlc_3_tre; TQL_toc; cuoi_tuan; W2M_toc; gio_sin; cdh_q75,4.41081,True,True
 nhúng,Lasso α = 0.001,29,T2M_toc; QV2M_toc; TQL_toc; W2M_toc; T2M_san; QV2M_san; TQL_san; W2M_san; T2M_dav; QV2M_dav; TQL_dav; W2M_dav; holiday; school; tai_tre_336; tai_tre_504; tai_tre_672; tai_tb_3_tre; tai_dlc_3_tre; tai_tb_tuan_tre_240; gio_sin; gio_cos; cuoi_tuan; t_tb; cdh_q10; cdh_q25; cdh_q50; cdh_q75; cdh_q90,4.58326,False,False
 nhúng,Lasso α = 0.01,29,T2M_toc; QV2M_toc; TQL_toc; W2M_toc; T2M_san; QV2M_san; TQL_san; W2M_san; T2M_dav; QV2M_dav; TQL_dav; W2M_dav; holiday; school; tai_tre_336; tai_tre_504; tai_tre_672; tai_tb_3_tre; tai_dlc_3_tre; tai_tb_tuan_tre_240; gio_sin; gio_cos; cuoi_tuan; t_tb; cdh_q10; cdh_q25; cdh_q50; cdh_q75; cdh_q90,4.58432,False,False
 nhúng,Lasso α = 0.1,25,T2M_toc; QV2M_toc; TQL_toc; W2M_toc; T2M_san; TQL_san; W2M_san; T2M_dav; QV2M_dav; TQL_dav; W2M_dav; holiday; school; tai_tre_336; tai_tre_504; tai_tre_672; tai_tb_3_tre; tai_dlc_3_tre; tai_tb_tuan_tre_240; gio_sin; gio_cos; cuoi_tuan; cdh_q25; cdh_q75; cdh_q90,4.57519,True,False
 nhúng,Lasso α = 1,19,T2M_toc; QV2M_toc; TQL_toc; W2M_toc; TQL_san; W2M_san; T2M_dav; holiday; tai_tre_336; tai_tre_504; tai_tre_672; tai_tb_3_tre; tai_dlc_3_tre; tai_tb_tuan_tre_240; gio_sin; gio_cos; cuoi_tuan; cdh_q25; cdh_q90,4.53849,True,True
+nhúng,Lasso α = 10,6,T2M_toc; TQL_toc; holiday; tai_tre_336; tai_tb_3_tre; tai_dlc_3_tre,4.81101,True,False
+nhúng,Lasso α = 100,1,tai_tb_3_tre,9.00743,True,False

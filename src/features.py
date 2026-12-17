@@ -569,9 +569,14 @@ def selection_table(data):
     Z_tr, Z_va = evaluate.zscore_by_train(X_tr, X_va)
 
     kept, path = sfs_forward(Z_tr, y_tr, Z_va, y_va, week_va)
-    rows = [{"ho": "bọc", "cach_chay": f"SFS tiến, ridge nghiệm đóng λ = {config.B3_LAMBDA:g}, dừng khi MAPE val không giảm",
-             "so_dac_trung": len(kept), "dac_trung_giu": "; ".join(names[j] for j in kept),
-             "mape_val_pct": path[-1], "hoi_tu": True, "duoc_chon": True}]
+    rows = [
+        {"ho": "bọc", "cach_chay": "SFS bước 0 (chỉ hệ số tự do, trung bình train)",
+         "so_dac_trung": 0, "dac_trung_giu": "",
+         "mape_val_pct": path[0], "hoi_tu": True, "duoc_chon": False},
+        {"ho": "bọc", "cach_chay": f"SFS tiến, ridge nghiệm đóng λ = {config.B3_LAMBDA:g}, dừng khi MAPE val không giảm",
+         "so_dac_trung": len(kept), "dac_trung_giu": "; ".join(names[j] for j in kept),
+         "mape_val_pct": path[-1], "hoi_tu": True, "duoc_chon": True},
+    ]
     lasso = lasso_select(Z_tr, y_tr, Z_va, y_va, week_va)
     best = min(range(len(lasso)), key=lambda i: lasso[i]["mape_val"])
     for i, r in enumerate(lasso):
