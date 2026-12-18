@@ -109,3 +109,49 @@ def test_weighted_ridge_equals_ridge_when_weights_equal():
     assert np.allclose(evaluate.weighted_ridge(A, y, 0.1, np.full(50, 7.0)), optim_linear.ridge_closed_form(A, y, 0.1))
     w0 = evaluate.weighted_ridge(A, y, 0.1, np.r_[np.ones(25), np.full(25, 1e-9)])  # gần như chỉ học nửa đầu
     assert np.allclose(w0, optim_linear.ridge_closed_form(A[:25], y[:25], 0.1), atol=1e-6)
+
+
+# --- B9.1 (T031) ---------------------------------------------------------------------------------------------------
+def _weekly(tap, model, mapes, wins=None):
+    import pandas as pd
+
+    n = len(mapes)
+    data = {c: [1.0] * n for c in evaluate.B91_METRICS}
+    data["mape_pct"] = list(mapes)
+    return pd.DataFrame({"tap": tap, "mo_hinh": model, "week_idx": range(n),
+                         "tot_hon_cnd": wins if wins is not None else [False] * n, **data})
+
+
+def test_summary_from_weekly_skill_and_wins():
+    import pandas as pd
+    from src import cnd_compare as cc
+
+    weekly = pd.concat([_weekly("val", cc.CND_KEY, [4.0, 6.0]), _weekly("val", cc.LAG336_KEY, [8.0, 12.0]),
+                        _weekly("val", cc.AVG24_KEY, [5.0, 5.0]), _weekly("val", "m", [3.0, 7.0], [True, False])])
+    row = evaluate.summary_from_weekly(weekly, seed=1).set_index("mo_hinh").loc["m"]
+    assert np.isclose(row["mape_pct"], 5.0)
+    assert np.isclose(row["skill_vs_cnd"], 0.0)          # 1 − 5/5
+    assert np.isclose(row["skill_vs_tre_336"], 0.5)      # 1 − 5/10
+    assert row["so_tuan_tot_hon_cnd"] == 1
+    assert 3.0 <= row["mape_ci95_duoi"] <= row["mape_pct"] <= row["mape_ci95_tren"] <= 7.0
+
+
+def test_b91_context_dry_run_has_no_test_rows():
+    ctx = evaluate.b91_context(("val",))
+    assert set(ctx["eval"]) == {"val"}
+    test_start = np.datetime64(evaluate.config.SPLITS["test_a"][0])
+    assert (ctx["df"][evaluate.config.TIME_COL].to_numpy() < test_start).all()
+    assert ctx["w_tr"].min() >= evaluate.config.WARMUP_WEEKS
+
+
+def test_run_b91_opens_lock_only_with_final(monkeypatch, tmp_path):
+    calls, opened = [], []
+    empty = tuple(__import__("pandas").DataFrame() for _ in range(4))
+    monkeypatch.setattr(evaluate.config, "TABLE_DIR", tmp_path)
+    monkeypatch.setattr(evaluate, "b91_tables", lambda splits, seed=None: calls.append(splits) or empty)
+    monkeypatch.setattr(evaluate.guards, "open_test_set", lambda final: opened.append(final))
+    evaluate.run_b91(seed=1, final=False)
+    assert calls == [("val",)] and opened == []
+    evaluate.run_b91(seed=1, final=True)
+    assert calls[1:] == [("val",), ("val", "test_a", "test_b")] and opened == [True]
+    assert (tmp_path / "9_1_tong_hop_test.csv").exists()
