@@ -52,9 +52,9 @@
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
 | T027 | phi | doing | 17/12/2026 | B4.4 | [So sánh perceptron với tuyến tính và MLP](T027-phi-so-sanh-perceptron-voi-tuyen-tinh-va-mlp.md) |
-| T029 | huan | todo | 17/12/2026 | R2 | [So sánh với CND và mô hình cơ sở, viết mục 6.3](T029-huan-so-sanh-voi-cnd-va-mo-hinh-co-so-viet-mu.md) |
-| T033 | huan | todo | 17/12/2026 | B6.4 | [Viết Chương 3 Đặc trưng và giảm chiều](T033-huan-viet-chuong-3-dac-trung-va-giam-chieu.md) |
-| T034 | huan | todo | 17/12/2026 | B3.4 | [Viết mục 4.1–4.4 Hồi quy tuyến tính và GD](T034-huan-viet-muc-4-1-4-4-hoi-quy-tuyen-tinh-va-g.md) |
+| T029 | huan | review | 17/12/2026 | R2 | [So sánh với CND và mô hình cơ sở, viết mục 6.3](T029-huan-so-sanh-voi-cnd-va-mo-hinh-co-so-viet-mu.md) |
+| T033 | huan | review | 17/12/2026 | B6.4 | [Viết Chương 3 Đặc trưng và giảm chiều](T033-huan-viet-chuong-3-dac-trung-va-giam-chieu.md) |
+| T034 | huan | review | 17/12/2026 | B3.4 | [Viết mục 4.1–4.4 Hồi quy tuyến tính và GD](T034-huan-viet-muc-4-1-4-4-hoi-quy-tuyen-tinh-va-g.md) |
 | T028 | phi | doing | 18/12/2026 | B6.5 | [Bảng so sánh các bộ đặc trưng](T028-phi-bang-so-sanh-cac-bo-dac-trung.md) |
 | T030 | phi | doing | 18/12/2026 | R3 | [Phân tích sai số theo bối cảnh và thử thích nghi](T030-phi-phan-tich-sai-so-theo-boi-canh-va-thu-th.md) |
 | T036 | phi | done | 18/12/2026 | B5.3 | [Viết Chương 5 Mạng neural nhiều lớp](T036-phi-viet-chuong-5-mang-neural-nhieu-lop.md) |
@@ -67,5 +67,5 @@
 
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
-| T009 | huan | todo | 19/12/2026 | B10.1 | [Bảng truy vết (Phụ lục D) và kiểm cấu trúc báo cáo](T009-huan-bang-truy-vet-phu-luc-d-va-kiem-cau-truc.md) |
+| T009 | huan | review | 19/12/2026 | B10.1 | [Bảng truy vết (Phụ lục D) và kiểm cấu trúc báo cáo](T009-huan-bang-truy-vet-phu-luc-d-va-kiem-cau-truc.md) |
 | T010 | huan | todo | 20/12/2026 | HS | [Ghép hồ sơ cuối](T010-huan-ghep-ho-so-cuoi.md) |
