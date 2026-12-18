@@ -1,0 +1,831 @@
+# Tách từ nhật ký lần chạy `python run_all.py --final` ngày 18/12/2026 (đã đổi lại mã hóa UTF-8; nội dung không sửa).
+train   209 tuần   35112 giờ  2015-01-03 00:00:00 -> 2019-01-04 23:00:00
+
+val      26 tuần    4368 giờ  2019-01-05 00:00:00 -> 2019-07-05 23:00:00
+
+test_a   37 tuần    6216 giờ  2019-07-06 00:00:00 -> 2020-03-20 23:00:00
+
+test_b   14 tuần    2352 giờ  2020-03-21 00:00:00 -> 2020-06-26 23:00:00
+
+đã ghi D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\tables\1_4_split_sizes.csv
+
+ngưỡng cao điểm (phân vị 90% của train): 1450.75 MWh
+
+giờ phụ tải < 50% trung vị train: 8
+
+  2015-01-24 16:00:00    509.84 MWh  44%  [train]
+
+  2017-06-27 11:00:00    380.59 MWh  33%  [train]
+
+  2017-07-01 13:00:00    560.70 MWh  48%  [train]
+
+  2019-01-20 11:00:00     85.19 MWh  7%  [val]
+
+  2019-01-20 12:00:00    135.76 MWh  12%  [val]
+
+  2019-01-20 13:00:00    263.62 MWh  23%  [val]
+
+  2019-01-20 14:00:00    417.45 MWh  36%  [val]
+
+  2019-01-20 15:00:00    475.80 MWh  41%  [val]
+
+CND: 40152 giờ, 2016-01-02 00:00:00 -> 2020-07-31 23:00:00
+
+MAPE của CND trên tập kiểm định theo độ dịch nhãn (chỉ dùng val):
+
+  dịch -1 giờ: MAPE = 4.70%  (4368 giờ có dự báo)
+
+  dịch +0 giờ: MAPE = 5.77%  (4368 giờ có dự báo)
+
+  dịch +1 giờ: MAPE = 8.31%  (4368 giờ có dự báo)
+
+độ dịch chọn: -1 giờ (config.CND_SHIFT_HOURS = -1)
+
+giờ CND < 50% trung vị CND: 72
+
+[ok]   data_prep (0.4s)
+
+B6.1/B6.2: train 34440 giờ (bỏ 4 tuần khởi động), 3507 giờ cao điểm (+1)
+
+ hang  dac_trung  trung_binh  do_lech_chuan       min       max   fisher
+
+    1    T2M_dav   24.649080       2.346090 19.933740 34.216211 1.791359
+
+    2    T2M_toc   27.373055       1.644369 22.953455 35.039575 1.716779
+
+    3    T2M_san   26.831410       2.923895 19.765222 38.736536 1.377546
+
+    4    holiday    0.063415       0.243707  0.000000  1.000000 0.074027
+
+    5    W2M_san    6.871560       3.981412  0.060431 24.483937 0.072282
+
+    6 Holiday_ID    0.738676       3.258332  0.000000 22.000000 0.055994
+
+    7   QV2M_dav    0.016946       0.001509  0.009655  0.020488 0.050601
+
+    8   QV2M_toc    0.018404       0.001527  0.012239  0.021996 0.024192
+
+    9    W2M_dav    3.575071       1.700233  0.033132 10.288902 0.022891
+
+   10    TQL_toc    0.084857       0.067107  0.000000  0.459839 0.013352
+
+   11   QV2M_san    0.017957       0.001793  0.010385  0.021655 0.013047
+
+   12    W2M_toc   12.724831       7.039026  0.008979 39.229726 0.010885
+
+   13     school    0.754007       0.430674  0.000000  1.000000 0.009870
+
+   14    TQL_san    0.113041       0.087423  0.000009  0.484985 0.008202
+
+   15    TQL_dav    0.152026       0.089477  0.000051  0.477783 0.005376
+
+                ten tre_nho_nhat_gio   fisher            dac_trung_lien_quan  fisher_lien_quan
+
+        tai_tre_336              336 2.476706                                              NaN
+
+        tai_tre_504              504 2.331987                                              NaN
+
+        tai_tre_672              672 2.285995                                              NaN
+
+       tai_tb_3_tre              336 2.949544                                              NaN
+
+      tai_dlc_3_tre              336 0.094316                                              NaN
+
+tai_tb_tuan_tre_240              240 0.025875                                              NaN
+
+            gio_sin                  0.016520          giờ trong ngày (0–23)          0.000172
+
+            gio_cos                  2.167194          giờ trong ngày (0–23)          0.000172
+
+          cuoi_tuan                  0.464989           thứ trong tuần (0–6)          0.226029
+
+               t_tb                  1.701330 T2M tốt nhất trong 3 thành phố          1.791359
+
+            cdh_q10                  1.721650                           t_tb          1.701330
+
+            cdh_q25                  1.707175                           t_tb          1.701330
+
+            cdh_q50                  1.511517                           t_tb          1.701330
+
+            cdh_q75                  0.625714                           t_tb          1.701330
+
+            cdh_q90                  0.225814                           t_tb          1.701330
+
+B6.3: PCA 12 biến thời tiết (z-score theo train), 34440 giờ
+
+ k  tri_rieng  tri_rieng_sklearn  sai_lech_sklearn  ti_le_phuong_sai  ti_le_tich_luy  sai_so_tai_tao  sai_so_tai_tao_cong_thuc
+
+ 1   4.576199           4.576199      0.000000e+00          0.381339        0.381339    7.423934e+00                  7.423934
+
+ 2   2.915653           2.915653      2.664535e-15          0.242964        0.624303    4.508366e+00                  4.508366
+
+ 3   1.782538           1.782538      4.440892e-16          0.148540        0.772843    2.725880e+00                  2.725880
+
+ 4   0.921479           0.921479      9.992007e-16          0.076788        0.849631    1.804428e+00                  1.804428
+
+ 5   0.610666           0.610666      1.110223e-16          0.050887        0.900518    1.193780e+00                  1.193780
+
+ 6   0.452999           0.452999      2.220446e-16          0.037749        0.938267    7.407935e-01                  0.740793
+
+ 7   0.255259           0.255259      1.110223e-16          0.021271        0.959538    4.855422e-01                  0.485542
+
+ 8   0.201908           0.201908      4.163336e-16          0.016825        0.976363    2.836399e-01                  0.283640
+
+ 9   0.120606           0.120606      2.220446e-16          0.010050        0.986414    1.630378e-01                  0.163038
+
+10   0.068281           0.068281      4.440892e-16          0.005690        0.992103    9.475911e-02                  0.094759
+
+11   0.061585           0.061585      3.400058e-16          0.005132        0.997235    3.317605e-02                  0.033176
+
+12   0.033177           0.033177      8.257284e-16          0.002765        1.000000    1.121716e-29                  0.000000
+
+               PC1       PC2       PC3
+
+T2M_toc  -0.086540  0.549543 -0.094936
+
+QV2M_toc  0.385478  0.045747 -0.113262
+
+TQL_toc   0.242504  0.202637  0.270662
+
+W2M_toc  -0.354014 -0.025080  0.185334
+
+T2M_san  -0.173484  0.528629 -0.099759
+
+QV2M_san  0.415032  0.076644 -0.007671
+
+TQL_san   0.289426  0.220447  0.345881
+
+W2M_san  -0.289373  0.073153  0.459617
+
+T2M_dav  -0.151115  0.537943 -0.086328
+
+QV2M_dav  0.412535  0.062498 -0.009030
+
+TQL_dav   0.295761  0.126180  0.357878
+
+W2M_dav  -0.097139 -0.075742  0.627734
+
+đã ghi results\tables\3_1_fisher_dac_trung_goc.csv
+
+đã ghi results\tables\3_2_tuong_quan_dac_trung_goc.csv
+
+đã ghi results\tables\3_3_cap_tuong_quan_dac_trung_goc.csv
+
+đã ghi results\tables\3_4_dac_trung_moi.csv
+
+đã ghi results\tables\3_5_pca_phuong_sai.csv
+
+đã ghi results\tables\3_6_pca_loadings.csv
+
+đã ghi results\figures\3_1_tuong_quan_dac_trung_goc.png
+
+đã ghi results\figures\3_2_pca_phuong_sai.png
+
+B6.4: SFS tiến (thứ tự thêm, MAPE val %):
+
+  (rỗng) 13.4081
+
+  + tai_tb_3_tre: 5.4339
+
+  + T2M_san: 5.0759
+
+  + holiday: 4.7534
+
+  + tai_dlc_3_tre: 4.6564
+
+  + TQL_toc: 4.5421
+
+  + cuoi_tuan: 4.4641
+
+  + W2M_toc: 4.4438
+
+  + gio_sin: 4.4217
+
+  + cdh_q75: 4.4108
+
+   ho                                                         cach_chay  so_dac_trung  mape_val_pct  hoi_tu  duoc_chon
+
+  bọc                    SFS bước 0 (chỉ hệ số tự do, trung bình train)             0     13.408058    True      False
+
+  bọc SFS tiến, ridge nghiệm đóng λ = 0.1, dừng khi MAPE val không giảm             9      4.410808    True       True
+
+nhúng                                                   Lasso α = 0.001            29      4.583256   False      False
+
+nhúng                                                    Lasso α = 0.01            29      4.584323   False      False
+
+nhúng                                                     Lasso α = 0.1            25      4.575187    True      False
+
+nhúng                                                       Lasso α = 1            19      4.538495    True       True
+
+nhúng                                                      Lasso α = 10             6      4.811014    True      False
+
+nhúng                                                     Lasso α = 100             1      9.007426    True      False
+
+            chi_so   gia_tri                                    ghi_chu
+
+        so_huong_k         2                  C − 1 với C = 3 loại ngày
+
+          lambda_1  8.028083 trị riêng của S_B·w = λ·S_W·w theo hướng 1
+
+          lambda_2   0.12741 trị riêng của S_B·w = λ·S_W·w theo hướng 2
+
+     sw_cong_ridge      True    S_W suy biến thì cộng 0.001·I (đề B7.3)
+
+do_chinh_xac_train  0.924812                            1463 ngày train
+
+  do_chinh_xac_val  0.912088                               182 ngày val
+
+   so_ngay_train_0       985                                   làm việc
+
+     so_ngay_val_0       123                                   làm việc
+
+do_chinh_xac_val_0   0.98374         làm việc: tỉ lệ ngày val đoán đúng
+
+   so_ngay_train_1       386                                  cuối tuần
+
+     so_ngay_val_1        48                                  cuối tuần
+
+do_chinh_xac_val_1      0.75        cuối tuần: tỉ lệ ngày val đoán đúng
+
+   so_ngay_train_2        92                                         lễ
+
+     so_ngay_val_2        11                                         lễ
+
+do_chinh_xac_val_2  0.818182               lễ: tỉ lệ ngày val đoán đúng
+
+đã ghi results\tables\3_9_chon_dac_trung.csv
+
+đã ghi results\tables\3_10_lda_loai_ngay.csv
+
+R4: PCA đường ngày (train)
+
+thanh_phan  tri_rieng  ti_le_phuong_sai  ti_le_tich_luy  diem_tb_làm_việc  diem_tb_cuối_tuần  diem_tb_lễ
+
+       PC1   0.049821          0.787927        0.787927          0.138696          -0.277417   -0.321008
+
+       PC2   0.006287          0.099423        0.887350         -0.002829           0.009438   -0.009308
+
+       PC3   0.001990          0.031479        0.918829          0.004264          -0.012374    0.006268
+
+  tap   thuc_te  du_doan_làm_việc  du_doan_cuối_tuần  du_doan_lễ
+
+train  làm việc               983                  1           1
+
+train cuối tuần                 1                314          71
+
+train        lễ                10                 26          56
+
+  val  làm việc               121                  1           1
+
+  val cuối tuần                 0                 36          12
+
+  val        lễ                 0                  2           9
+
+   gio  so_gio  do_nhay_don  do_nhay_co_kiem_soat
+
+     0    1435    11.495501              8.827930
+
+     1    1435    11.635114              8.977165
+
+     2    1435    11.758105              9.247029
+
+     3    1435    11.063398              8.695193
+
+     4    1435    11.108003              8.756354
+
+     5    1435     6.947782              4.375091
+
+     6    1435    22.371352             18.698946
+
+     7    1435    21.071761             21.428607
+
+     8    1435    12.678884             15.597126
+
+     9    1435     8.386652             11.660232
+
+    10    1435     6.081188              9.154994
+
+    11    1435     6.382573              9.122971
+
+    12    1435     7.924397             10.425154
+
+    13    1435    10.296140             12.453114
+
+    14    1435    12.328811             14.002316
+
+    15    1435    13.674252             14.631338
+
+    16    1435     8.819462              8.986062
+
+    17    1435     0.025224             -0.969677
+
+    18    1435    10.732644              8.587467
+
+    19    1435    13.577205             10.676176
+
+    20    1435    15.213751             12.011454
+
+    21    1435    14.185993             10.990058
+
+    22    1435    12.247599              9.243311
+
+    23    1435    11.209186              8.383417
+
+tất cả   34440    57.843575             10.272887
+
+đã ghi results\tables\6_10_pca_duong_ngay_thanh_phan.csv
+
+đã ghi results\tables\6_11_pca_duong_ngay_phuong_sai.csv
+
+đã ghi results\tables\6_12_lda_nham_lan.csv
+
+đã ghi results\tables\6_13_do_nhay_nhiet_do.csv
+
+đã ghi results\figures\6_10_pca_duong_ngay.png
+
+đã ghi results\figures\6_11_lda_nham_lan.png
+
+đã ghi results\figures\6_12_do_nhay_nhiet_do.png
+
+[ok]   features (46.9s)
+
+B3.4(a): Sai số kiểm tra gradient (finite_diff_check): 4.74e-08 (<= 1e-6 là ĐẠT)
+
+B3.4(b): Nghiệm đóng Ridge - val_loss (MSE+L2): 11089.2577 (train: 9486.6085)
+
+B3.1: GD (500 cập nhật) - val_loss (MSE+L2): 11086.2728 (train: 9486.6340, đạt đích sau 136 cập nhật)
+
+B3.2: Momentum GD (beta=0.85, 500 cập nhật) - val_loss (MSE+L2): 11089.2577 (train: 9486.6085, đạt đích sau 37 cập nhật)
+
+B3.1: Mini-batch GD (bs=256, 500 cập nhật) - val_loss (MSE+L2): 11223.0731 (train: 9496.5307, đạt đích sau 211 cập nhật)
+
+B3.1: SGD (bs=1, 500 cập nhật) - val_loss (MSE+L2): 22285.1266 (train: 14079.9791, đạt đích sau None cập nhật)
+
+B3: Đã lưu hình D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\figures\4_2_gd_momentum_loss.png
+
+B3: Đã lưu bảng D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\tables\4_2_gd_vs_closed_form.csv
+
+B3.3: Đã lưu bảng D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\tables\4_4_lr_sweep.csv và D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\tables\4_5_hessian_condition.csv
+
+B3.3: Đã lưu hình D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\figures\4_4_lr_sweep.png
+
+B3.3: Số điều kiện Hessian Ridge — z-score: κ=35.11 (η_max=0.4277), không z-score: κ=1.19e+06 (η_max=8.61e-04)
+
+[ok]   optim_linear (4.7s)
+
+B4.2: kiểm khả tách bằng LP khả thi trên train (34440 giờ, 12 biến thời tiết + hệ số tự do)
+
+du_lieu  n_mau  n_mau_cao_diem  so_an_w  so_rang_buoc  lp_status                                                                                         lp_thong_bao  kha_tach
+
+    goc  34440            3507       13         34440          2 The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is Infeasible)     False
+
+ zscore  34440            3507       13         34440          2 The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is Infeasible)     False
+
+đã ghi results\tables\4_6_kha_tach_lp.csv
+
+B4.3: train 34440 giờ, 3507 giờ cao điểm (+1); 12 biến thời tiết; tối đa 50 epoch; hạt giống khi xáo: [2044, 2045, 2046, 2047, 2048]
+
+du_lieu  thu_tu  so_lan_chay  n_mau  pla_loi_cuoi_tb  pla_loi_cuoi_dlc  pocket_loi_cuoi_tb  pocket_loi_cuoi_dlc  pocket_ti_le_loi_tb_pct  pla_so_lan_ve_0_loi  pla_so_epoch_da_chay_tb
+
+    goc co_dinh            1  34440           4105.0          0.000000              3506.0             0.000000                10.180023                    0                     50.0
+
+    goc     xao            5  34440           5742.4       2522.085407              3500.2             3.033150                10.163182                    0                     50.0
+
+ zscore co_dinh            1  34440           5776.0          0.000000              3341.0             0.000000                 9.700929                    0                     50.0
+
+ zscore     xao            5  34440           4492.4       1143.118235              3248.2             6.685806                 9.431475                    0                     50.0
+
+đã ghi results\tables\4_1_pla_pocket_epoch_error.csv và results\figures\4_1_pla_pocket_epoch_error.png
+
+B4.3: bất biến theo η khi w̃(0) = 0, η ∈ (0.01, 0.3, 1.0, 7.0), cùng 4 cấu hình như bảng 4_1
+
+du_lieu  thu_tu  eta  so_lan_chay  n_mau  pla_loi_cuoi_tb  pla_loi_cuoi_dlc  so_lan_trung_loi_theo_epoch  sai_lech_w_max  so_mau_khac_dau_g_max
+
+    goc co_dinh 0.01            1  34440           4105.0          0.000000                            1    6.362427e-14                      0
+
+    goc co_dinh 0.30            1  34440           4105.0          0.000000                            1    8.911755e-14                      0
+
+    goc co_dinh 1.00            1  34440           4105.0          0.000000                            1    0.000000e+00                      0
+
+    goc co_dinh 7.00            1  34440           4105.0          0.000000                            1    5.795909e-14                      0
+
+    goc     xao 0.01            5  34440           5742.4       2522.085407                            5    7.985301e-15                      0
+
+    goc     xao 0.30            5  34440           5742.4       2522.085407                            5    8.232406e-14                      0
+
+    goc     xao 1.00            5  34440           5742.4       2522.085407                            5    0.000000e+00                      0
+
+    goc     xao 7.00            5  34440           5742.4       2522.085407                            5    1.638565e-14                      0
+
+ zscore co_dinh 0.01            1  34440           5776.0          0.000000                            1    9.276657e-14                      0
+
+ zscore co_dinh 0.30            1  34440           5776.0          0.000000                            1    7.091250e-14                      0
+
+ zscore co_dinh 1.00            1  34440           5776.0          0.000000                            1    0.000000e+00                      0
+
+ zscore co_dinh 7.00            1  34440           5776.0          0.000000                            1    9.808333e-14                      0
+
+ zscore     xao 0.01            5  34440           4492.4       1143.118235                            5    4.679590e-14                      0
+
+ zscore     xao 0.30            5  34440           4492.4       1143.118235                            5    5.146210e-14                      0
+
+ zscore     xao 1.00            5  34440           4492.4       1143.118235                            5    0.000000e+00                      0
+
+D:\uni\Machine Learning\HMNC_BCCD_N18_De3\.venv\Lib\site-packages\sklearn\neural_network\_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (60) reached and the optimization hasn't converged yet.
+
+  warnings.warn(
+
+ zscore     xao 7.00            5  34440           4492.4       1143.118235                            5    4.185541e-14                      0
+
+đã ghi results\tables\4_3_pla_eta_invariance.csv
+
+[ok]   perceptron (658.5s)
+
+B5.2: sai số lớn nhất 3.50e-10 (ngưỡng 1e-06)
+
+    kien_truc kich_hoat khoi_tao   toi_uu  l2  dung_som  so_epoch_chay  epoch_dung_lay_trong_so  epoch_val_tot_nhat  mse_train  mse_val  mape_train_pct  mape_val_pct
+
+      29-32-1      tanh   xavier momentum 0.0     False             60                       60                  50   0.067587 0.126003        3.283219      4.299820
+
+      29-64-1      tanh   xavier momentum 0.0     False             60                       60                  50   0.064377 0.128428        3.194608      4.347274
+
+   29-64-32-1      tanh   xavier momentum 0.0     False             60                       60                  17   0.059062 0.135906        3.065184      4.586416
+
+29-64-64-32-1      tanh   xavier momentum 0.0     False             60                       60                  32   0.056565 0.140473        2.997784      4.700281
+
+   29-64-32-1      relu       he momentum 0.0     False             60                       60                  25   0.061693 0.128847        3.132558      4.384161
+
+   29-64-32-1   sigmoid   xavier momentum 0.0     False             60                       60                  59   0.075910 0.128839        3.467779      4.342145
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0     False             60                       60                  60   0.077985 0.125043        3.519463      4.278714
+
+   29-64-32-1      tanh    zeros momentum 0.0     False             60                       60                  33   1.000034 1.148362       14.419470     13.399934
+
+    kien_truc kich_hoat khoi_tao   toi_uu     l2  dung_som  so_epoch_chay  epoch_dung_lay_trong_so  epoch_val_tot_nhat  mse_train  mse_val  mape_train_pct  mape_val_pct
+
+29-64-64-32-1   sigmoid   xavier      sgd 0.0000     False             60                       60                  57   0.095109 0.145983        3.825596      4.650720
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0000     False             60                       60                  60   0.077985 0.125043        3.519463      4.278714
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0000      True             41                       31                  31   0.083190 0.128411        3.619100      4.360843
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0001      True             41                       31                  31   0.083567 0.128932        3.625964      4.370315
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0010      True             39                       29                  29   0.087030 0.132722        3.683749      4.431887
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0100      True             26                       16                  16   0.109214 0.152612        4.154647      4.679238
+
+             cai_dat     kien_truc kich_hoat  l2  so_epoch  mape_train_pct  mape_val_pct
+
+      tự cài (NumPy) 29-64-64-32-1   sigmoid 0.0        60        3.519463      4.278714
+
+sklearn MLPRegressor 29-64-64-32-1   sigmoid 0.0        60        3.583614      4.399977
+
+[ok]   mlp (259.3s)
+
+     kich_ban  hop_le  so_dac_trung  mape_train_pct  mape_val_pct
+
+         sạch    True            29        3.907907      4.557890
+
+thêm L(h−168)   False            30        3.685245      4.439486
+
+ thêm L(h−24)   False            30        3.697734      4.292288
+
+  thêm cả hai   False            31        3.523590      4.202097
+
+             bo_dac_trung  so_chieu              mo_hinh  so_lan_chay  mape_train_pct  mape_val_pct  do_lech_chuan_val  ci95_duoi  ci95_tren
+
+                  (i) gốc        14           ridge (B3)            1        9.436945      9.389827           0.000000   8.455526  10.912599
+
+                  (i) gốc        14 MLP 64-64-32 sigmoid            5        8.388724      8.366814           0.307429   7.440473   9.875261
+
+           (ii) gốc + mới        29           ridge (B3)            1        3.907907      4.557890           0.000000   3.559887   6.102445
+
+           (ii) gốc + mới        29 MLP 64-64-32 sigmoid            5        3.524181      4.353459           0.073711   3.392838   5.863929
+
+(iii) PCA thời tiết k = 5        22           ridge (B3)            1        3.931934      4.551978           0.000000   3.551392   6.120045
+
+(iii) PCA thời tiết k = 5        22 MLP 64-64-32 sigmoid            5        3.553746      4.305857           0.035970   3.334707   5.820114
+
+            (iv) chọn lọc        10           ridge (B3)            1        4.393235      5.060170           0.000000   4.025933   6.632243
+
+            (iv) chọn lọc        10 MLP 64-64-32 sigmoid            5        3.761756      4.576018           0.063354   3.553149   6.149294
+
+                                          mo_hinh  so_dac_trung                             ham_mat_mat  ti_le_loi_pct  precision   recall       f1  j_p_tren_n  so_mau_dung_sat_bien
+
+                                     PLA (w cuối)            29                                     J_P       5.608974   0.902174 0.761468 0.825871    2.254742                2157.0
+
+                                           Pocket            29                 J_P + giữ w ít lỗi nhất       7.028388   0.913043 0.660550 0.766540    2.512860                2227.0
+
+                               ridge trên nhãn ±1            29                 bình phương sai số + L2       9.409341   0.901826 0.517693 0.657785    0.019390                2061.0
+
+                   ridge (B3) dự báo tải > ngưỡng            29      bình phương sai số + L2 (trên MWh)       6.227106   0.871407 0.754915 0.808989         NaN                   NaN
+
+                     MLP (B5) dự báo tải > ngưỡng            29 bình phương sai số (trên tải chuẩn hóa)       6.066850   0.876133 0.760157 0.814035         NaN                   NaN
+
+Pocket (2 đặc trưng: tai_tb_3_tre và tai_tre_336)             2                 J_P + giữ w ít lỗi nhất       8.241758   0.792453 0.715596 0.752066         NaN                   NaN
+
+   MLP (2 đặc trưng: tai_tb_3_tre và tai_tre_336)             2         bình phương sai số trên nhãn ±1       8.218864   0.782913 0.732634 0.756940         NaN                   NaN
+
+   mo_hinh          chieu      nhom  so_gio  mape_pct
+
+ridge (B3)      loai_ngay cuối tuần    1153  5.766978
+
+ridge (B3)      loai_ngay  làm việc    2951  3.703970
+
+ridge (B3)      loai_ngay        lễ     264  8.822444
+
+ridge (B3) gio_trong_ngay         0     182  3.915571
+
+ridge (B3) gio_trong_ngay         1     182  4.011272
+
+ridge (B3) gio_trong_ngay         2     182  3.939881
+
+ridge (B3) gio_trong_ngay         3     182  3.744792
+
+ridge (B3) gio_trong_ngay         4     182  3.559277
+
+ridge (B3) gio_trong_ngay         5     182  3.294095
+
+ridge (B3) gio_trong_ngay         6     182  3.471487
+
+ridge (B3) gio_trong_ngay         7     182  4.034592
+
+ridge (B3) gio_trong_ngay         8     182  4.010790
+
+ridge (B3) gio_trong_ngay         9     182  4.214975
+
+ridge (B3) gio_trong_ngay        10     182  4.453519
+
+ridge (B3) gio_trong_ngay        11     182 11.195884
+
+ridge (B3) gio_trong_ngay        12     182  8.544182
+
+ridge (B3) gio_trong_ngay        13     182  6.323482
+
+ridge (B3) gio_trong_ngay        14     182  5.393041
+
+ridge (B3) gio_trong_ngay        15     182  4.915372
+
+ridge (B3) gio_trong_ngay        16     182  3.430271
+
+ridge (B3) gio_trong_ngay        17     182  3.211849
+
+ridge (B3) gio_trong_ngay        18     182  3.624061
+
+ridge (B3) gio_trong_ngay        19     182  3.863632
+
+ridge (B3) gio_trong_ngay        20     182  4.084130
+
+ridge (B3) gio_trong_ngay        21     182  4.110703
+
+ridge (B3) gio_trong_ngay        22     182  4.022510
+
+ridge (B3) gio_trong_ngay        23     182  4.020002
+
+  MLP (B5)      loai_ngay cuối tuần    1153  5.634088
+
+  MLP (B5)      loai_ngay  làm việc    2951  3.572176
+
+  MLP (B5)      loai_ngay        lễ     264  6.256916
+
+  MLP (B5) gio_trong_ngay         0     182  3.527789
+
+  MLP (B5) gio_trong_ngay         1     182  3.674947
+
+  MLP (B5) gio_trong_ngay         2     182  3.651090
+
+  MLP (B5) gio_trong_ngay         3     182  3.497978
+
+  MLP (B5) gio_trong_ngay         4     182  3.488316
+
+  MLP (B5) gio_trong_ngay         5     182  3.435442
+
+  MLP (B5) gio_trong_ngay         6     182  3.395633
+
+  MLP (B5) gio_trong_ngay         7     182  3.342198
+
+  MLP (B5) gio_trong_ngay         8     182  3.265844
+
+  MLP (B5) gio_trong_ngay         9     182  3.554472
+
+  MLP (B5) gio_trong_ngay        10     182  4.036658
+
+  MLP (B5) gio_trong_ngay        11     182 10.834677
+
+  MLP (B5) gio_trong_ngay        12     182  8.272331
+
+  MLP (B5) gio_trong_ngay        13     182  6.098772
+
+  MLP (B5) gio_trong_ngay        14     182  5.101713
+
+  MLP (B5) gio_trong_ngay        15     182  4.589914
+
+  MLP (B5) gio_trong_ngay        16     182  3.506895
+
+  MLP (B5) gio_trong_ngay        17     182  3.523149
+
+  MLP (B5) gio_trong_ngay        18     182  3.425369
+
+  MLP (B5) gio_trong_ngay        19     182  3.491157
+
+  MLP (B5) gio_trong_ngay        20     182  3.721472
+
+  MLP (B5) gio_trong_ngay        21     182  3.749025
+
+  MLP (B5) gio_trong_ngay        22     182  3.731296
+
+  MLP (B5) gio_trong_ngay        23     182  3.772992
+
+            chuoi  tuan_doi_cau_truc ngay_bat_dau_tuan  nam_trong_val    tb_truoc      tb_sau  chenh_lech  so_tuan
+
+phan_du_ridge_mwh                 99        2016-11-26          False  -13.118572   12.017742   25.136315      231
+
+   phu_tai_tb_mwh                113        2017-03-04          False 1146.046383 1209.327740   63.281358      231
+
+            cach tham_so_tuan  so_gio_hoc  mape_val_pct  ci95_duoi  ci95_tren
+
+   toàn bộ train                    34440      4.557890   3.559887   6.102445
+
+    cửa sổ trượt           26        4368      4.332059   3.349054   5.852508
+
+    cửa sổ trượt           52        8736      4.284399   3.339703   5.831223
+
+    cửa sổ trượt          104       17472      4.400067   3.429348   5.959502
+
+    cửa sổ trượt          156       26208      4.503691   3.515159   6.060292
+
+trọng số mẫu gần           13       34440      4.327798   3.382393   5.842737
+
+trọng số mẫu gần           26       34440      4.343032   3.389219   5.893986
+
+trọng số mẫu gần           52       34440      4.414028   3.446213   5.963110
+
+trọng số mẫu gần          104       34440      4.472103   3.488178   6.013541
+
+       tap                mo_hinh  mape_pct  mape_ci95_duoi  mape_ci95_tren  skill_vs_cnd  so_tuan_tot_hon_cnd
+
+       val             du_bao_cnd  4.703632        3.631788        6.287348      0.000000                    0
+
+       val          co_so_tre_336  6.301461        4.948364        7.947923     -0.339701                    8
+
+       val      co_so_tb_tuan_2_4  5.217130        4.092758        6.781123     -0.109170                    7
+
+       val     ridge_29_dac_trung  4.557890        3.559887        6.102445      0.030985                   16
+
+       val   ridge_cua_so_52_tuan  4.284399        3.339703        5.831223      0.089130                   17
+
+       val ridge_trong_so_13_tuan  4.327798        3.382393        5.842737      0.079903                   17
+
+       val           mlp_momentum  4.278714        3.318949        5.799103      0.090338                   19
+
+    test_a             du_bao_cnd  5.077436        4.423662        5.897629      0.000000                    0
+
+    test_a          co_so_tre_336  6.128591        5.287235        7.058376     -0.207025                   13
+
+    test_a      co_so_tb_tuan_2_4  5.279624        4.551951        6.130895     -0.039821                   22
+
+    test_a     ridge_29_dac_trung  4.734832        4.171873        5.368351      0.067476                   22
+
+    test_a   ridge_cua_so_52_tuan  4.643675        4.128795        5.239902      0.085429                   23
+
+    test_a ridge_trong_so_13_tuan  4.660867        4.165936        5.247252      0.082043                   22
+
+    test_a           mlp_momentum  4.451852        3.953536        5.038061      0.123209                   25
+
+    test_b             du_bao_cnd  5.446491        4.213367        6.782065      0.000000                    0
+
+    test_b          co_so_tre_336  6.320809        4.534265        8.709264     -0.160529                    6
+
+    test_b      co_so_tb_tuan_2_4  7.012914        4.706408        9.651486     -0.287602                    7
+
+    test_b     ridge_29_dac_trung  7.459571        4.933143       10.253687     -0.369610                    6
+
+    test_b   ridge_cua_so_52_tuan 10.375234        8.000127       13.168263     -0.904939                    2
+
+    test_b ridge_trong_so_13_tuan  9.674248        7.175312       12.573146     -0.776235                    2
+
+    test_b           mlp_momentum  7.444336        4.879023       10.320317     -0.366813                    7
+
+test (a+b)             du_bao_cnd  5.178745        4.557252        5.906265      0.000000                    0
+
+test (a+b)          co_so_tre_336  6.181357        5.373087        7.090877     -0.193601                   19
+
+test (a+b)      co_so_tb_tuan_2_4  5.755429        4.906982        6.733772     -0.111356                   29
+
+test (a+b)     ridge_29_dac_trung  5.482800        4.623153        6.455701     -0.058712                   28
+
+test (a+b)   ridge_cua_so_52_tuan  6.217044        5.241347        7.319115     -0.200492                   25
+
+test (a+b) ridge_trong_so_13_tuan  6.037089        5.096845        7.118349     -0.165744                   24
+
+test (a+b)           mlp_momentum  5.273318        4.424316        6.221110     -0.018262                   32
+
+[ok]   evaluate (640.6s)
+
+=== A.1 (a) B7.1a — Huấn: một bước GD theo lô, hồi quy logistic
+
+Đặc trưng: ['tai_tb_3_tre', 'tai_tre_336']
+
+--- B7.1(a): một bước GD theo lô cho hồi quy logistic, w̃(0) = 0, η = 0,1
+
+z(0)     = [0. 0. 0. 0. 0. 0.]
+
+ŷ(0)     = [0.5 0.5 0.5 0.5 0.5 0.5]
+
+J(w̃(0))  = 0.6931
+
+∇J(w̃(0)) = [-0.5628 -0.5341  0.    ]
+
+w̃(1)     = [0.0563 0.0534 0.    ]
+
+z(1)     = [ 0.2228 -0.0424  0.1728 -0.0707  0.1654 -0.0482]
+
+ŷ(1)     = [0.5555 0.4894 0.5431 0.4823 0.5413 0.488 ]
+
+J(w̃(1))  = 0.6354
+
+=== A.1 (b), A.3 B7.1b, B7.3 — Việt: một epoch PLA; PCA và LDA 6 × 2
+
+đặc trưng: ['tai_tb_3_tre', 'tai_tre_336']
+
+--- B7.1(b): một epoch PLA, w̃(0) = 0
+
+bước 1: x̃ = [2.0197 2.0429 1.    ], y = +1, g = 0.0000, y·g = 0.0000, cập nhật = có, w̃ = [2.0197 2.0429 1.    ]
+
+bước 2: x̃ = [-0.5225 -0.2437  1.    ], y = -1, g = -0.5531, y·g = 0.5531, cập nhật = không, w̃ = [2.0197 2.0429 1.    ]
+
+bước 3: x̃ = [1.5796 1.5708 1.    ], y = +1, g = 7.3993, y·g = 7.3993, cập nhật = không, w̃ = [2.0197 2.0429 1.    ]
+
+bước 4: x̃ = [-0.6892 -0.598   1.    ], y = -1, g = -1.6136, y·g = 1.6136, cập nhật = không, w̃ = [2.0197 2.0429 1.    ]
+
+bước 5: x̃ = [1.5593 1.4545 1.    ], y = +1, g = 7.1207, y·g = 7.1207, cập nhật = không, w̃ = [2.0197 2.0429 1.    ]
+
+bước 6: x̃ = [-0.3831 -0.4989  1.    ], y = -1, g = -0.7929, y·g = 0.7929, cập nhật = không, w̃ = [2.0197 2.0429 1.    ]
+
+--- B7.3: PCA 6×2
+
+trung_binh = [0.594  0.6213]
+
+hiep_phuong_sai = [[1.5567 1.4784]
+
+ [1.4784 1.4213]]
+
+tri_rieng = [2.9689 0.0091]
+
+vec_to_rieng (mỗi hàng) = [[ 0.7231  0.6907]
+
+ [-0.6907  0.7231]]
+
+ti_le_phuong_sai = [0.9969 0.0031]
+
+chieu_mau_1 = [2.0129 0.0432]
+
+--- B7.3: LDA hai lớp
+
+m_cong = [1.7195 1.6894]
+
+m_tru = [-0.5316 -0.4469]
+
+S_W = [[0.1823 0.1783]
+
+ [0.1783 0.261 ]]
+
+w = [ 0.9984 -0.0572]
+
+chieu_6_mau = [ 1.8996 -0.5077  1.4872 -0.6539  1.4736 -0.354 ]
+
+=== A.2 B7.2 — Phi: lan truyền thuận và ngược mạng 2-2-1
+
+đặc trưng: ['tai_tb_3_tre', 'tai_tre_336'] | x = [2.0197 2.0429] | y = 1.0
+
+z1 = [-0.209   1.0122]
+
+a1 = [0.448  0.7334]
+
+z2 = -0.21608975107787462
+
+y_hat = 0.446186799080839
+
+J = 0.8070175826279021
+
+delta2 = -0.553813200919161
+
+delta1 = [-0.0685  0.065 ]
+
+gradient = {'W1': array([[-0.1383, -0.1399],
+
+       [ 0.1312,  0.1327]]), 'b1': array([-0.0685,  0.065 ]), 'w2': array([-0.2481, -0.4062]), 'b2': np.float64(-0.553813200919161)}
+
+tham_so_moi = {'W1': array([[ 0.2691, -0.2301],
+
+       [ 0.3344,  0.0336]]), 'b1': array([ 0.0342, -0.0325]), 'w2': array([ 0.624 , -0.3969]), 'b2': np.float64(0.2769066004595805)}
+
+J_sau = 0.5377328814404992
+
+sai phân hữu hạn dJ/dW1[0,0] = -0.13829860234793045
+
+[ok]   hand_calc (0.9s)
+
+Tổng 1615.6s (giới hạn đề: 60 phút). Chưa cài đặt: không
+

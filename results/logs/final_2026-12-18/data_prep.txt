@@ -1,0 +1,46 @@
+# Tách từ nhật ký lần chạy `python run_all.py --final` ngày 18/12/2026 (đã đổi lại mã hóa UTF-8; nội dung không sửa).
+train   209 tuần   35112 giờ  2015-01-03 00:00:00 -> 2019-01-04 23:00:00
+
+val      26 tuần    4368 giờ  2019-01-05 00:00:00 -> 2019-07-05 23:00:00
+
+test_a   37 tuần    6216 giờ  2019-07-06 00:00:00 -> 2020-03-20 23:00:00
+
+test_b   14 tuần    2352 giờ  2020-03-21 00:00:00 -> 2020-06-26 23:00:00
+
+đã ghi D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\tables\1_4_split_sizes.csv
+
+ngưỡng cao điểm (phân vị 90% của train): 1450.75 MWh
+
+giờ phụ tải < 50% trung vị train: 8
+
+  2015-01-24 16:00:00    509.84 MWh  44%  [train]
+
+  2017-06-27 11:00:00    380.59 MWh  33%  [train]
+
+  2017-07-01 13:00:00    560.70 MWh  48%  [train]
+
+  2019-01-20 11:00:00     85.19 MWh  7%  [val]
+
+  2019-01-20 12:00:00    135.76 MWh  12%  [val]
+
+  2019-01-20 13:00:00    263.62 MWh  23%  [val]
+
+  2019-01-20 14:00:00    417.45 MWh  36%  [val]
+
+  2019-01-20 15:00:00    475.80 MWh  41%  [val]
+
+CND: 40152 giờ, 2016-01-02 00:00:00 -> 2020-07-31 23:00:00
+
+MAPE của CND trên tập kiểm định theo độ dịch nhãn (chỉ dùng val):
+
+  dịch -1 giờ: MAPE = 4.70%  (4368 giờ có dự báo)
+
+  dịch +0 giờ: MAPE = 5.77%  (4368 giờ có dự báo)
+
+  dịch +1 giờ: MAPE = 8.31%  (4368 giờ có dự báo)
+
+độ dịch chọn: -1 giờ (config.CND_SHIFT_HOURS = -1)
+
+giờ CND < 50% trung vị CND: 72
+
+[ok]   data_prep (0.4s)

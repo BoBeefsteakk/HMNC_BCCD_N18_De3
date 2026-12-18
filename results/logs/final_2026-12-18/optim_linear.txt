@@ -1,0 +1,25 @@
+# Tách từ nhật ký lần chạy `python run_all.py --final` ngày 18/12/2026 (đã đổi lại mã hóa UTF-8; nội dung không sửa).
+
+B3.4(a): Sai số kiểm tra gradient (finite_diff_check): 4.74e-08 (<= 1e-6 là ĐẠT)
+
+B3.4(b): Nghiệm đóng Ridge - val_loss (MSE+L2): 11089.2577 (train: 9486.6085)
+
+B3.1: GD (500 cập nhật) - val_loss (MSE+L2): 11086.2728 (train: 9486.6340, đạt đích sau 136 cập nhật)
+
+B3.2: Momentum GD (beta=0.85, 500 cập nhật) - val_loss (MSE+L2): 11089.2577 (train: 9486.6085, đạt đích sau 37 cập nhật)
+
+B3.1: Mini-batch GD (bs=256, 500 cập nhật) - val_loss (MSE+L2): 11223.0731 (train: 9496.5307, đạt đích sau 211 cập nhật)
+
+B3.1: SGD (bs=1, 500 cập nhật) - val_loss (MSE+L2): 22285.1266 (train: 14079.9791, đạt đích sau None cập nhật)
+
+B3: Đã lưu hình D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\figures\4_2_gd_momentum_loss.png
+
+B3: Đã lưu bảng D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\tables\4_2_gd_vs_closed_form.csv
+
+B3.3: Đã lưu bảng D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\tables\4_4_lr_sweep.csv và D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\tables\4_5_hessian_condition.csv
+
+B3.3: Đã lưu hình D:\uni\Machine Learning\HMNC_BCCD_N18_De3\results\figures\4_4_lr_sweep.png
+
+B3.3: Số điều kiện Hessian Ridge — z-score: κ=35.11 (η_max=0.4277), không z-score: κ=1.19e+06 (η_max=8.61e-04)
+
+[ok]   optim_linear (4.7s)

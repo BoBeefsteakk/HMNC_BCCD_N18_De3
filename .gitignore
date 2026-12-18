@@ -24,3 +24,4 @@ Thumbs.db
 # Antigravity (báo cáo/mission của agent, không đưa lên git)
 anti-reports/
 anti-missions/
+results/logs/latest/

@@ -27,7 +27,7 @@ Mỗi loại thông tin chỉ có MỘT chỗ:
 | Quy ước (công thức, nhãn, tên tệp, giao diện hàm) | `docs/CONVENTIONS.md` | Chỉ Phi |
 | Checklist theo phase | `docs/CHECKLIST.md` | Chỉ Phi |
 | Task hằng ngày | `tasks/Txxx-*.md` | Phi tạo; người được giao cập nhật `status` và "Kết quả" |
-| Luật cho AI | `TEAM.md`, `AGENTS.md` | Chỉ Phi |
+| Luật cho AI | `TEAM.md`, `AGENTS.md`, `.gitignore`, `results/logs/` (nhật ký chạy) | Chỉ Phi |
 
 ## 3. File sở hữu (mỗi file một chủ)
 | Người | Được sửa |

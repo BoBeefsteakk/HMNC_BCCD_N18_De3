@@ -1,0 +1,43 @@
+# Tách từ nhật ký lần chạy `python run_all.py --final` ngày 18/12/2026 (đã đổi lại mã hóa UTF-8; nội dung không sửa).
+
+B5.2: sai số lớn nhất 3.50e-10 (ngưỡng 1e-06)
+
+    kien_truc kich_hoat khoi_tao   toi_uu  l2  dung_som  so_epoch_chay  epoch_dung_lay_trong_so  epoch_val_tot_nhat  mse_train  mse_val  mape_train_pct  mape_val_pct
+
+      29-32-1      tanh   xavier momentum 0.0     False             60                       60                  50   0.067587 0.126003        3.283219      4.299820
+
+      29-64-1      tanh   xavier momentum 0.0     False             60                       60                  50   0.064377 0.128428        3.194608      4.347274
+
+   29-64-32-1      tanh   xavier momentum 0.0     False             60                       60                  17   0.059062 0.135906        3.065184      4.586416
+
+29-64-64-32-1      tanh   xavier momentum 0.0     False             60                       60                  32   0.056565 0.140473        2.997784      4.700281
+
+   29-64-32-1      relu       he momentum 0.0     False             60                       60                  25   0.061693 0.128847        3.132558      4.384161
+
+   29-64-32-1   sigmoid   xavier momentum 0.0     False             60                       60                  59   0.075910 0.128839        3.467779      4.342145
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0     False             60                       60                  60   0.077985 0.125043        3.519463      4.278714
+
+   29-64-32-1      tanh    zeros momentum 0.0     False             60                       60                  33   1.000034 1.148362       14.419470     13.399934
+
+    kien_truc kich_hoat khoi_tao   toi_uu     l2  dung_som  so_epoch_chay  epoch_dung_lay_trong_so  epoch_val_tot_nhat  mse_train  mse_val  mape_train_pct  mape_val_pct
+
+29-64-64-32-1   sigmoid   xavier      sgd 0.0000     False             60                       60                  57   0.095109 0.145983        3.825596      4.650720
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0000     False             60                       60                  60   0.077985 0.125043        3.519463      4.278714
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0000      True             41                       31                  31   0.083190 0.128411        3.619100      4.360843
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0001      True             41                       31                  31   0.083567 0.128932        3.625964      4.370315
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0010      True             39                       29                  29   0.087030 0.132722        3.683749      4.431887
+
+29-64-64-32-1   sigmoid   xavier momentum 0.0100      True             26                       16                  16   0.109214 0.152612        4.154647      4.679238
+
+             cai_dat     kien_truc kich_hoat  l2  so_epoch  mape_train_pct  mape_val_pct
+
+      tự cài (NumPy) 29-64-64-32-1   sigmoid 0.0        60        3.519463      4.278714
+
+sklearn MLPRegressor 29-64-64-32-1   sigmoid 0.0        60        3.583614      4.399977
+
+[ok]   mlp (259.3s)

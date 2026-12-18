@@ -1,0 +1,305 @@
+# Tách từ nhật ký lần chạy `python run_all.py --final` ngày 18/12/2026 (đã đổi lại mã hóa UTF-8; nội dung không sửa).
+
+B6.1/B6.2: train 34440 giờ (bỏ 4 tuần khởi động), 3507 giờ cao điểm (+1)
+
+ hang  dac_trung  trung_binh  do_lech_chuan       min       max   fisher
+
+    1    T2M_dav   24.649080       2.346090 19.933740 34.216211 1.791359
+
+    2    T2M_toc   27.373055       1.644369 22.953455 35.039575 1.716779
+
+    3    T2M_san   26.831410       2.923895 19.765222 38.736536 1.377546
+
+    4    holiday    0.063415       0.243707  0.000000  1.000000 0.074027
+
+    5    W2M_san    6.871560       3.981412  0.060431 24.483937 0.072282
+
+    6 Holiday_ID    0.738676       3.258332  0.000000 22.000000 0.055994
+
+    7   QV2M_dav    0.016946       0.001509  0.009655  0.020488 0.050601
+
+    8   QV2M_toc    0.018404       0.001527  0.012239  0.021996 0.024192
+
+    9    W2M_dav    3.575071       1.700233  0.033132 10.288902 0.022891
+
+   10    TQL_toc    0.084857       0.067107  0.000000  0.459839 0.013352
+
+   11   QV2M_san    0.017957       0.001793  0.010385  0.021655 0.013047
+
+   12    W2M_toc   12.724831       7.039026  0.008979 39.229726 0.010885
+
+   13     school    0.754007       0.430674  0.000000  1.000000 0.009870
+
+   14    TQL_san    0.113041       0.087423  0.000009  0.484985 0.008202
+
+   15    TQL_dav    0.152026       0.089477  0.000051  0.477783 0.005376
+
+                ten tre_nho_nhat_gio   fisher            dac_trung_lien_quan  fisher_lien_quan
+
+        tai_tre_336              336 2.476706                                              NaN
+
+        tai_tre_504              504 2.331987                                              NaN
+
+        tai_tre_672              672 2.285995                                              NaN
+
+       tai_tb_3_tre              336 2.949544                                              NaN
+
+      tai_dlc_3_tre              336 0.094316                                              NaN
+
+tai_tb_tuan_tre_240              240 0.025875                                              NaN
+
+            gio_sin                  0.016520          giờ trong ngày (0–23)          0.000172
+
+            gio_cos                  2.167194          giờ trong ngày (0–23)          0.000172
+
+          cuoi_tuan                  0.464989           thứ trong tuần (0–6)          0.226029
+
+               t_tb                  1.701330 T2M tốt nhất trong 3 thành phố          1.791359
+
+            cdh_q10                  1.721650                           t_tb          1.701330
+
+            cdh_q25                  1.707175                           t_tb          1.701330
+
+            cdh_q50                  1.511517                           t_tb          1.701330
+
+            cdh_q75                  0.625714                           t_tb          1.701330
+
+            cdh_q90                  0.225814                           t_tb          1.701330
+
+B6.3: PCA 12 biến thời tiết (z-score theo train), 34440 giờ
+
+ k  tri_rieng  tri_rieng_sklearn  sai_lech_sklearn  ti_le_phuong_sai  ti_le_tich_luy  sai_so_tai_tao  sai_so_tai_tao_cong_thuc
+
+ 1   4.576199           4.576199      0.000000e+00          0.381339        0.381339    7.423934e+00                  7.423934
+
+ 2   2.915653           2.915653      2.664535e-15          0.242964        0.624303    4.508366e+00                  4.508366
+
+ 3   1.782538           1.782538      4.440892e-16          0.148540        0.772843    2.725880e+00                  2.725880
+
+ 4   0.921479           0.921479      9.992007e-16          0.076788        0.849631    1.804428e+00                  1.804428
+
+ 5   0.610666           0.610666      1.110223e-16          0.050887        0.900518    1.193780e+00                  1.193780
+
+ 6   0.452999           0.452999      2.220446e-16          0.037749        0.938267    7.407935e-01                  0.740793
+
+ 7   0.255259           0.255259      1.110223e-16          0.021271        0.959538    4.855422e-01                  0.485542
+
+ 8   0.201908           0.201908      4.163336e-16          0.016825        0.976363    2.836399e-01                  0.283640
+
+ 9   0.120606           0.120606      2.220446e-16          0.010050        0.986414    1.630378e-01                  0.163038
+
+10   0.068281           0.068281      4.440892e-16          0.005690        0.992103    9.475911e-02                  0.094759
+
+11   0.061585           0.061585      3.400058e-16          0.005132        0.997235    3.317605e-02                  0.033176
+
+12   0.033177           0.033177      8.257284e-16          0.002765        1.000000    1.121716e-29                  0.000000
+
+               PC1       PC2       PC3
+
+T2M_toc  -0.086540  0.549543 -0.094936
+
+QV2M_toc  0.385478  0.045747 -0.113262
+
+TQL_toc   0.242504  0.202637  0.270662
+
+W2M_toc  -0.354014 -0.025080  0.185334
+
+T2M_san  -0.173484  0.528629 -0.099759
+
+QV2M_san  0.415032  0.076644 -0.007671
+
+TQL_san   0.289426  0.220447  0.345881
+
+W2M_san  -0.289373  0.073153  0.459617
+
+T2M_dav  -0.151115  0.537943 -0.086328
+
+QV2M_dav  0.412535  0.062498 -0.009030
+
+TQL_dav   0.295761  0.126180  0.357878
+
+W2M_dav  -0.097139 -0.075742  0.627734
+
+đã ghi results\tables\3_1_fisher_dac_trung_goc.csv
+
+đã ghi results\tables\3_2_tuong_quan_dac_trung_goc.csv
+
+đã ghi results\tables\3_3_cap_tuong_quan_dac_trung_goc.csv
+
+đã ghi results\tables\3_4_dac_trung_moi.csv
+
+đã ghi results\tables\3_5_pca_phuong_sai.csv
+
+đã ghi results\tables\3_6_pca_loadings.csv
+
+đã ghi results\figures\3_1_tuong_quan_dac_trung_goc.png
+
+đã ghi results\figures\3_2_pca_phuong_sai.png
+
+B6.4: SFS tiến (thứ tự thêm, MAPE val %):
+
+  (rỗng) 13.4081
+
+  + tai_tb_3_tre: 5.4339
+
+  + T2M_san: 5.0759
+
+  + holiday: 4.7534
+
+  + tai_dlc_3_tre: 4.6564
+
+  + TQL_toc: 4.5421
+
+  + cuoi_tuan: 4.4641
+
+  + W2M_toc: 4.4438
+
+  + gio_sin: 4.4217
+
+  + cdh_q75: 4.4108
+
+   ho                                                         cach_chay  so_dac_trung  mape_val_pct  hoi_tu  duoc_chon
+
+  bọc                    SFS bước 0 (chỉ hệ số tự do, trung bình train)             0     13.408058    True      False
+
+  bọc SFS tiến, ridge nghiệm đóng λ = 0.1, dừng khi MAPE val không giảm             9      4.410808    True       True
+
+nhúng                                                   Lasso α = 0.001            29      4.583256   False      False
+
+nhúng                                                    Lasso α = 0.01            29      4.584323   False      False
+
+nhúng                                                     Lasso α = 0.1            25      4.575187    True      False
+
+nhúng                                                       Lasso α = 1            19      4.538495    True       True
+
+nhúng                                                      Lasso α = 10             6      4.811014    True      False
+
+nhúng                                                     Lasso α = 100             1      9.007426    True      False
+
+            chi_so   gia_tri                                    ghi_chu
+
+        so_huong_k         2                  C − 1 với C = 3 loại ngày
+
+          lambda_1  8.028083 trị riêng của S_B·w = λ·S_W·w theo hướng 1
+
+          lambda_2   0.12741 trị riêng của S_B·w = λ·S_W·w theo hướng 2
+
+     sw_cong_ridge      True    S_W suy biến thì cộng 0.001·I (đề B7.3)
+
+do_chinh_xac_train  0.924812                            1463 ngày train
+
+  do_chinh_xac_val  0.912088                               182 ngày val
+
+   so_ngay_train_0       985                                   làm việc
+
+     so_ngay_val_0       123                                   làm việc
+
+do_chinh_xac_val_0   0.98374         làm việc: tỉ lệ ngày val đoán đúng
+
+   so_ngay_train_1       386                                  cuối tuần
+
+     so_ngay_val_1        48                                  cuối tuần
+
+do_chinh_xac_val_1      0.75        cuối tuần: tỉ lệ ngày val đoán đúng
+
+   so_ngay_train_2        92                                         lễ
+
+     so_ngay_val_2        11                                         lễ
+
+do_chinh_xac_val_2  0.818182               lễ: tỉ lệ ngày val đoán đúng
+
+đã ghi results\tables\3_9_chon_dac_trung.csv
+
+đã ghi results\tables\3_10_lda_loai_ngay.csv
+
+R4: PCA đường ngày (train)
+
+thanh_phan  tri_rieng  ti_le_phuong_sai  ti_le_tich_luy  diem_tb_làm_việc  diem_tb_cuối_tuần  diem_tb_lễ
+
+       PC1   0.049821          0.787927        0.787927          0.138696          -0.277417   -0.321008
+
+       PC2   0.006287          0.099423        0.887350         -0.002829           0.009438   -0.009308
+
+       PC3   0.001990          0.031479        0.918829          0.004264          -0.012374    0.006268
+
+  tap   thuc_te  du_doan_làm_việc  du_doan_cuối_tuần  du_doan_lễ
+
+train  làm việc               983                  1           1
+
+train cuối tuần                 1                314          71
+
+train        lễ                10                 26          56
+
+  val  làm việc               121                  1           1
+
+  val cuối tuần                 0                 36          12
+
+  val        lễ                 0                  2           9
+
+   gio  so_gio  do_nhay_don  do_nhay_co_kiem_soat
+
+     0    1435    11.495501              8.827930
+
+     1    1435    11.635114              8.977165
+
+     2    1435    11.758105              9.247029
+
+     3    1435    11.063398              8.695193
+
+     4    1435    11.108003              8.756354
+
+     5    1435     6.947782              4.375091
+
+     6    1435    22.371352             18.698946
+
+     7    1435    21.071761             21.428607
+
+     8    1435    12.678884             15.597126
+
+     9    1435     8.386652             11.660232
+
+    10    1435     6.081188              9.154994
+
+    11    1435     6.382573              9.122971
+
+    12    1435     7.924397             10.425154
+
+    13    1435    10.296140             12.453114
+
+    14    1435    12.328811             14.002316
+
+    15    1435    13.674252             14.631338
+
+    16    1435     8.819462              8.986062
+
+    17    1435     0.025224             -0.969677
+
+    18    1435    10.732644              8.587467
+
+    19    1435    13.577205             10.676176
+
+    20    1435    15.213751             12.011454
+
+    21    1435    14.185993             10.990058
+
+    22    1435    12.247599              9.243311
+
+    23    1435    11.209186              8.383417
+
+tất cả   34440    57.843575             10.272887
+
+đã ghi results\tables\6_10_pca_duong_ngay_thanh_phan.csv
+
+đã ghi results\tables\6_11_pca_duong_ngay_phuong_sai.csv
+
+đã ghi results\tables\6_12_lda_nham_lan.csv
+
+đã ghi results\tables\6_13_do_nhay_nhiet_do.csv
+
+đã ghi results\figures\6_10_pca_duong_ngay.png
+
+đã ghi results\figures\6_11_lda_nham_lan.png
+
+đã ghi results\figures\6_12_do_nhay_nhiet_do.png
+
+[ok]   features (46.9s)
