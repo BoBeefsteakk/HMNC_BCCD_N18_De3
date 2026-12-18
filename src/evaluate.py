@@ -674,6 +674,38 @@ def error_analysis(hourly, weekly, ref_median, model=config.B91_MAIN_MODEL):
     return gio.reset_index(drop=True), tuan.reset_index(drop=True), dac_diem
 
 
+def paired_week_test(weekly, pairs=config.B92_PAIRS, seed=None):
+    """Kiểm định ghép cặp theo tuần (B9.1, điểm khuyến khích): với mỗi cặp (A, B) và mỗi tập, d_w = MAPE_A(w) − MAPE_B(w)
+    trên CÙNG tuần w; bootstrap trung bình d (lấy lại tuần, `bootstrap_ci`). CI không chứa 0 → chênh lệch có ý nghĩa ở
+    mức 95%. Có thêm dòng gộp "test (a+b)" khi có cả hai giai đoạn test."""
+    import pandas as pd
+
+    w = weekly.set_index(["tap", "week_idx", "mo_hinh"])["mape_pct"].unstack("mo_hinh")
+    order = ("val", *config.B91_TEST_SPLITS)
+    taps = sorted(w.index.get_level_values("tap").unique(), key=lambda t: order.index(t) if t in order else len(order))
+    groups = [(t, [t]) for t in taps]
+    if set(config.B91_TEST_SPLITS) <= {g for g, _ in groups}:
+        groups.append(("test (a+b)", list(config.B91_TEST_SPLITS)))
+    rows = []
+    for a, b in pairs:
+        for name, taps in groups:
+            d = (w[a] - w[b])[w.index.get_level_values("tap").isin(taps)].to_numpy()
+            lo, hi = bootstrap_ci(d, seed=seed)
+            rows.append({"tap": name, "mo_hinh_a": a, "mo_hinh_b": b, "so_tuan": len(d),
+                         "chenh_tb_diem_pct": float(d.mean()), "ci95_duoi": lo, "ci95_tren": hi,
+                         "so_tuan_a_tot_hon": int((d < 0).sum()), "co_y_nghia": bool(lo > 0 or hi < 0)})
+    return pd.DataFrame(rows)
+
+
+def paired_test_from_saved(suffix="test", seed=None):
+    """Bảng 9_8 từ `9_2_theo_tuan_<suffix>` đã lưu (không học lại, không mở khóa)."""
+    import pandas as pd
+
+    out = paired_week_test(pd.read_csv(config.TABLE_DIR / f"9_2_theo_tuan_{suffix}.csv"), seed=seed)
+    out.to_csv(config.TABLE_DIR / f"9_8_kiem_dinh_ghep_cap_{suffix}.csv", index=False, float_format="%.4f")
+    return out
+
+
 def error_analysis_from_saved(suffix="test", tap=None):
     """6.6 từ kết quả ĐÃ LƯU của lần chạy B9.1 (`9_2_theo_tuan_<suffix>`, `9_3_du_bao_theo_gio_<suffix>`): không học lại,
     không dự báo lại, không mở khóa tập kiểm tra. Cột lịch `holiday` (không phải nhãn) lấy từ dữ liệu gốc theo thời
@@ -716,6 +748,8 @@ def run_b91(seed=None, final=False):
              "9_5_loi_lon_theo_gio", "9_6_loi_lon_theo_tuan", "9_7_dac_diem_loi_lon")
     if final:  # dự báo val theo giờ đã có ở 9_3_..._val; bỏ khỏi bản test để tệp dưới 1 MB (CI)
         out = (summary, weekly, hourly[hourly["tap"] != "val"], groups)
+    paired_week_test(weekly, seed=seed).to_csv(config.TABLE_DIR / f"9_8_kiem_dinh_ghep_cap_{suffix}.csv",
+                                               index=False, float_format="%.4f")
     for name, table in zip(names, (*out, *errors)):
         table.to_csv(config.TABLE_DIR / f"{name}_{suffix}.csv", index=False, float_format="%.4f")
     return out

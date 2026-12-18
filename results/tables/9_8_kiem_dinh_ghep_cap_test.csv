@@ -1,0 +1,9 @@
+tap,mo_hinh_a,mo_hinh_b,so_tuan,chenh_tb_diem_pct,ci95_duoi,ci95_tren,so_tuan_a_tot_hon,co_y_nghia
+val,mlp_momentum,du_bao_cnd,26,-0.4249,-0.9733,0.1501,19,False
+test_a,mlp_momentum,du_bao_cnd,37,-0.6256,-1.5172,0.1414,25,False
+test_b,mlp_momentum,du_bao_cnd,14,1.9978,-0.3876,4.9620,7,False
+test (a+b),mlp_momentum,du_bao_cnd,51,0.0946,-0.9048,1.1393,32,False
+val,mlp_momentum,ridge_29_dac_trung,26,-0.2792,-0.4127,-0.1545,20,True
+test_a,mlp_momentum,ridge_29_dac_trung,37,-0.2830,-0.4942,-0.1034,25,True
+test_b,mlp_momentum,ridge_29_dac_trung,14,-0.0152,-0.1529,0.1108,7,False
+test (a+b),mlp_momentum,ridge_29_dac_trung,51,-0.2095,-0.3595,-0.0774,32,True
