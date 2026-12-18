@@ -1,0 +1,3 @@
+tap,mo_hinh_a,mo_hinh_b,so_tuan,chenh_tb_diem_pct,ci95_duoi,ci95_tren,so_tuan_a_tot_hon,co_y_nghia
+val,mlp_momentum,du_bao_cnd,26,-0.4249,-0.9733,0.1501,19,False
+val,mlp_momentum,ridge_29_dac_trung,26,-0.2792,-0.4127,-0.1545,20,True

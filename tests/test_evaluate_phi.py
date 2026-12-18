@@ -157,6 +157,7 @@ def test_run_b91_opens_lock_only_with_final(monkeypatch, tmp_path):
     monkeypatch.setattr(evaluate.data_prep, "load_raw", lambda: None)
     monkeypatch.setattr(evaluate.data_prep, "split_weeks", lambda df: {"train": pd.DataFrame({evaluate.config.TARGET_COL: [1.0]})})
     monkeypatch.setattr(evaluate, "error_analysis", lambda *a, **k: (pd.DataFrame(),) * 3)
+    monkeypatch.setattr(evaluate, "paired_week_test", lambda *a, **k: pd.DataFrame())
     evaluate.run_b91(seed=1, final=False)
     assert calls == [("val",)] and opened == []
     evaluate.run_b91(seed=1, final=True)
@@ -198,3 +199,15 @@ def test_error_analysis_from_saved_adds_holiday_and_writes(monkeypatch, tmp_path
     assert gio.loc[0, "ape_pct"] == 20.0 and gio.loc[0, "loai_ngay"] == "cuối tuần"  # 06/07/2019 là thứ Bảy
     assert gio["co_ngày lễ"].sum() == 1
     assert (tmp_path / "9_5_loi_lon_theo_gio_test_a.csv").exists()
+
+
+def test_paired_week_test_ci_and_wins():
+    import pandas as pd
+
+    w = pd.DataFrame({"tap": ["test_a"] * 6 + ["test_b"] * 6, "week_idx": [0, 0, 1, 1, 2, 2] * 2,
+                      "mo_hinh": ["a", "b"] * 6, "mape_pct": [4, 5, 3, 5, 4, 6, 9, 5, 8, 5, 7, 5]})
+    out = evaluate.paired_week_test(w, pairs=(("a", "b"),), seed=0).set_index("tap")
+    assert list(out.index) == ["test_a", "test_b", "test (a+b)"]
+    assert out.loc["test_a", "chenh_tb_diem_pct"] == -5 / 3 and out.loc["test_a", "so_tuan_a_tot_hon"] == 3
+    assert out.loc["test_a", "co_y_nghia"] and out.loc["test_b", "co_y_nghia"]  # mọi d cùng dấu → CI không chứa 0
+    assert out.loc["test (a+b)", "so_tuan"] == 6

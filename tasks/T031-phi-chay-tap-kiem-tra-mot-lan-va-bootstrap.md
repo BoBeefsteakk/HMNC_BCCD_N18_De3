@@ -6,7 +6,7 @@ checklist: B9.1
 owner: phi
 status: doing
 due: 19/12/2026
-files: src/evaluate.py,run_all.py,tests/test_evaluate_phi.py,results/tables,results/figures,docs/trace_phi.md
+files: src/evaluate.py,run_all.py,tests/test_evaluate_phi.py,results/tables,results/figures,docs/trace_phi.md,src/config.py,docs/ai_usage_log.md
 depends: T027,T028,T029,T030
 ---
 # T031 — Chạy tập kiểm tra một lần và bootstrap
