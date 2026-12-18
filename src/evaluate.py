@@ -520,8 +520,138 @@ def run_r3(seed=None):
     return out
 
 
+# --- B9.1 (T031): tập kiểm tra một lần, CI bootstrap theo tuần, R2 và R3 trên (a)/(b) ------------------------------
+B91_METRICS = ("mape_pct", "mae_mwh", "rmse_mwh", "sai_so_dinh_mwh", "sai_so_dinh_pct", "sai_so_day_mwh",
+               "sai_so_day_pct", "sai_so_nang_luong_mwh", "sai_so_nang_luong_pct")
+
+
+def b91_context(splits):
+    """Chuỗi train + val (+ test_a + test_b) nối liền để đặc trưng trễ có đủ lịch sử; Tref và z-score chỉ từ train.
+    Trả dict: df (chuỗi nối), X_tr, y_tr, w_tr (tuần train, đã bỏ khởi động), eval {tập: (mask trên df, X đã z-score)}.
+    Chỉ nối tới tập xa nhất trong `splits`, nên chạy thử với ("val",) không đụng tới dòng nào của tập kiểm tra."""
+    import pandas as pd
+
+    order = ("train", "val", *config.B91_TEST_SPLITS)
+    last = max(order.index(s) for s in splits)
+    parts = data_prep.split_weeks(data_prep.load_raw())
+    df = pd.concat([parts[k] for k in order[:last + 1]], ignore_index=True)
+    tag = np.concatenate([np.full(len(parts[k]), k, dtype=object) for k in order[:last + 1]])
+    tref = features.tref_grid(features.t_mean(parts["train"]), config.TREF_QUANTILES)
+    X = pd.concat([df[list(config.MODEL_BASE_COLS)], features.make_new_features(df, tref)], axis=1).to_numpy(np.float64)
+    y = df[config.TARGET_COL].to_numpy(np.float64)
+    week = df["week_idx"].to_numpy()
+    tr = (tag == "train") & (week >= config.WARMUP_WEEKS)
+    ctx = {"df": df, "y_tr": y[tr], "w_tr": week[tr], "eval": {}}
+    for s in splits:
+        m = tag == s
+        ctx["X_tr"], X_ev = zscore_by_train(X[tr], X[m])
+        ctx["eval"][s] = (m, X_ev)
+    return ctx
+
+
+def final_models(X_tr, y_tr, w_tr, seed=None):
+    """Học một lần trên train các mô hình đã chốt: ridge 29 đặc trưng (B3), MLP momentum (cấu hình B65_MLP_CONFIG),
+    ridge cửa sổ trượt và ridge trọng số mẫu gần (R3, tham số chọn trên val). Trả hàm X → {tên: dự báo MWh}."""
+    from . import mlp
+
+    seed = config.get_seed() if seed is None else seed
+    A_tr = np.column_stack([X_tr, np.ones(len(X_tr))])
+    last = w_tr.max()
+    win = w_tr > last - config.B91_WINDOW_WEEKS
+    weights = {
+        "ridge_29_dac_trung": optim_linear.ridge_closed_form(A_tr, y_tr, config.B3_LAMBDA),
+        f"ridge_cua_so_{config.B91_WINDOW_WEEKS}_tuan": optim_linear.ridge_closed_form(A_tr[win], y_tr[win], config.B3_LAMBDA),
+        f"ridge_trong_so_{config.B91_HALF_LIFE_WEEKS}_tuan": weighted_ridge(
+            A_tr, y_tr, config.B3_LAMBDA, 0.5 ** ((last - w_tr) / config.B91_HALF_LIFE_WEEKS)),
+    }
+    hidden, act, init = config.B65_MLP_CONFIG
+    y_mean, y_std = y_tr.mean(), y_tr.std()
+    net = mlp.MLP([X_tr.shape[1], *hidden, 1], hidden=act, init=init, seed=seed)
+    net.fit(X_tr, ((y_tr - y_mean) / y_std)[:, None], config.B5_LR, config.B5_EPOCHS, config.B5_BATCH_SIZE,
+            optimizer="momentum")
+
+    def predict(X):
+        A = np.column_stack([X, np.ones(len(X))])
+        out = {name: A @ w for name, w in weights.items()}
+        out["mlp_momentum"] = np.ravel(net.predict(X)) * y_std + y_mean
+        return out
+
+    return predict
+
+
+def summary_from_weekly(weekly, seed=None):
+    """Bảng tổng hợp từ bảng theo tuần (một dòng mỗi tập × mô hình): trung bình tuần của mọi chỉ số, CI 95% bootstrap
+    theo tuần của MAPE, chỉ số kỹ năng so với CND / trễ 336 / trung bình tuần 2–4, số tuần tốt hơn CND."""
+    import pandas as pd
+    from . import cnd_compare as cc
+
+    rows = []
+    for (tap, model), g in weekly.groupby(["tap", "mo_hinh"], sort=False):
+        lo, hi = bootstrap_ci(g["mape_pct"].to_numpy(), seed=seed)
+        row = {"tap": tap, "mo_hinh": model, "so_tuan": len(g), **{c: g[c].mean() for c in B91_METRICS},
+               "mape_ci95_duoi": lo, "mape_ci95_tren": hi}
+        for key, col in ((cc.CND_KEY, "skill_vs_cnd"), (cc.LAG336_KEY, "skill_vs_tre_336"),
+                         (cc.AVG24_KEY, "skill_vs_tb_tuan_2_4")):
+            base = weekly[(weekly["tap"] == tap) & (weekly["mo_hinh"] == key)]["mape_pct"].mean()
+            row[col] = cc.skill_score(row["mape_pct"], base)
+        row["so_tuan_tot_hon_cnd"] = int(g["tot_hon_cnd"].sum())
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def b91_tables(splits, seed=None):
+    """Đánh giá mọi mô hình và mô hình cơ sở trên từng tập trong `splits`. Trả (tong_hop, theo_tuan, theo_gio, nhom):
+    tong_hop có thêm dòng "test (a+b)" khi đủ hai giai đoạn; theo_gio là dự báo từng giờ (để phân tích lỗi sau này
+    mà không phải mở lại tập kiểm tra); nhom là MAPE theo loại ngày và giờ trong ngày (R3 trên từng tập)."""
+    import pandas as pd
+    from . import cnd_compare as cc
+
+    ctx = b91_context(splits)
+    predict = final_models(ctx["X_tr"], ctx["y_tr"], ctx["w_tr"], seed)
+    df = ctx["df"]
+    weekly, hourly, groups = [], [], []
+    for s in splits:
+        mask, X_ev = ctx["eval"][s]
+        part = df.loc[mask]
+        y, week = part[config.TARGET_COL].to_numpy(np.float64), part["week_idx"].to_numpy()
+        preds = {**cc.baseline_predictions(df, mask), **predict(X_ev)}
+        _, wk = cc.compare_models(y, preds, week)
+        weekly.append(wk.assign(tap=s))
+        hourly.append(pd.DataFrame({"tap": s, "thoi_diem": part[config.TIME_COL].to_numpy(), "week_idx": week,
+                                    "y": y, **preds}))
+        kinds = day_kind(part[config.TIME_COL].to_numpy(), part["holiday"].to_numpy())
+        hours = part[config.TIME_COL].dt.hour.to_numpy()
+        for model, y_hat in preds.items():
+            for dim, g in (("loai_ngay", kinds), ("gio_trong_ngay", hours)):
+                for key, (n, mape) in group_mape(y, y_hat, g).items():
+                    groups.append({"tap": s, "mo_hinh": model, "chieu": dim, "nhom": key, "so_gio": n,
+                                   "mape_pct": mape})
+    weekly = pd.concat(weekly, ignore_index=True)
+    summary = summary_from_weekly(weekly, seed)
+    if all(s in splits for s in config.B91_TEST_SPLITS):
+        both = weekly[weekly["tap"].isin(config.B91_TEST_SPLITS)].assign(tap="test (a+b)")
+        summary = pd.concat([summary, summary_from_weekly(both, seed)], ignore_index=True)
+    return summary, weekly, pd.concat(hourly, ignore_index=True), pd.DataFrame(groups)
+
+
+def run_b91(seed=None, final=False):
+    """B9.1: không có --final thì chỉ chạy thử trên val (ghi *_val.csv). Có --final thì chạy thử val trước (bắt lỗi khi
+    tập kiểm tra còn khóa), rồi mới mở khóa ĐÚNG MỘT LẦN qua guards.open_test_set và ghi *_test.csv cho val, (a), (b)."""
+    config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
+    out = b91_tables(("val",), seed)
+    suffix = "val"
+    if final:
+        guards.open_test_set(final=True)
+        out = b91_tables(("val", *config.B91_TEST_SPLITS), seed)
+        suffix = "test"
+    names = ("9_1_tong_hop", "9_2_theo_tuan", "9_3_du_bao_theo_gio", "9_4_r3_nhom")
+    for name, table in zip(names, out):
+        table.to_csv(config.TABLE_DIR / f"{name}_{suffix}.csv", index=False, float_format="%.4f")
+    return out
+
+
 def run(seed: int, final: bool = False) -> None:
-    """R1 (T015): ghi bảng độ trễ và thí nghiệm rò rỉ. B9 (tập kiểm tra) chưa cài đặt nên cuối hàm báo TODO."""
+    """R1 (T015), B6.5, B4.4, R3, đường cong học, rồi B9.1 (T031): không có --final thì B9.1 chỉ chạy thử trên val."""
     config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
     lags = lag_table()
     leak = leakage_experiment()
@@ -538,4 +668,6 @@ def run(seed: int, final: bool = False) -> None:
     curve = learning_curve(model_tables())
     curve.to_csv(config.TABLE_DIR / "3_8_duong_cong_hoc.csv", index=False, float_format="%.4f")
     plot_learning_curve(curve, config.FIG_DIR / "3_3_duong_cong_hoc.png")
-    raise NotImplementedError("B9: evaluate (R1 đã chạy)")
+    summary = run_b91(seed, final)[0]
+    print(summary[["tap", "mo_hinh", "mape_pct", "mape_ci95_duoi", "mape_ci95_tren", "skill_vs_cnd",
+                   "so_tuan_tot_hon_cnd"]].to_string(index=False))

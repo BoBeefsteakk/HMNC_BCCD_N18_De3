@@ -179,3 +179,10 @@ B44_PLOT_POINTS: int = 1500           # số giờ val vẽ lên hình (chọn n
 R3_WINDOW_WEEKS: tuple[int, ...] = (26, 52, 104, 156)  # cửa sổ trượt: học lại chỉ trên N tuần train gần val nhất
 R3_HALF_LIFE_WEEKS: tuple[int, ...] = (13, 26, 52, 104)  # trọng số mẫu gần: trọng số giảm một nửa sau mỗi N tuần
 R3_MIN_SEGMENT_WEEKS: int = 26        # điểm đổi cấu trúc: mỗi đoạn hai bên có ít nhất ngần này tuần
+
+# --- B9.1 (T031): tập kiểm tra, chốt mô hình TRƯỚC khi mở (18/12/2026) ------------------------------------------
+# Mọi mô hình học trên train (bỏ tuần khởi động), không học lại theo val/test. Hai biến thể thích nghi của R3
+# chọn theo MAPE val ở bảng 6_6 (17/12/2026), trước khi mở tập kiểm tra.
+B91_WINDOW_WEEKS: int = 52     # ridge cửa sổ trượt: 52 tuần train cuối (MAPE val 4,28 %)
+B91_HALF_LIFE_WEEKS: int = 13  # ridge trọng số mẫu gần: chu kỳ bán rã 13 tuần (MAPE val 4,33 %)
+B91_TEST_SPLITS: tuple[str, ...] = ("test_a", "test_b")  # hai giai đoạn của tập kiểm tra (37 và 14 tuần)
