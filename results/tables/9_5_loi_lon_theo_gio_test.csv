@@ -1,0 +1,21 @@
+tap,thoi_diem,loai_ngay,gio,y,y_hat,sai_so_mwh,ape_pct,ape_cnd_pct,co_ngày lễ,co_sát ngày lễ (±1 ngày),co_cuối tuần,co_giờ 11–14,co_tải thấp bất thường,co_dự báo thấp hơn thực tế
+test_b,2020-04-03 09:00:00,làm việc,9,1069.3467,1526.2521,-456.9054,42.7275,10.5809,False,False,False,False,False,False
+test_b,2020-03-27 09:00:00,làm việc,9,1092.5355,1557.4359,-464.9004,42.5524,29.5244,False,False,False,False,False,False
+test_b,2020-03-27 08:00:00,làm việc,8,1062.4411,1512.6302,-450.1891,42.3731,28.6754,False,False,False,False,False,False
+test_b,2020-04-01 10:00:00,làm việc,10,1075.4083,1519.5339,-444.1256,41.2983,6.4805,False,False,False,False,False,False
+test_b,2020-04-02 10:00:00,làm việc,10,1067.6087,1507.8910,-440.2823,41.2400,7.6143,False,False,False,False,False,False
+test_b,2020-04-03 10:00:00,làm việc,10,1103.3143,1552.8500,-449.5357,40.7441,10.3429,False,False,False,False,False,False
+test_b,2020-04-01 15:00:00,làm việc,15,1068.9989,1502.0948,-433.0959,40.5142,4.8925,False,False,False,False,False,False
+test_b,2020-04-03 08:00:00,làm việc,8,1049.7278,1472.4108,-422.6830,40.2660,10.3196,False,False,False,False,False,False
+test_b,2020-03-27 10:00:00,làm việc,10,1128.7531,1582.0336,-453.2805,40.1576,26.9011,False,False,False,False,False,False
+test_b,2020-03-31 10:00:00,làm việc,10,1091.1871,1528.1655,-436.9784,40.0461,4.1801,False,False,False,False,False,False
+test_b,2020-03-27 07:00:00,làm việc,7,1037.2942,1448.9613,-411.6671,39.6866,22.4918,False,False,False,False,False,False
+test_b,2020-04-01 11:00:00,làm việc,11,1102.9994,1537.2447,-434.2453,39.3695,4.7507,False,False,False,True,False,False
+test_b,2020-04-01 13:00:00,làm việc,13,1130.6409,1574.0311,-443.3902,39.2158,2.1456,False,False,False,True,False,False
+test_b,2020-04-01 09:00:00,làm việc,9,1063.9235,1480.0952,-416.1717,39.1167,6.2012,False,False,False,False,False,False
+test_b,2020-04-01 14:00:00,làm việc,14,1116.6105,1548.7175,-432.1070,38.6981,2.8917,False,False,False,True,False,False
+test_b,2020-04-01 12:00:00,làm việc,12,1128.8236,1564.3557,-435.5321,38.5828,2.3809,False,False,False,True,False,False
+test_b,2020-04-02 09:00:00,làm việc,9,1063.0323,1470.4621,-407.4298,38.3271,6.4314,False,False,False,False,False,False
+test_b,2020-03-27 11:00:00,làm việc,11,1143.1551,1580.9123,-437.7572,38.2938,26.8682,False,False,False,True,False,False
+test_b,2020-04-02 14:00:00,làm việc,14,1111.1310,1532.5369,-421.4059,37.9259,2.5262,False,False,False,True,False,False
+test_b,2020-03-31 09:00:00,làm việc,9,1086.4240,1498.1037,-411.6797,37.8931,3.2194,False,False,False,False,False,False

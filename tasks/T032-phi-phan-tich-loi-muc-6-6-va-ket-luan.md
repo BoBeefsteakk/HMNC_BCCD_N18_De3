@@ -4,9 +4,9 @@ title: Phân tích lỗi, mục 6.6 và Kết luận
 phase: P4
 checklist: B9.2
 owner: phi
-status: todo
+status: doing
 due: 20/12/2026
-files: docs/trace_phi.md,docs/ai_usage_log.md
+files: src/evaluate.py,src/config.py,tests/test_evaluate_phi.py,results/tables,docs/trace_phi.md,docs/ai_usage_log.md
 depends: T031
 ---
 # T032 — Phân tích lỗi, mục 6.6 và Kết luận

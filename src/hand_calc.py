@@ -110,4 +110,13 @@ def print_b72_input(seed: int) -> None:
 
 
 def run(seed: int, final: bool = False) -> None:
-    raise NotImplementedError("B7: hand_calc")
+    """B7 (Phụ lục A): in kết quả mã để đối chiếu với tính tay của cả nhóm. A.1 (a) Huấn: một bước GD logistic;
+    A.1 (b) và A.3 Việt: một epoch PLA, PCA và LDA 6 × 2; A.2 Phi: mạng 2-2-1. Chỉ đọc train; `final` không đổi gì."""
+    from . import hand_calc_huan, hand_calc_viet
+
+    print("=== A.1 (a) B7.1a — Huấn: một bước GD theo lô, hồi quy logistic")
+    hand_calc_huan.print_results(seed)
+    print("=== A.1 (b), A.3 B7.1b, B7.3 — Việt: một epoch PLA; PCA và LDA 6 × 2")
+    hand_calc_viet.print_results(seed)
+    print("=== A.2 B7.2 — Phi: lan truyền thuận và ngược mạng 2-2-1")
+    print_b72(seed)
