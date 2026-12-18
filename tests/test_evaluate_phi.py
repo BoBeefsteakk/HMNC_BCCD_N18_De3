@@ -158,6 +158,7 @@ def test_run_b91_opens_lock_only_with_final(monkeypatch, tmp_path):
     monkeypatch.setattr(evaluate.data_prep, "split_weeks", lambda df: {"train": pd.DataFrame({evaluate.config.TARGET_COL: [1.0]})})
     monkeypatch.setattr(evaluate, "error_analysis", lambda *a, **k: (pd.DataFrame(),) * 3)
     monkeypatch.setattr(evaluate, "paired_week_test", lambda *a, **k: pd.DataFrame())
+    monkeypatch.setattr(evaluate, "plot_hourly_mape", lambda *a, **k: None)
     evaluate.run_b91(seed=1, final=False)
     assert calls == [("val",)] and opened == []
     evaluate.run_b91(seed=1, final=True)
@@ -211,3 +212,12 @@ def test_paired_week_test_ci_and_wins():
     assert out.loc["test_a", "chenh_tb_diem_pct"] == -5 / 3 and out.loc["test_a", "so_tuan_a_tot_hon"] == 3
     assert out.loc["test_a", "co_y_nghia"] and out.loc["test_b", "co_y_nghia"]  # mọi d cùng dấu → CI không chứa 0
     assert out.loc["test (a+b)", "so_tuan"] == 6
+
+
+def test_plot_hourly_mape_writes_png(tmp_path):
+    import pandas as pd
+
+    rows = [{"tap": t, "mo_hinh": m, "chieu": "gio_trong_ngay", "nhom": h, "mape_pct": 4.0 + h / 10}
+            for t in evaluate.config.B91_TEST_SPLITS for m in evaluate.config.B66_PLOT_MODELS for h in range(24)]
+    path = evaluate.plot_hourly_mape(pd.DataFrame(rows), tmp_path / "h.png")
+    assert path.exists() and path.stat().st_size > 0

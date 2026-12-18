@@ -188,6 +188,7 @@ B91_HALF_LIFE_WEEKS: int = 13  # ridge trọng số mẫu gần: chu kỳ bán r
 B91_TEST_SPLITS: tuple[str, ...] = ("test_a", "test_b")  # hai giai đoạn của tập kiểm tra (37 và 14 tuần)
 B91_MAIN_MODEL: str = "mlp_momentum"  # mô hình chính để phân tích lỗi (6.6): MAPE val nhỏ nhất ở bảng 9_1 val, chọn trước khi mở test
 B92_PAIRS = (("mlp_momentum", "du_bao_cnd"), ("mlp_momentum", "ridge_29_dac_trung"))  # kiểm định ghép cặp (điểm khuyến khích B9.1)
+B66_PLOT_MODELS = {"du_bao_cnd": "CND", "ridge_29_dac_trung": "Ridge (29 ĐT)", "mlp_momentum": "MLP momentum"}  # Hình 6.1
 B66_TOP_HOURS: int = 20                # 6.6: số giờ sai lớn nhất liệt kê (đề yêu cầu >= 10)
 B66_TOP_WEEKS: int = 10                # 6.6: số tuần MAPE lớn nhất liệt kê
 B66_MIDDAY_HOURS: tuple[int, int] = (11, 14)  # khung giờ trưa có MAPE val cao ở R3 (bảng 6_4), dùng làm một đặc điểm cần kiểm

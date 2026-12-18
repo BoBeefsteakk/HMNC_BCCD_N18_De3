@@ -706,6 +706,39 @@ def paired_test_from_saved(suffix="test", seed=None):
     return out
 
 
+def plot_hourly_mape(groups, path, taps=config.B91_TEST_SPLITS, models=config.B66_PLOT_MODELS):
+    """Hình 6.1 (mục 6.4.2): MAPE theo 24 giờ trong ngày của các mô hình trong `models`, mỗi giai đoạn một ô.
+    `groups` là bảng 9_4 (cột tap, mo_hinh, chieu, nhom, mape_pct)."""
+    from matplotlib.figure import Figure
+
+    g = groups[groups["chieu"] == "gio_trong_ngay"].copy()
+    g["gio"] = g["nhom"].astype(int)
+    fig = Figure(figsize=(11, 4.2), layout="constrained")
+    axes = fig.subplots(1, len(taps), sharey=True)
+    for ax, tap in zip(np.atleast_1d(axes), taps):
+        for key, label in models.items():
+            m = g[(g["tap"] == tap) & (g["mo_hinh"] == key)].sort_values("gio")
+            ax.plot(m["gio"], m["mape_pct"], marker="o", ms=3, label=label)
+        ax.set_title(f"Giai đoạn ({tap.split('_')[-1]})" if tap.startswith("test") else "Tập kiểm định")
+        ax.set_xlabel("Giờ trong ngày")
+        ax.set_xticks(range(0, 24, 3))
+        ax.grid(alpha=0.3)
+    fig.axes[0].set_ylabel("MAPE (%)")
+    fig.axes[0].legend(fontsize=8)
+    fig.savefig(path, dpi=120)
+    return path
+
+
+def plot_hourly_mape_from_saved(suffix="test"):
+    """Vẽ Hình 6.1 từ `9_4_r3_nhom_<suffix>.csv` đã lưu (không học lại, không mở khóa)."""
+    import pandas as pd
+
+    config.FIG_DIR.mkdir(parents=True, exist_ok=True)
+    groups = pd.read_csv(config.TABLE_DIR / f"9_4_r3_nhom_{suffix}.csv")
+    taps = config.B91_TEST_SPLITS if suffix == "test" else ("val",)
+    return plot_hourly_mape(groups, config.FIG_DIR / f"9_9_mape_theo_gio_{suffix}.png", taps=taps)
+
+
 def error_analysis_from_saved(suffix="test", tap=None):
     """6.6 từ kết quả ĐÃ LƯU của lần chạy B9.1 (`9_2_theo_tuan_<suffix>`, `9_3_du_bao_theo_gio_<suffix>`): không học lại,
     không dự báo lại, không mở khóa tập kiểm tra. Cột lịch `holiday` (không phải nhãn) lấy từ dữ liệu gốc theo thời
@@ -750,6 +783,9 @@ def run_b91(seed=None, final=False):
         out = (summary, weekly, hourly[hourly["tap"] != "val"], groups)
     paired_week_test(weekly, seed=seed).to_csv(config.TABLE_DIR / f"9_8_kiem_dinh_ghep_cap_{suffix}.csv",
                                                index=False, float_format="%.4f")
+    config.FIG_DIR.mkdir(parents=True, exist_ok=True)
+    plot_hourly_mape(groups, config.FIG_DIR / f"9_9_mape_theo_gio_{suffix}.png",
+                     taps=config.B91_TEST_SPLITS if final else ("val",))
     for name, table in zip(names, (*out, *errors)):
         table.to_csv(config.TABLE_DIR / f"{name}_{suffix}.csv", index=False, float_format="%.4f")
     return out
