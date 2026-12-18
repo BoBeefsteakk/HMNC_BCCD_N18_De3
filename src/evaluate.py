@@ -714,6 +714,8 @@ def run_b91(seed=None, final=False):
                             float(train[config.TARGET_COL].median()))
     names = ("9_1_tong_hop", "9_2_theo_tuan", "9_3_du_bao_theo_gio", "9_4_r3_nhom",
              "9_5_loi_lon_theo_gio", "9_6_loi_lon_theo_tuan", "9_7_dac_diem_loi_lon")
+    if final:  # dự báo val theo giờ đã có ở 9_3_..._val; bỏ khỏi bản test để tệp dưới 1 MB (CI)
+        out = (summary, weekly, hourly[hourly["tap"] != "val"], groups)
     for name, table in zip(names, (*out, *errors)):
         table.to_csv(config.TABLE_DIR / f"{name}_{suffix}.csv", index=False, float_format="%.4f")
     return out
