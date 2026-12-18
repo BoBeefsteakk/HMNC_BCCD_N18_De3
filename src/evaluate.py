@@ -618,7 +618,7 @@ def b91_tables(splits, seed=None):
         _, wk = cc.compare_models(y, preds, week)
         weekly.append(wk.assign(tap=s))
         hourly.append(pd.DataFrame({"tap": s, "thoi_diem": part[config.TIME_COL].to_numpy(), "week_idx": week,
-                                    "y": y, **preds}))
+                                    "holiday": part["holiday"].to_numpy(), "y": y, **preds}))
         kinds = day_kind(part[config.TIME_COL].to_numpy(), part["holiday"].to_numpy())
         hours = part[config.TIME_COL].dt.hour.to_numpy()
         for model, y_hat in preds.items():
@@ -634,6 +634,69 @@ def b91_tables(splits, seed=None):
     return summary, weekly, pd.concat(hourly, ignore_index=True), pd.DataFrame(groups)
 
 
+def error_analysis(hourly, weekly, ref_median, model=config.B91_MAIN_MODEL):
+    """6.6: các giờ và tuần sai lớn nhất của `model`, và đặc điểm của nhóm giờ sai lớn so với toàn tập.
+    Không gán sẵn nguyên nhân (đề: nhóm nguyên nhân ghi sau khi nhìn dữ liệu); chỉ đo tỉ lệ các đặc điểm có thể giải
+    thích: ngày lễ, ngày sát lễ, cuối tuần, giờ trưa, tải thấp bất thường (< LOW_LOAD_FRACTION × trung vị train),
+    dự báo thấp hơn thực tế. Trả (gio, tuan, dac_diem)."""
+    import pandas as pd
+    from . import cnd_compare as cc
+
+    h = hourly.copy()
+    t = pd.to_datetime(h["thoi_diem"])
+    day = t.dt.normalize()
+    hol_day = h.groupby(day)["holiday"].transform("max").to_numpy() > 0
+    hol_dates = set(day[hol_day])
+    near = np.array([(d - pd.Timedelta(days=1)) in hol_dates or (d + pd.Timedelta(days=1)) in hol_dates
+                     for d in day]) & ~hol_day
+    lo, hi = config.B66_MIDDAY_HOURS
+    h["loai_ngay"] = day_kind(t.to_numpy(), h["holiday"].to_numpy())
+    h["gio"] = t.dt.hour
+    h["sai_so_mwh"] = h["y"] - h[model]
+    h["ape_pct"] = 100 * h["sai_so_mwh"].abs() / h["y"]
+    h["ape_cnd_pct"] = 100 * (h["y"] - h[cc.CND_KEY]).abs() / h["y"]
+    flags = {"ngày lễ": h["loai_ngay"].eq(DAY_KINDS[2]).to_numpy(), "sát ngày lễ (±1 ngày)": near,
+             "cuối tuần": h["loai_ngay"].eq(DAY_KINDS[1]).to_numpy(),
+             f"giờ {lo}–{hi}": h["gio"].between(lo, hi).to_numpy(),
+             "tải thấp bất thường": (h["y"] < config.LOW_LOAD_FRACTION * ref_median).to_numpy(),
+             "dự báo thấp hơn thực tế": (h["sai_so_mwh"] > 0).to_numpy()}
+    top = h["ape_pct"].to_numpy().argsort()[::-1][:config.B66_TOP_HOURS]
+    gio = h.iloc[top][["tap", "thoi_diem", "loai_ngay", "gio", "y", model, "sai_so_mwh", "ape_pct", "ape_cnd_pct"]]
+    gio = gio.assign(**{f"co_{k}": v[top] for k, v in flags.items()}).rename(columns={model: "y_hat"})
+    dac_diem = pd.DataFrame([{"dac_diem": k, "ti_le_trong_top_pct": 100 * v[top].mean(), "ti_le_toan_tap_pct": 100 * v.mean()}
+                             for k, v in flags.items()])
+    w = weekly[weekly["mo_hinh"] == model].copy()
+    w["ngay_bat_dau_tuan"] = [str(data_prep.week_starts(s)[int(k)].date()) for s, k in zip(w["tap"], w["week_idx"])]
+    bias = h.groupby(["tap", "week_idx"])["sai_so_mwh"].mean().rename("sai_so_tb_mwh").reset_index()
+    tuan = (w.merge(bias, on=["tap", "week_idx"]).nlargest(config.B66_TOP_WEEKS, "mape_pct")
+            [["tap", "week_idx", "ngay_bat_dau_tuan", "mape_pct", "mape_cnd_tuan_pct", "sai_so_tb_mwh",
+              "sai_so_dinh_mwh", "sai_so_day_mwh"]])
+    return gio.reset_index(drop=True), tuan.reset_index(drop=True), dac_diem
+
+
+def error_analysis_from_saved(suffix="test", tap=None):
+    """6.6 từ kết quả ĐÃ LƯU của lần chạy B9.1 (`9_2_theo_tuan_<suffix>`, `9_3_du_bao_theo_gio_<suffix>`): không học lại,
+    không dự báo lại, không mở khóa tập kiểm tra. Cột lịch `holiday` (không phải nhãn) lấy từ dữ liệu gốc theo thời
+    điểm nếu bảng theo giờ chưa có. `tap` (ví dụ "test_a") chỉ phân tích một giai đoạn, ghi file đuôi `_<tap>`. Dùng khi lần chạy --final ghi bảng trước khi có `error_analysis` (18/12/2026)."""
+    import pandas as pd
+
+    weekly = pd.read_csv(config.TABLE_DIR / f"9_2_theo_tuan_{suffix}.csv")
+    hourly = pd.read_csv(config.TABLE_DIR / f"9_3_du_bao_theo_gio_{suffix}.csv", parse_dates=["thoi_diem"])
+    raw = data_prep.load_raw()
+    if "holiday" not in hourly:
+        cal = raw[[config.TIME_COL, "holiday"]].rename(columns={config.TIME_COL: "thoi_diem"})
+        hourly = hourly.merge(cal, on="thoi_diem", how="left", validate="many_to_one")
+        if hourly["holiday"].isna().any():
+            raise ValueError("có giờ không tìm được cờ holiday trong dữ liệu gốc")
+    target = [tap] if tap else (list(config.B91_TEST_SPLITS) if suffix == "test" else ["val"])
+    train = data_prep.split_weeks(raw)["train"]
+    out = error_analysis(hourly[hourly["tap"].isin(target)], weekly[weekly["tap"].isin(target)],
+                         float(train[config.TARGET_COL].median()))
+    for name, table in zip(("9_5_loi_lon_theo_gio", "9_6_loi_lon_theo_tuan", "9_7_dac_diem_loi_lon"), out):
+        table.to_csv(config.TABLE_DIR / f"{name}_{tap or suffix}.csv", index=False, float_format="%.4f")
+    return out
+
+
 def run_b91(seed=None, final=False):
     """B9.1: không có --final thì chỉ chạy thử trên val (ghi *_val.csv). Có --final thì chạy thử val trước (bắt lỗi khi
     tập kiểm tra còn khóa), rồi mới mở khóa ĐÚNG MỘT LẦN qua guards.open_test_set và ghi *_test.csv cho val, (a), (b)."""
@@ -644,8 +707,14 @@ def run_b91(seed=None, final=False):
         guards.open_test_set(final=True)
         out = b91_tables(("val", *config.B91_TEST_SPLITS), seed)
         suffix = "test"
-    names = ("9_1_tong_hop", "9_2_theo_tuan", "9_3_du_bao_theo_gio", "9_4_r3_nhom")
-    for name, table in zip(names, out):
+    summary, weekly, hourly, groups = out
+    target = list(config.B91_TEST_SPLITS) if final else ["val"]
+    train = data_prep.split_weeks(data_prep.load_raw())["train"]
+    errors = error_analysis(hourly[hourly["tap"].isin(target)], weekly[weekly["tap"].isin(target)],
+                            float(train[config.TARGET_COL].median()))
+    names = ("9_1_tong_hop", "9_2_theo_tuan", "9_3_du_bao_theo_gio", "9_4_r3_nhom",
+             "9_5_loi_lon_theo_gio", "9_6_loi_lon_theo_tuan", "9_7_dac_diem_loi_lon")
+    for name, table in zip(names, (*out, *errors)):
         table.to_csv(config.TABLE_DIR / f"{name}_{suffix}.csv", index=False, float_format="%.4f")
     return out
 

@@ -151,8 +151,50 @@ def test_run_b91_opens_lock_only_with_final(monkeypatch, tmp_path):
     monkeypatch.setattr(evaluate.config, "TABLE_DIR", tmp_path)
     monkeypatch.setattr(evaluate, "b91_tables", lambda splits, seed=None: calls.append(splits) or empty)
     monkeypatch.setattr(evaluate.guards, "open_test_set", lambda final: opened.append(final))
+    pd = __import__("pandas")
+    empty = (pd.DataFrame({"tap": []}),) * 4
+    monkeypatch.setattr(evaluate, "b91_tables", lambda splits, seed=None: calls.append(splits) or empty)
+    monkeypatch.setattr(evaluate.data_prep, "load_raw", lambda: None)
+    monkeypatch.setattr(evaluate.data_prep, "split_weeks", lambda df: {"train": pd.DataFrame({evaluate.config.TARGET_COL: [1.0]})})
+    monkeypatch.setattr(evaluate, "error_analysis", lambda *a, **k: (pd.DataFrame(),) * 3)
     evaluate.run_b91(seed=1, final=False)
     assert calls == [("val",)] and opened == []
     evaluate.run_b91(seed=1, final=True)
     assert calls[1:] == [("val",), ("val", "test_a", "test_b")] and opened == [True]
     assert (tmp_path / "9_1_tong_hop_test.csv").exists()
+
+
+def test_error_analysis_ranks_hours_and_flags_features():
+    import pandas as pd
+    from src import cnd_compare as cc
+
+    t = pd.date_range("2019-01-05", periods=4, freq="h")
+    hourly = pd.DataFrame({"tap": "val", "thoi_diem": t, "week_idx": 0, "holiday": [0, 0, 0, 1],
+                           "y": [100.0, 100.0, 40.0, 100.0], "m": [99.0, 80.0, 50.0, 70.0], cc.CND_KEY: 100.0})
+    weekly = pd.DataFrame({"tap": ["val"], "mo_hinh": ["m"], "week_idx": [0], "mape_pct": [15.0],
+                           "mape_cnd_tuan_pct": [0.0], "sai_so_dinh_mwh": [1.0], "sai_so_day_mwh": [1.0]})
+    gio, tuan, dac = evaluate.error_analysis(hourly, weekly, ref_median=100.0, model="m")
+    assert list(gio["ape_pct"].round(1))[:3] == [30.0, 25.0, 20.0]       # 70 vs 100, 50 vs 40, 80 vs 100
+    assert gio.loc[0, "co_ngày lễ"] and gio.loc[1, "co_tải thấp bất thường"]
+    assert np.isclose(tuan.loc[0, "sai_so_tb_mwh"], (1 + 20 - 10 + 30) / 4)
+    assert set(dac["dac_diem"]) >= {"ngày lễ", "tải thấp bất thường"}
+
+
+def test_error_analysis_from_saved_adds_holiday_and_writes(monkeypatch, tmp_path):
+    import pandas as pd
+    from src import cnd_compare as cc
+
+    t = pd.date_range("2019-07-06", periods=3, freq="h")
+    pd.DataFrame({"tap": "test_a", "mo_hinh": evaluate.config.B91_MAIN_MODEL, "week_idx": [0], "mape_pct": [10.0],
+                  "mape_cnd_tuan_pct": [1.0], "sai_so_dinh_mwh": [1.0], "sai_so_day_mwh": [1.0]}
+                 ).to_csv(tmp_path / "9_2_theo_tuan_test.csv", index=False)
+    pd.DataFrame({"tap": "test_a", "thoi_diem": t, "week_idx": 0, "y": 100.0, cc.CND_KEY: 100.0,
+                  evaluate.config.B91_MAIN_MODEL: [90.0, 100.0, 120.0]}).to_csv(tmp_path / "9_3_du_bao_theo_gio_test.csv", index=False)
+    raw = pd.DataFrame({evaluate.config.TIME_COL: t, "holiday": [0, 1, 0]})
+    monkeypatch.setattr(evaluate.config, "TABLE_DIR", tmp_path)
+    monkeypatch.setattr(evaluate.data_prep, "load_raw", lambda: raw)
+    monkeypatch.setattr(evaluate.data_prep, "split_weeks", lambda df: {"train": pd.DataFrame({evaluate.config.TARGET_COL: [100.0]})})
+    gio, _, _ = evaluate.error_analysis_from_saved("test", "test_a")
+    assert gio.loc[0, "ape_pct"] == 20.0 and gio.loc[0, "loai_ngay"] == "cuối tuần"  # 06/07/2019 là thứ Bảy
+    assert gio["co_ngày lễ"].sum() == 1
+    assert (tmp_path / "9_5_loi_lon_theo_gio_test_a.csv").exists()

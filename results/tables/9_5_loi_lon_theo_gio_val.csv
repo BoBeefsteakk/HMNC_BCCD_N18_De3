@@ -1,0 +1,21 @@
+tap,thoi_diem,loai_ngay,gio,y,y_hat,sai_so_mwh,ape_pct,ape_cnd_pct,co_ngày lễ,co_sát ngày lễ (±1 ngày),co_cuối tuần,co_giờ 11–14,co_tải thấp bất thường,co_dự báo thấp hơn thực tế
+val,2019-01-20 11:00:00,cuối tuần,11,85.1925,1201.0093,-1115.8168,1309.7594,1278.0556,False,False,True,True,True,False
+val,2019-01-20 12:00:00,cuối tuần,12,135.7636,1208.9397,-1073.1761,790.4741,773.9456,False,False,True,True,True,False
+val,2019-01-20 13:00:00,cuối tuần,13,263.6183,1204.1743,-940.5560,356.7871,350.7654,False,False,True,True,True,False
+val,2019-01-20 14:00:00,cuối tuần,14,417.4492,1201.1924,-783.7432,187.7458,181.3516,False,False,True,True,True,False
+val,2019-01-20 15:00:00,cuối tuần,15,475.8024,1182.7698,-706.9674,148.5842,143.0631,False,False,True,False,True,False
+val,2019-01-20 10:00:00,cuối tuần,10,704.6413,1190.2977,-485.6564,68.9225,63.7003,False,False,True,False,False,False
+val,2019-07-01 14:00:00,làm việc,14,1124.1501,1478.1588,-354.0087,31.4912,8.9089,False,False,False,True,False,False
+val,2019-07-01 08:00:00,làm việc,8,1099.9295,1438.0897,-338.1602,30.7438,0.1663,False,False,False,False,False,False
+val,2019-07-01 15:00:00,làm việc,15,1103.5734,1438.9442,-335.3708,30.3895,8.0218,False,False,False,False,False,False
+val,2019-07-01 09:00:00,làm việc,9,1159.9548,1498.7831,-338.8283,29.2105,2.1514,False,False,False,False,False,False
+val,2019-07-01 07:00:00,làm việc,7,1050.5751,1353.9779,-303.4028,28.8797,0.2689,False,False,False,False,False,False
+val,2019-07-01 13:00:00,làm việc,13,1178.7071,1487.4240,-308.7169,26.1911,5.8024,False,False,False,True,False,False
+val,2019-07-01 10:00:00,làm việc,10,1224.1533,1524.9705,-300.8172,24.5735,4.5054,False,False,False,False,False,False
+val,2019-07-01 16:00:00,làm việc,16,1097.3753,1350.8591,-253.4838,23.0991,8.4315,False,False,False,False,False,False
+val,2019-07-01 11:00:00,làm việc,11,1220.7199,1502.5482,-281.8283,23.0871,1.1567,False,False,False,True,False,False
+val,2019-07-01 12:00:00,làm việc,12,1219.4666,1488.7001,-269.2335,22.0780,1.5854,False,False,False,True,False,False
+val,2019-04-19 14:00:00,lễ,14,1057.3460,1273.4205,-216.0745,20.4356,9.2452,True,False,False,True,False,False
+val,2019-07-01 17:00:00,làm việc,17,1122.0905,1351.2790,-229.1885,20.4251,9.5544,False,False,False,False,False,False
+val,2019-07-01 06:00:00,làm việc,6,988.5747,1180.4209,-191.8462,19.4063,2.3291,False,False,False,False,False,False
+val,2019-04-19 08:00:00,lễ,8,1005.7688,1199.2711,-193.5023,19.2392,9.2597,True,False,False,False,False,False

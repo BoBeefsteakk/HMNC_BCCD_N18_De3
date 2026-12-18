@@ -60,7 +60,7 @@
 | T036 | phi | done | 18/12/2026 | B5.3 | [Viết Chương 5 Mạng neural nhiều lớp](T036-phi-viet-chuong-5-mang-neural-nhieu-lop.md) |
 | T031 | phi | doing | 19/12/2026 | B9.1 | [Chạy tập kiểm tra một lần và bootstrap](T031-phi-chay-tap-kiem-tra-mot-lan-va-bootstrap.md) |
 | T035 | viet | done | 19/12/2026 | B4.3 | [Viết mục 4.5–4.8 Perceptron](T035-viet-viet-muc-4-5-4-8-perceptron.md) |
-| T032 | phi | todo | 20/12/2026 | B9.2 | [Phân tích lỗi, mục 6.6 và Kết luận](T032-phi-phan-tich-loi-muc-6-6-va-ket-luan.md) |
+| T032 | phi | doing | 20/12/2026 | B9.2 | [Phân tích lỗi, mục 6.6 và Kết luận](T032-phi-phan-tich-loi-muc-6-6-va-ket-luan.md) |
 | T037 | phi | todo | 20/12/2026 | R1 | [Viết mục 6.1, 6.2, 6.4 của Chương 6](T037-phi-viet-muc-6-1-6-2-6-4-cua-chuong-6.md) |
 
 ## P5

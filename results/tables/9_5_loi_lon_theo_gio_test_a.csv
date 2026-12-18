@@ -1,0 +1,21 @@
+tap,thoi_diem,loai_ngay,gio,y,y_hat,sai_so_mwh,ape_pct,ape_cnd_pct,co_ngày lễ,co_sát ngày lễ (±1 ngày),co_cuối tuần,co_giờ 11–14,co_tải thấp bất thường,co_dự báo thấp hơn thực tế
+test_a,2019-07-27 05:00:00,cuối tuần,5,897.3235,1106.8051,-209.4816,23.3452,17.1484,False,False,True,False,False,False
+test_a,2020-01-22 05:00:00,làm việc,5,1227.4712,957.4678,270.0034,21.9967,14.4583,False,False,False,False,False,True
+test_a,2020-01-01 12:00:00,lễ,12,999.7711,1216.8469,-217.0758,21.7126,18.7772,True,False,False,True,False,False
+test_a,2020-01-01 13:00:00,lễ,13,1000.8847,1209.8993,-209.0146,20.8830,17.0864,True,False,False,True,False,False
+test_a,2020-01-01 11:00:00,lễ,11,1006.6785,1214.3872,-207.7087,20.6331,18.0913,True,False,False,True,False,False
+test_a,2020-01-01 09:00:00,lễ,9,989.1948,1192.7453,-203.5505,20.5774,15.9630,True,False,False,False,False,False
+test_a,2020-01-22 06:00:00,làm việc,6,1306.9454,1043.6398,263.3056,20.1466,10.3941,False,False,False,False,False,True
+test_a,2020-01-01 14:00:00,lễ,14,1002.8859,1204.6320,-201.7461,20.1166,14.8087,True,False,False,True,False,False
+test_a,2020-01-01 10:00:00,lễ,10,1005.6986,1207.9120,-202.2134,20.1068,16.9734,True,False,False,False,False,False
+test_a,2020-03-20 08:00:00,làm việc,8,1273.4672,1522.4686,-249.0014,19.5530,17.8201,False,False,False,False,False,False
+test_a,2020-01-23 05:00:00,làm việc,5,1190.9625,965.9763,224.9862,18.8911,12.3314,False,False,False,False,False,True
+test_a,2020-01-01 08:00:00,lễ,8,986.0648,1168.6502,-182.5854,18.5166,11.4126,True,False,False,False,False,False
+test_a,2020-01-01 15:00:00,lễ,15,993.8271,1177.3626,-183.5355,18.4675,15.3017,True,False,False,False,False,False
+test_a,2020-03-20 15:00:00,làm việc,15,1261.3507,1490.7179,-229.3672,18.1843,19.5782,False,False,False,False,False,False
+test_a,2020-03-20 07:00:00,làm việc,7,1236.8289,1460.2955,-223.4666,18.0677,13.2331,False,False,False,False,False,False
+test_a,2020-01-22 04:00:00,làm việc,4,1173.0809,961.5625,211.5184,18.0310,15.6921,False,False,False,False,False,True
+test_a,2020-01-01 07:00:00,lễ,7,954.3947,1126.0722,-171.6775,17.9881,8.3095,True,False,False,False,False,False
+test_a,2020-01-21 22:00:00,làm việc,22,1349.6861,1107.0988,242.5873,17.9736,10.9719,False,False,False,False,False,True
+test_a,2020-01-21 23:00:00,làm việc,23,1279.6957,1050.4763,229.2194,17.9120,13.4325,False,False,False,False,False,True
+test_a,2020-01-22 01:00:00,làm việc,1,1216.9789,1003.6687,213.3102,17.5278,16.3420,False,False,False,False,False,True
