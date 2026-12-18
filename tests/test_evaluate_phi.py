@@ -136,6 +136,7 @@ def test_summary_from_weekly_skill_and_wins():
     assert 3.0 <= row["mape_ci95_duoi"] <= row["mape_pct"] <= row["mape_ci95_tren"] <= 7.0
 
 
+@__import__("pytest").mark.skipif(not evaluate.data_prep.RAW_CONTINUOUS.exists(), reason="chưa có data/raw/continuous.csv")
 def test_b91_context_dry_run_has_no_test_rows():
     ctx = evaluate.b91_context(("val",))
     assert set(ctx["eval"]) == {"val"}
