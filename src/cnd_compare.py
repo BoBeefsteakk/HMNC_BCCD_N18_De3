@@ -13,7 +13,7 @@ Chức năng:
     khi `final=True` qua `guards.open_test_set(final)` do Phi chạy ở B9.1).
 
 Cách dùng:
-    python -m src.cnd_compare           # chỉ chạy trên val (26 tuần), lưu bảng 6_3 và 6_4
+    python -m src.cnd_compare           # chỉ chạy trên val (26 tuần), lưu bảng 6_3 và 6_3b
 """
 from __future__ import annotations
 
@@ -26,7 +26,6 @@ from . import config, data_prep, evaluate, features, guards, mlp, optim_linear
 CND_KEY = "du_bao_cnd"
 LAG336_KEY = "co_so_tre_336"
 AVG24_KEY = "co_so_tb_tuan_2_4"
-BEST_MLP_CFG_IDX = 6  # ((64, 64, 32), "sigmoid", "xavier") — cấu hình tốt nhất trên val từ T013
 
 
 def skill_score(mape_model: float, mape_baseline: float) -> float:
@@ -237,7 +236,7 @@ def fit_and_predict_models(
     y_hat_ridge = Z_ev_aug @ w_ridge
 
     # 2. Mạng MLP tự cài đặt với cấu hình tốt nhất đã chọn trên val ở T013
-    hidden_layers, activation, init = config.B5_ARCH_CONFIGS[BEST_MLP_CFG_IDX]
+    hidden_layers, activation, init = config.B65_MLP_CONFIG
     y_mean = float(np.mean(y_tr))
     y_std = float(np.std(y_tr))
     t_tr = ((y_tr - y_mean) / y_std)[:, None]
@@ -302,7 +301,7 @@ def evaluate_split(
 
 
 def run(seed: int, final: bool = False) -> None:
-    """Chạy R2: mặc định chỉ trên `val` (lưu `6_3` và `6_4`); khi `final=True` mở tập test 1 lần."""
+    """Chạy R2: mặc định chỉ trên `val` (lưu `6_3` và `6_3b`); khi `final=True` mở tập test 1 lần."""
     config.TABLE_DIR.mkdir(parents=True, exist_ok=True)
     if not final:
         summary_val, weekly_val = evaluate_split(
