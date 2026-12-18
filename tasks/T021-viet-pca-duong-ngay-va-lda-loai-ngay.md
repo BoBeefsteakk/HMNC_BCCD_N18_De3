@@ -4,7 +4,7 @@ title: PCA đường ngày và LDA loại ngày
 phase: P3
 checklist: R4
 owner: viet
-status: review
+status: done
 due: 16/12/2026
 files: src/features.py,tests/test_features_viet.py,results/tables,results/figures,docs/trace_viet.md
 depends: T020
@@ -49,6 +49,7 @@ R4: PCA trên véc tơ 24 giờ chia trung bình ngày; LDA 3 loại ngày + ma 
 - Tự kiểm hiểu (model hỏi): `daily_pca_tables`, `plot_daily_pca` | qua | 17/12/2026 (3 câu: không z-score vì 24 cột cùng đơn vị tỉ số và giữ khác biệt phương sai theo giờ, tổng hàng bằng 24 nên `cov·1 = 0` và trị riêng nhỏ nhất bằng 0; kích thước `scores` `(n, k)`, dịch tâm về gốc trung tâm nên trung bình train bằng 0, `pca(P, k)` giữ nguyên `explained_ratio` vì chia tổng đủ `d` trị riêng; đổi dấu PC1 lật hình và điểm chiếu nhưng kết luận không đổi, cần quy ước dấu để tái lập. Sửa nhỏ: bỏ `- res["mean"]` ở `scores`, giải thích đúng độ lệch `+ mean @ comps.T`, 33 test vẫn xanh vì test chưa assert trung bình 0; đã trả lại)
 - Tự kiểm hiểu (model hỏi): `confusion_table`, `plot_confusion`, `lda_day_type_fit`, `day_types` | qua | 17/12/2026 (3 câu: hàng = thực tế, cột = dự đoán, vị trí ô `(1, 2)=12` và `(2, 1)=2`, truyền `labels=[0, 1, 2]` để cố định 3×3; chia tổng hàng cho recall từng lớp và tránh lớp đông làm mờ lớp lễ khi tô màu; cuối tuần ↔ lễ hay nhầm do hình dạng ngày nghỉ sát nhau trên PC1 và `λ₁ = 8,03 ≫ λ₂ = 0,127`, `W` và tâm lớp chỉ học trên train để tránh rò rỉ. Sửa nhỏ: đảo `(y, pred)` thành `(pred, y)`, giải thích đúng chuyển vị bảng 6.12 đổi chỗ 12 và 2, 33 test vẫn xanh vì ma trận val mẫu trong test đối xứng; đã trả lại)
 - Tự kiểm hiểu (model hỏi): `temperature_sensitivity`, `plot_sensitivity`, `run_r4` | qua | 17/12/2026 (3 câu: hồi quy đơn 57,8 MWh/°C bị lẫn nhịp ngày–đêm, bỏ giờ 0 trong 23 biến giả để tránh đa cộng tuyến hoàn hảo với cột 1; dùng OLS giữ nguyên đơn vị MWh/°C và tránh chệch co rút của Ridge, `tai_tb_tuan_tre_240` mang quán tính nhiệt mùa nên có thể hút bớt hiệu ứng nhiệt; lọc `WARMUP_WEEKS` để bỏ `NaN` biến trễ, `run_r4` đọc train/val không chạm test, chưa đưa số [7] khi chưa tự đọc. Sửa nhỏ: bỏ lọc warmup, đoán trước đúng `LinAlgError: SVD did not converge` do `NaN` ở `lstsq`, chạy 1 đỏ 32 xanh khớp dự đoán; đã trả lại)
+- **Mục 6.5 (18/12/2026, xong).** Việt viết 6.5.1 (diễn giải PC1–PC3: PC1 = giờ hành chính so với ban đêm, chỉ PC1 tách loại ngày; PC2, PC3 có điểm chiếu trung bình theo loại ngày ≈ 0) và 6.5.2 (so với [7]). Đã tự đọc [7] mục 2.1, Hình 1: 74,8 MWh/°C là hệ số góc đường khớp tải toàn quốc theo T2M riêng Panama City, có vẻ theo giờ; bài không nêu cách khớp, R², giai đoạn. Đặt cạnh hồi quy đơn 57,8 (gần kiểu đo của [7] nhất) và có kiểm soát 10,3 MWh/°C (thấp hơn vì biến giả giờ, loại ngày và `tai_tb_tuan_tre_240` tách nhịp ngày–đêm, loại ngày, mức nền theo mùa). File Word gửi Huấn ghép vào khung "CHỜ GHÉP MỤC 6.5" (Drive nhóm, thư mục Việt, `Viet_muc6.5_PhuLucA.docx`). Số hình, bảng 6.10–6.13 vẫn chờ Phi chốt.
 
 ## Ghi chú AI đã dùng
 Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".
