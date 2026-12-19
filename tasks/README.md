@@ -41,7 +41,7 @@
 | T013 | phi | done | 12/12/2026 | B5.3,B5.4,B5.5 | [Thí nghiệm MLP và đối chứng thư viện](T013-phi-thi-nghiem-mlp-va-doi-chung-thu-vien.md) |
 | T015 | phi | done | 12/12/2026 | R1 | [Giao thức dự báo không rò rỉ](T015-phi-giao-thuc-du-bao-khong-ro-ri.md) |
 | T020 | viet | done | 16/12/2026 | B6.3,B6.4 | [PCA, LDA và chọn đặc trưng](T020-viet-pca-lda-va-chon-dac-trung.md) |
-| T021 | viet | review | 16/12/2026 | R4 | [PCA đường ngày và LDA loại ngày](T021-viet-pca-duong-ngay-va-lda-loai-ngay.md) |
+| T021 | viet | done | 16/12/2026 | R4 | [PCA đường ngày và LDA loại ngày](T021-viet-pca-duong-ngay-va-lda-loai-ngay.md) |
 | T022 | viet | done | 16/12/2026 | B7.1,B7.3 | [Tính tay PLA, PCA và LDA](T022-viet-tinh-tay-pla-pca-va-lda.md) |
 | T023 | viet | done | 16/12/2026 | B2.1,B2.2 | [Lý thuyết và suy dẫn LDA](T023-viet-ly-thuyet-va-suy-dan-lda.md) |
 | T025 | phi | done | 16/12/2026 | B2.1 | [Viết mục 2.3 MLP, hàm kích hoạt và lan truyền ngược](T025-phi-viet-muc-2-3-mlp-ham-kich-hoat-va-lan-tr.md) |
