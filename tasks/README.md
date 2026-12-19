@@ -69,3 +69,4 @@
 |---|---|---|---|---|---|
 | T009 | huan | review | 19/12/2026 | B10.1 | [Bảng truy vết (Phụ lục D) và kiểm cấu trúc báo cáo](T009-huan-bang-truy-vet-phu-luc-d-va-kiem-cau-truc.md) |
 | T010 | huan | todo | 20/12/2026 | HS | [Ghép hồ sơ cuối](T010-huan-ghep-ho-so-cuoi.md) |
+| T038 | phi | todo | 24/12/2026 | HS | [Slide vấn đáp tối đa 15 trang](T038-phi-slide-van-dap-toi-da-15-trang.md) |

@@ -14,7 +14,9 @@ depends: T009
 > Phi tạo task. Người làm chỉ đổi `status` và điền mục "Kết quả". Chỉ sửa các file ghi ở `files:` ở trên.
 
 ## Mục tiêu
-Ghép hồ sơ cuối (mã HS): báo cáo .docx và .pdf tên `HMNC_BCCD_N18_De3`, Phụ lục B (phân công, tỉ lệ đóng góp, chữ ký), Phụ lục C (khai báo AI, lấy từ `python scripts\ai_log.py appendix`), Phụ lục D (T009), slide ≤ 15 trang, README. Phi duyệt final.
+Ghép hồ sơ cuối (mã HS): báo cáo .docx và .pdf tên `HMNC_BCCD_N18_De3`, Phụ lục B (phân công, tỉ lệ đóng góp, chữ ký), Phụ lục C (khai báo AI, lấy từ `python scripts\ai_log.py appendix`), Phụ lục D (T009), README. Phi duyệt final. Slide chuyển sang Phi (T038, 19/12/2026).
+
+Việc ghép cụ thể (thêm 19/12/2026): rút phần thân về 25–35 trang theo chỉ tiêu từng chương Phi gửi (bản 19/12 đo bằng Word: thân 67 trang, Phụ lục A 9 trang); Huấn rút toàn bộ (chỉ bỏ hoặc rút gọn câu, hình, bảng; không thêm nội dung mới), tác giả từng mục đọc lại phần mình sau khi rút; đánh lại số hình, bảng sau khi bỏ; cập nhật Phụ lục D theo hình, bảng còn lại; thêm Lời cam đoan, danh mục hình, danh mục bảng; lấy bản mục 6.5 mới nhất của Việt; điền MSSV, chữ ký Phụ lục B.
 
 ## Đầu vào cần đọc
 - `docs/CHECKLIST.md` (dòng HS), `docs/BAOCAO_DAN_Y.md` (mục "Checklist trước khi nộp")
