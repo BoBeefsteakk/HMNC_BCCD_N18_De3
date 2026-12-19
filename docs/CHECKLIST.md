@@ -5,7 +5,7 @@
 - Nhóm 18, SEED = 2044. Tổng điểm Phần I = 10,0 (chưa tính khuyến khích tối đa 0,5 và trừ điểm 6.4).
 
 ## Điều kiện chung 3.1 (a)–(e) — áp dụng cho mọi ý
-- ☐ (a) Có mã nguồn chạy lại được; báo cáo ghi rõ tệp, hàm hoặc ô notebook sinh kết quả (bảng truy vết = Phụ lục D, từ `docs/trace_*.md`).
+- ☑ (a) Có mã nguồn chạy lại được; báo cáo ghi rõ tệp, hàm hoặc ô notebook sinh kết quả (bảng truy vết = Phụ lục D, từ `docs/trace_*.md`).
 - ☐ (b) Số liệu trong báo cáo khớp kết quả chạy lại (chỉ khác do làm tròn); không tái lập được thì ý đó không được tính điểm.
 - ☐ (c) Mỗi kết quả có nhận xét, giải thích ý nghĩa; chỉ dán kết quả thì tối đa một nửa điểm của ý.
 - ☑ (d) Không rò rỉ: chuẩn hóa, mã hóa, đặc trưng, PCA, LDA, chọn đặc trưng, siêu tham số, ngưỡng chỉ học trên train/val; tập kiểm tra dùng một lần.
@@ -34,7 +34,7 @@ Nộp báo cáo tiến độ 2–3 trang (kết quả EDA, cách chia dữ liệ
 ### P3 — Lõi (đến 14/12/2026)
 | Mã | Việc phải có | Điều kiện được điểm | Điểm | Người | Tệp kết quả / nơi nộp | ☐ |
 |---|---|---|---|---|---|---|
-| B2.1 | Lý thuyết ngắn gọn, ký hiệu thống nhất: GD/SGD/mini-batch/momentum; perceptron, hàm mất mát perceptron, PLA, Pocket; MLP, kích hoạt, mất mát, BP1–BP4; PCA, LDA, chọn đặc trưng; các chỉ số. Mỗi người viết khối của mình: GD → Huấn; perceptron, PCA, LDA, chọn đặc trưng → Việt; MLP, chỉ số → Phi | Bám tài liệu: chương 1 [2, tr. 158–173]; chương 2 [2, tr. 175–183]; chương 3 [1, tr. 115–146], [2, tr. 214–232]; chương 4 [1, tr. 88–99, 521–567]; tối ưu [3, chương 9]. Mỗi mục có trích dẫn; không chép nguyên văn quá 3 dòng liên tiếp | 0,5 | Huấn / Việt / Phi (theo khối) | Báo cáo Chương 2 | ☐ |
+| B2.1 | Lý thuyết ngắn gọn, ký hiệu thống nhất: GD/SGD/mini-batch/momentum; perceptron, hàm mất mát perceptron, PLA, Pocket; MLP, kích hoạt, mất mát, BP1–BP4; PCA, LDA, chọn đặc trưng; các chỉ số. Mỗi người viết khối của mình: GD → Huấn; perceptron, PCA, LDA, chọn đặc trưng → Việt; MLP, chỉ số → Phi | Bám tài liệu: chương 1 [2, tr. 158–173]; chương 2 [2, tr. 175–183]; chương 3 [1, tr. 115–146], [2, tr. 214–232]; chương 4 [1, tr. 88–99, 521–567]; tối ưu [3, chương 9]. Mỗi mục có trích dẫn; không chép nguyên văn quá 3 dòng liên tiếp | 0,5 | Huấn / Việt / Phi (theo khối) | Báo cáo Chương 2 | ☑ |
 | B2.2 | ≥ 1 suy dẫn tự viết từng bước. Đã chọn: (d) nghiệm LDA hai lớp w ∝ S_W⁻¹(m1 − m0) | Đúng, đủ bước, ký hiệu khớp mã (`features.lda_two_class`) | 0,25 | Việt | Báo cáo Chương 2 hoặc 3 | ☑ |
 | B3.3 | Thí nghiệm η: ≥ 4 giá trị theo thang log (ví dụ 10⁻³, 10⁻², 10⁻¹, 1), chỉ ra hội tụ chậm, dao động, phân kỳ; ảnh hưởng của z-score đến tốc độ hội tụ | Có hình và bảng; giải thích bằng độ cong (số điều kiện), liên hệ chương 1 và [3, chương 9] | 0,25 | Huấn | `src/optim_linear.py` (`run`); `results/figures/4_*_lr_sweep.png` (mẫu tên) | ☑ |
 | B4.2 | Kiểm tra khả tách tuyến tính của train: LP khả thi [3, §8.6.1] với `scipy.optimize.linprog`, hoặc PLA không hội tụ sau số epoch đủ lớn | Kết luận có căn cứ định lượng (trạng thái LP hoặc số lỗi theo epoch) | 0,25 | Việt | `src/perceptron.py` (`check_separable_lp`); `results/tables/4_*` | ☑ |
@@ -59,14 +59,14 @@ Nộp báo cáo tiến độ 2–3 trang (kết quả EDA, cách chia dữ liệ
 |---|---|---|---|---|---|---|
 | B4.4 | So sánh perceptron với mô hình tuyến tính (B3) và MLP (B5) trên cùng tập kiểm định; vẽ vùng quyết định trên 2 đặc trưng (hoặc 2 thành phần chính) của perceptron và MLP | Giải thích qua hàm mất mát (J_P không phạt mẫu đúng sát biên) và giới hạn biên tuyến tính (XOR) | 0,25 | Việt (cần mô hình MLP của Phi) | `src/perceptron.py` (`run`); `results/figures/4_*` | ☑ |
 | B6.5 | So sánh cùng một mô hình (tuyến tính ở B3 và MLP) với (i) đặc trưng gốc, (ii) gốc + mới, (iii) k thành phần chính, (iv) sau chọn đặc trưng; nhận xét theo hiện tượng Hughes và đường cong học | Cùng cách chia, cùng chỉ số; có khoảng tin cậy hoặc độ lệch chuẩn | 0,25 | Việt (cần mô hình của Huấn và Phi) | `results/tables/3_*` | ☑ |
-| R2 | So sánh với CND và mô hình cơ sở (trễ 336 h; trung bình các tuần thứ 2, 3, 4 trước): MAPE, RMSE, sai số đỉnh/đáy/năng lượng theo từng tuần kiểm tra và trung bình; chỉ số kỹ năng = 1 − MAPE_mô_hình/MAPE_cơ_sở; số tuần tốt hơn CND | Căn đúng thời điểm giữa dự báo CND và số liệu thực; mọi mô hình dùng cùng các tuần kiểm tra | 0,25 | Huấn | `src/cnd_compare.py`; `results/tables/6_*` | ☐ |
+| R2 | So sánh với CND và mô hình cơ sở (trễ 336 h; trung bình các tuần thứ 2, 3, 4 trước): MAPE, RMSE, sai số đỉnh/đáy/năng lượng theo từng tuần kiểm tra và trung bình; chỉ số kỹ năng = 1 − MAPE_mô_hình/MAPE_cơ_sở; số tuần tốt hơn CND | Căn đúng thời điểm giữa dự báo CND và số liệu thực; mọi mô hình dùng cùng các tuần kiểm tra | 0,25 | Huấn | `src/cnd_compare.py`; `results/tables/6_*` | ☑ |
 | R3 | Sai số theo giờ trong ngày; ngày làm việc/cuối tuần/lễ; giai đoạn (a) và (b); nhận diện thời điểm thay đổi cấu trúc; thử ≥ 1 cách thích nghi (cửa sổ trượt, tăng trọng số mẫu gần) | Bảng MAPE theo từng nhóm; giải thích bằng số liệu | 0,25 | Phi | `src/evaluate.py`; `results/tables/6_*` | ☑ |
 | B9.1 | Chạy tập kiểm tra đúng một lần: `python run_all.py --final` (Phi chạy). Bảng mọi mô hình + mô hình cơ sở (trễ 336 h; trung bình tuần 2, 3, 4; CND); khoảng tin cậy 95% bootstrap ≥ 1.000 lần (hoặc trung bình ± độ lệch chuẩn nhiều seed); kết luận chênh lệch có ý nghĩa không; báo cáo riêng (a) 37 tuần và (b) 14 tuần | Không chọn lại mô hình sau khi xem tập kiểm tra | 0,25 | Phi | `src/evaluate.py`; `results/tables/6_*`; `results/.test_used` (khóa) | ☑ |
 
 ### P5 — Nộp (đến 25/12/2026; vấn đáp 30/12/2026)
 | Mã | Việc phải có | Điều kiện được điểm | Điểm | Người | Tệp kết quả / nơi nộp | ☐ |
 |---|---|---|---|---|---|---|
-| B9.2 | Phân tích lỗi (≥ 10 mẫu sai, phân nhóm nguyên nhân); hạn chế; khuyến nghị triển khai và giám sát (trôi dữ liệu, cập nhật mô hình); trả lời đủ 4 câu hỏi nghiên cứu trong Kết luận | Dựa trên số liệu của nhóm | 0,25 | Phi (mọi người đóng góp) | Báo cáo Chương 6 và Kết luận | ☐ |
+| B9.2 | Phân tích lỗi (≥ 10 mẫu sai, phân nhóm nguyên nhân); hạn chế; khuyến nghị triển khai và giám sát (trôi dữ liệu, cập nhật mô hình); trả lời đủ 4 câu hỏi nghiên cứu trong Kết luận | Dựa trên số liệu của nhóm | 0,25 | Phi (mọi người đóng góp) | Báo cáo Chương 6 và Kết luận | ☑ |
 | B10.1 | Báo cáo đúng cấu trúc mục 5 và quy định 2.3; mã đúng cấu trúc Phụ lục 2; chạy lại bằng một lệnh, tái tạo đúng bảng/hình chính; bảng truy vết (Phụ lục D) | Giảng viên chạy lại ≤ 60 phút | 0,25 | Phi (chạy lại một lệnh); Huấn (cấu trúc báo cáo, Phụ lục D); mọi người đóng góp | `run_all.py`; README; Phụ lục D | ☐ |
 | HS | Hồ sơ cuối theo 2.2: báo cáo .docx và .pdf tên `HMNC_BCCD_N18_De3`; mã nguồn (.zip hoặc GitHub riêng tư mời giảng viên); README (Python, thư viện, cách tải dữ liệu, ngày tải, kích thước/SHA-256, lệnh chạy lại); slide ≤ 15 trang; Phụ lục B (phân công, tỉ lệ đóng góp, chữ ký) và Phụ lục C (khai báo AI) nằm trong báo cáo | Đủ thành phần, nộp đúng hạn (muộn: −1,0 điểm/ngày) | (điều kiện chấm; tránh trừ) | Huấn ghép, Phi duyệt final (mọi người đóng góp) | Nơi nộp theo thông báo của giảng viên (UNKNOWN: hỏi Phi) | ☐ |
 
@@ -81,7 +81,7 @@ Nộp báo cáo tiến độ 2–3 trang (kết quả EDA, cách chia dữ liệ
 ## Trừ điểm 6.4 — kiểm trước khi nộp
 - ☐ Nộp hồ sơ cuối đúng hạn 25/12/2026 (muộn: −1,0 điểm mỗi ngày; quá 3 ngày Phần I = 0).
 - ☑ Đã nộp báo cáo tiến độ đúng hạn 30/11/2026 (không nộp: −0,5).
-- ☐ Phần thân 25–35 trang (ngoài: −0,5; ngoài 20–40 trang: −1,0).
+- ☑ Phần thân 25–35 trang (ngoài: −0,5; ngoài 20–40 trang: −1,0).
 - ☑ Không dùng tập kiểm tra để chọn mô hình, siêu tham số, ngưỡng, đặc trưng (vi phạm: −0,5 và kết quả liên quan không được tính điểm).
 - ☐ Mọi hình/bảng có số, chú thích, nguồn và được nhắc trong văn bản; tài liệu tham khảo đủ và được trích dẫn (thiếu: −0,25 đến −0,5).
 - ☐ Chạy lại được mọi kết quả từ mã nộp kèm (không: Phần I tối đa 3,0).
@@ -96,19 +96,19 @@ Nộp báo cáo tiến độ 2–3 trang (kết quả EDA, cách chia dữ liệ
 - ☑ Đủ thí nghiệm: tốc độ học, chuẩn hóa, kiến trúc, khởi tạo, bộ tối ưu, chính quy hóa.
 - ☑ ≥ 5 đặc trưng mới, kèm bảng công thức – ý nghĩa – Fisher.
 - ☑ Bảng tổng hợp trên tập kiểm tra với mô hình cơ sở và khoảng tin cậy.
-- ☐ Đủ R1–R4 và trả lời đủ bốn câu hỏi nghiên cứu.
-- ☐ Phụ lục A đủ ba phần tính tay, khớp mã đến 10⁻⁴.
-- ☐ Thân 25–35 trang; hình, bảng, công thức đánh số; trích dẫn [1], [2], [3], [7], [8].
-- ☐ Phụ lục D có bảng truy vết số liệu đầy đủ.
+- ☑ Đủ R1–R4 và trả lời đủ bốn câu hỏi nghiên cứu.
+- ☑ Phụ lục A đủ ba phần tính tay, khớp mã đến 10⁻⁴.
+- ☑ Thân 25–35 trang; hình, bảng, công thức đánh số; trích dẫn [1], [2], [3], [7], [8].
+- ☑ Phụ lục D có bảng truy vết số liệu đầy đủ.
 - ☐ Đã chạy thử toàn bộ mã trên máy khác hoặc phiên Colab mới theo README.
 - ☐ Bảng phân công có chữ ký; khai báo AI đầy đủ.
 - ☐ Tên tệp đúng quy định (`HMNC_BCCD_N18_De3`); nộp đúng hạn.
 
 ## Câu hỏi nghiên cứu (4 câu, trả lời trong Kết luận)
-- ☐ (1) Mô hình của nhóm có tốt hơn dự báo của CND trong giai đoạn bình thường không? Trong giai đoạn phong tỏa thì sao?
-- ☐ (2) Đặc trưng nào quan trọng nhất (trễ phụ tải, giờ, nhiệt độ, lễ), căn cứ kết quả chọn đặc trưng và phân tích độ nhạy?
-- ☐ (3) Chuẩn hóa và momentum ảnh hưởng thế nào đến tốc độ hội tụ của hồi quy tuyến tính trên dữ liệu này?
-- ☐ (4) MLP có lợi thế so với hồi quy tuyến tính ở những giờ hoặc loại ngày nào?
+- ☑ (1) Mô hình của nhóm có tốt hơn dự báo của CND trong giai đoạn bình thường không? Trong giai đoạn phong tỏa thì sao?
+- ☑ (2) Đặc trưng nào quan trọng nhất (trễ phụ tải, giờ, nhiệt độ, lễ), căn cứ kết quả chọn đặc trưng và phân tích độ nhạy?
+- ☑ (3) Chuẩn hóa và momentum ảnh hưởng thế nào đến tốc độ hội tụ của hồi quy tuyến tính trên dữ liệu này?
+- ☑ (4) MLP có lợi thế so với hồi quy tuyến tính ở những giờ hoặc loại ngày nào?
 
 ## Giới hạn
 Chạy lại ≤ 60 phút · thân 25–35 trang (phụ lục ≤ 15 trang) · slide ≤ 15 trang · mỗi đoạn mã trong thân ≤ 15 dòng, tổng mã trong thân ≤ 3 trang · trình bày tối đa 12 phút.
