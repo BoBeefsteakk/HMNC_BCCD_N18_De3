@@ -1,0 +1,241 @@
+# Tách từ nhật ký lần chạy `python run_all.py --final` ngày 18/12/2026 (đã đổi lại mã hóa UTF-8; nội dung không sửa).
+
+     kich_ban  hop_le  so_dac_trung  mape_train_pct  mape_val_pct
+
+         sạch    True            29        3.907907      4.557890
+
+thêm L(h−168)   False            30        3.685245      4.439486
+
+ thêm L(h−24)   False            30        3.697734      4.292288
+
+  thêm cả hai   False            31        3.523590      4.202097
+
+             bo_dac_trung  so_chieu              mo_hinh  so_lan_chay  mape_train_pct  mape_val_pct  do_lech_chuan_val  ci95_duoi  ci95_tren
+
+                  (i) gốc        14           ridge (B3)            1        9.436945      9.389827           0.000000   8.455526  10.912599
+
+                  (i) gốc        14 MLP 64-64-32 sigmoid            5        8.388724      8.366814           0.307429   7.440473   9.875261
+
+           (ii) gốc + mới        29           ridge (B3)            1        3.907907      4.557890           0.000000   3.559887   6.102445
+
+           (ii) gốc + mới        29 MLP 64-64-32 sigmoid            5        3.524181      4.353459           0.073711   3.392838   5.863929
+
+(iii) PCA thời tiết k = 5        22           ridge (B3)            1        3.931934      4.551978           0.000000   3.551392   6.120045
+
+(iii) PCA thời tiết k = 5        22 MLP 64-64-32 sigmoid            5        3.553746      4.305857           0.035970   3.334707   5.820114
+
+            (iv) chọn lọc        10           ridge (B3)            1        4.393235      5.060170           0.000000   4.025933   6.632243
+
+            (iv) chọn lọc        10 MLP 64-64-32 sigmoid            5        3.761756      4.576018           0.063354   3.553149   6.149294
+
+                                          mo_hinh  so_dac_trung                             ham_mat_mat  ti_le_loi_pct  precision   recall       f1  j_p_tren_n  so_mau_dung_sat_bien
+
+                                     PLA (w cuối)            29                                     J_P       5.608974   0.902174 0.761468 0.825871    2.254742                2157.0
+
+                                           Pocket            29                 J_P + giữ w ít lỗi nhất       7.028388   0.913043 0.660550 0.766540    2.512860                2227.0
+
+                               ridge trên nhãn ±1            29                 bình phương sai số + L2       9.409341   0.901826 0.517693 0.657785    0.019390                2061.0
+
+                   ridge (B3) dự báo tải > ngưỡng            29      bình phương sai số + L2 (trên MWh)       6.227106   0.871407 0.754915 0.808989         NaN                   NaN
+
+                     MLP (B5) dự báo tải > ngưỡng            29 bình phương sai số (trên tải chuẩn hóa)       6.066850   0.876133 0.760157 0.814035         NaN                   NaN
+
+Pocket (2 đặc trưng: tai_tb_3_tre và tai_tre_336)             2                 J_P + giữ w ít lỗi nhất       8.241758   0.792453 0.715596 0.752066         NaN                   NaN
+
+   MLP (2 đặc trưng: tai_tb_3_tre và tai_tre_336)             2         bình phương sai số trên nhãn ±1       8.218864   0.782913 0.732634 0.756940         NaN                   NaN
+
+   mo_hinh          chieu      nhom  so_gio  mape_pct
+
+ridge (B3)      loai_ngay cuối tuần    1153  5.766978
+
+ridge (B3)      loai_ngay  làm việc    2951  3.703970
+
+ridge (B3)      loai_ngay        lễ     264  8.822444
+
+ridge (B3) gio_trong_ngay         0     182  3.915571
+
+ridge (B3) gio_trong_ngay         1     182  4.011272
+
+ridge (B3) gio_trong_ngay         2     182  3.939881
+
+ridge (B3) gio_trong_ngay         3     182  3.744792
+
+ridge (B3) gio_trong_ngay         4     182  3.559277
+
+ridge (B3) gio_trong_ngay         5     182  3.294095
+
+ridge (B3) gio_trong_ngay         6     182  3.471487
+
+ridge (B3) gio_trong_ngay         7     182  4.034592
+
+ridge (B3) gio_trong_ngay         8     182  4.010790
+
+ridge (B3) gio_trong_ngay         9     182  4.214975
+
+ridge (B3) gio_trong_ngay        10     182  4.453519
+
+ridge (B3) gio_trong_ngay        11     182 11.195884
+
+ridge (B3) gio_trong_ngay        12     182  8.544182
+
+ridge (B3) gio_trong_ngay        13     182  6.323482
+
+ridge (B3) gio_trong_ngay        14     182  5.393041
+
+ridge (B3) gio_trong_ngay        15     182  4.915372
+
+ridge (B3) gio_trong_ngay        16     182  3.430271
+
+ridge (B3) gio_trong_ngay        17     182  3.211849
+
+ridge (B3) gio_trong_ngay        18     182  3.624061
+
+ridge (B3) gio_trong_ngay        19     182  3.863632
+
+ridge (B3) gio_trong_ngay        20     182  4.084130
+
+ridge (B3) gio_trong_ngay        21     182  4.110703
+
+ridge (B3) gio_trong_ngay        22     182  4.022510
+
+ridge (B3) gio_trong_ngay        23     182  4.020002
+
+  MLP (B5)      loai_ngay cuối tuần    1153  5.634088
+
+  MLP (B5)      loai_ngay  làm việc    2951  3.572176
+
+  MLP (B5)      loai_ngay        lễ     264  6.256916
+
+  MLP (B5) gio_trong_ngay         0     182  3.527789
+
+  MLP (B5) gio_trong_ngay         1     182  3.674947
+
+  MLP (B5) gio_trong_ngay         2     182  3.651090
+
+  MLP (B5) gio_trong_ngay         3     182  3.497978
+
+  MLP (B5) gio_trong_ngay         4     182  3.488316
+
+  MLP (B5) gio_trong_ngay         5     182  3.435442
+
+  MLP (B5) gio_trong_ngay         6     182  3.395633
+
+  MLP (B5) gio_trong_ngay         7     182  3.342198
+
+  MLP (B5) gio_trong_ngay         8     182  3.265844
+
+  MLP (B5) gio_trong_ngay         9     182  3.554472
+
+  MLP (B5) gio_trong_ngay        10     182  4.036658
+
+  MLP (B5) gio_trong_ngay        11     182 10.834677
+
+  MLP (B5) gio_trong_ngay        12     182  8.272331
+
+  MLP (B5) gio_trong_ngay        13     182  6.098772
+
+  MLP (B5) gio_trong_ngay        14     182  5.101713
+
+  MLP (B5) gio_trong_ngay        15     182  4.589914
+
+  MLP (B5) gio_trong_ngay        16     182  3.506895
+
+  MLP (B5) gio_trong_ngay        17     182  3.523149
+
+  MLP (B5) gio_trong_ngay        18     182  3.425369
+
+  MLP (B5) gio_trong_ngay        19     182  3.491157
+
+  MLP (B5) gio_trong_ngay        20     182  3.721472
+
+  MLP (B5) gio_trong_ngay        21     182  3.749025
+
+  MLP (B5) gio_trong_ngay        22     182  3.731296
+
+  MLP (B5) gio_trong_ngay        23     182  3.772992
+
+            chuoi  tuan_doi_cau_truc ngay_bat_dau_tuan  nam_trong_val    tb_truoc      tb_sau  chenh_lech  so_tuan
+
+phan_du_ridge_mwh                 99        2016-11-26          False  -13.118572   12.017742   25.136315      231
+
+   phu_tai_tb_mwh                113        2017-03-04          False 1146.046383 1209.327740   63.281358      231
+
+            cach tham_so_tuan  so_gio_hoc  mape_val_pct  ci95_duoi  ci95_tren
+
+   toàn bộ train                    34440      4.557890   3.559887   6.102445
+
+    cửa sổ trượt           26        4368      4.332059   3.349054   5.852508
+
+    cửa sổ trượt           52        8736      4.284399   3.339703   5.831223
+
+    cửa sổ trượt          104       17472      4.400067   3.429348   5.959502
+
+    cửa sổ trượt          156       26208      4.503691   3.515159   6.060292
+
+trọng số mẫu gần           13       34440      4.327798   3.382393   5.842737
+
+trọng số mẫu gần           26       34440      4.343032   3.389219   5.893986
+
+trọng số mẫu gần           52       34440      4.414028   3.446213   5.963110
+
+trọng số mẫu gần          104       34440      4.472103   3.488178   6.013541
+
+       tap                mo_hinh  mape_pct  mape_ci95_duoi  mape_ci95_tren  skill_vs_cnd  so_tuan_tot_hon_cnd
+
+       val             du_bao_cnd  4.703632        3.631788        6.287348      0.000000                    0
+
+       val          co_so_tre_336  6.301461        4.948364        7.947923     -0.339701                    8
+
+       val      co_so_tb_tuan_2_4  5.217130        4.092758        6.781123     -0.109170                    7
+
+       val     ridge_29_dac_trung  4.557890        3.559887        6.102445      0.030985                   16
+
+       val   ridge_cua_so_52_tuan  4.284399        3.339703        5.831223      0.089130                   17
+
+       val ridge_trong_so_13_tuan  4.327798        3.382393        5.842737      0.079903                   17
+
+       val           mlp_momentum  4.278714        3.318949        5.799103      0.090338                   19
+
+    test_a             du_bao_cnd  5.077436        4.423662        5.897629      0.000000                    0
+
+    test_a          co_so_tre_336  6.128591        5.287235        7.058376     -0.207025                   13
+
+    test_a      co_so_tb_tuan_2_4  5.279624        4.551951        6.130895     -0.039821                   22
+
+    test_a     ridge_29_dac_trung  4.734832        4.171873        5.368351      0.067476                   22
+
+    test_a   ridge_cua_so_52_tuan  4.643675        4.128795        5.239902      0.085429                   23
+
+    test_a ridge_trong_so_13_tuan  4.660867        4.165936        5.247252      0.082043                   22
+
+    test_a           mlp_momentum  4.451852        3.953536        5.038061      0.123209                   25
+
+    test_b             du_bao_cnd  5.446491        4.213367        6.782065      0.000000                    0
+
+    test_b          co_so_tre_336  6.320809        4.534265        8.709264     -0.160529                    6
+
+    test_b      co_so_tb_tuan_2_4  7.012914        4.706408        9.651486     -0.287602                    7
+
+    test_b     ridge_29_dac_trung  7.459571        4.933143       10.253687     -0.369610                    6
+
+    test_b   ridge_cua_so_52_tuan 10.375234        8.000127       13.168263     -0.904939                    2
+
+    test_b ridge_trong_so_13_tuan  9.674248        7.175312       12.573146     -0.776235                    2
+
+    test_b           mlp_momentum  7.444336        4.879023       10.320317     -0.366813                    7
+
+test (a+b)             du_bao_cnd  5.178745        4.557252        5.906265      0.000000                    0
+
+test (a+b)          co_so_tre_336  6.181357        5.373087        7.090877     -0.193601                   19
+
+test (a+b)      co_so_tb_tuan_2_4  5.755429        4.906982        6.733772     -0.111356                   29
+
+test (a+b)     ridge_29_dac_trung  5.482800        4.623153        6.455701     -0.058712                   28
+
+test (a+b)   ridge_cua_so_52_tuan  6.217044        5.241347        7.319115     -0.200492                   25
+
+test (a+b) ridge_trong_so_13_tuan  6.037089        5.096845        7.118349     -0.165744                   24
+
+test (a+b)           mlp_momentum  5.273318        4.424316        6.221110     -0.018262                   32
+
+[ok]   evaluate (640.6s)

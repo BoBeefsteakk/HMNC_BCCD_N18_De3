@@ -1,0 +1,69 @@
+# Tách từ nhật ký lần chạy `python run_all.py --final` ngày 18/12/2026 (đã đổi lại mã hóa UTF-8; nội dung không sửa).
+
+B4.2: kiểm khả tách bằng LP khả thi trên train (34440 giờ, 12 biến thời tiết + hệ số tự do)
+
+du_lieu  n_mau  n_mau_cao_diem  so_an_w  so_rang_buoc  lp_status                                                                                         lp_thong_bao  kha_tach
+
+    goc  34440            3507       13         34440          2 The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is Infeasible)     False
+
+ zscore  34440            3507       13         34440          2 The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is Infeasible)     False
+
+đã ghi results\tables\4_6_kha_tach_lp.csv
+
+B4.3: train 34440 giờ, 3507 giờ cao điểm (+1); 12 biến thời tiết; tối đa 50 epoch; hạt giống khi xáo: [2044, 2045, 2046, 2047, 2048]
+
+du_lieu  thu_tu  so_lan_chay  n_mau  pla_loi_cuoi_tb  pla_loi_cuoi_dlc  pocket_loi_cuoi_tb  pocket_loi_cuoi_dlc  pocket_ti_le_loi_tb_pct  pla_so_lan_ve_0_loi  pla_so_epoch_da_chay_tb
+
+    goc co_dinh            1  34440           4105.0          0.000000              3506.0             0.000000                10.180023                    0                     50.0
+
+    goc     xao            5  34440           5742.4       2522.085407              3500.2             3.033150                10.163182                    0                     50.0
+
+ zscore co_dinh            1  34440           5776.0          0.000000              3341.0             0.000000                 9.700929                    0                     50.0
+
+ zscore     xao            5  34440           4492.4       1143.118235              3248.2             6.685806                 9.431475                    0                     50.0
+
+đã ghi results\tables\4_1_pla_pocket_epoch_error.csv và results\figures\4_1_pla_pocket_epoch_error.png
+
+B4.3: bất biến theo η khi w̃(0) = 0, η ∈ (0.01, 0.3, 1.0, 7.0), cùng 4 cấu hình như bảng 4_1
+
+du_lieu  thu_tu  eta  so_lan_chay  n_mau  pla_loi_cuoi_tb  pla_loi_cuoi_dlc  so_lan_trung_loi_theo_epoch  sai_lech_w_max  so_mau_khac_dau_g_max
+
+    goc co_dinh 0.01            1  34440           4105.0          0.000000                            1    6.362427e-14                      0
+
+    goc co_dinh 0.30            1  34440           4105.0          0.000000                            1    8.911755e-14                      0
+
+    goc co_dinh 1.00            1  34440           4105.0          0.000000                            1    0.000000e+00                      0
+
+    goc co_dinh 7.00            1  34440           4105.0          0.000000                            1    5.795909e-14                      0
+
+    goc     xao 0.01            5  34440           5742.4       2522.085407                            5    7.985301e-15                      0
+
+    goc     xao 0.30            5  34440           5742.4       2522.085407                            5    8.232406e-14                      0
+
+    goc     xao 1.00            5  34440           5742.4       2522.085407                            5    0.000000e+00                      0
+
+    goc     xao 7.00            5  34440           5742.4       2522.085407                            5    1.638565e-14                      0
+
+ zscore co_dinh 0.01            1  34440           5776.0          0.000000                            1    9.276657e-14                      0
+
+ zscore co_dinh 0.30            1  34440           5776.0          0.000000                            1    7.091250e-14                      0
+
+ zscore co_dinh 1.00            1  34440           5776.0          0.000000                            1    0.000000e+00                      0
+
+ zscore co_dinh 7.00            1  34440           5776.0          0.000000                            1    9.808333e-14                      0
+
+ zscore     xao 0.01            5  34440           4492.4       1143.118235                            5    4.679590e-14                      0
+
+ zscore     xao 0.30            5  34440           4492.4       1143.118235                            5    5.146210e-14                      0
+
+ zscore     xao 1.00            5  34440           4492.4       1143.118235                            5    0.000000e+00                      0
+
+D:\uni\Machine Learning\HMNC_BCCD_N18_De3\.venv\Lib\site-packages\sklearn\neural_network\_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (60) reached and the optimization hasn't converged yet.
+
+  warnings.warn(
+
+ zscore     xao 7.00            5  34440           4492.4       1143.118235                            5    4.185541e-14                      0
+
+đã ghi results\tables\4_3_pla_eta_invariance.csv
+
+[ok]   perceptron (658.5s)
