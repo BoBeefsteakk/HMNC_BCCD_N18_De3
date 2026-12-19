@@ -154,7 +154,7 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P2 | B3.4 | Kiểm tra gradient ≤ 1e-6, đối chiếu nghiệm giải tích | Huấn | 0,25 | ☑ |
 | P2 | B4.1 | PLA, Pocket tự cài đặt | Việt | 0,25 | ☑ |
 | P3 | B2.1 | Lý thuyết (mỗi người viết phần khối mình) | cả nhóm | 0,5 | ☐ |
-| P3 | B2.2 | Suy dẫn LDA hai lớp tự viết | Việt | 0,25 | ☐ |
+| P3 | B2.2 | Suy dẫn LDA hai lớp tự viết | Việt | 0,25 | ☑ |
 | P3 | B3.3 | Thí nghiệm η (≥ 4 giá trị), z-score | Huấn | 0,25 | ☑ |
 | P3 | B4.2 | Kiểm tra khả tách tuyến tính (LP) | Việt | 0,25 | ☑ |
 | P3 | B4.3 | Lỗi theo epoch, ≥ 5 hạt giống | Việt | 0,25 | ☑ |
@@ -165,18 +165,18 @@ Tóm tắt từ [`docs/CHECKLIST.md`](docs/CHECKLIST.md) (nguồn đầy đủ, 
 | P3 | B5.5 | Đối chứng scikit-learn | Phi | 0,25 | ☑ |
 | P3 | B6.1 | Phân tích đặc trưng gốc, Fisher | Việt | 0,25 | ☑ |
 | P3 | B6.2 | ≥ 5 đặc trưng mới (trễ ≥ 240 giờ) | Việt | 0,5 | ☑ |
-| P3 | B6.3 | PCA tự cài đặt, khớp sklearn 1e-6 | Việt | 0,25 | ☐ |
-| P3 | B6.4 | LDA tự cài đặt, chọn đặc trưng ≥ 2 họ | Việt | 0,25 | ☐ |
-| P3 | B7.1 | Tính tay GD logistic (a: Huấn) và PLA (b: Việt) | Huấn, Việt | 0,25 | ☐ |
+| P3 | B6.3 | PCA tự cài đặt, khớp sklearn 1e-6 | Việt | 0,25 | ☑ |
+| P3 | B6.4 | LDA tự cài đặt, chọn đặc trưng ≥ 2 họ | Việt | 0,25 | ☑ |
+| P3 | B7.1 | Tính tay GD logistic (a: Huấn) và PLA (b: Việt) | Huấn, Việt | 0,25 | ☑ |
 | P3 | B7.2 | Tính tay forward/backward mạng 2–2–1 | Phi | 0,25 | ☑ |
-| P3 | B7.3 | Tính tay PCA và LDA | Việt | 0,25 | ☐ |
+| P3 | B7.3 | Tính tay PCA và LDA | Việt | 0,25 | ☑ |
 | P3 | R1 | Giao thức không rò rỉ (bảng độ trễ, thí nghiệm L(h−24), L(h−168)) | Phi | 0,25 | ☑ |
-| P3 | R4 | PCA đồ thị ngày, LDA 3 loại ngày, độ nhạy nhiệt độ | Việt | 0,25 | ☐ |
-| P4 | B4.4 | So perceptron với tuyến tính và MLP, vùng quyết định | Việt | 0,25 | ☐ |
-| P4 | B6.5 | Bảng so sánh gốc / + mới / PCA / chọn đặc trưng | Việt | 0,25 | ☐ |
+| P3 | R4 | PCA đồ thị ngày, LDA 3 loại ngày, độ nhạy nhiệt độ | Việt | 0,25 | ☑ |
+| P4 | B4.4 | So perceptron với tuyến tính và MLP, vùng quyết định | Việt | 0,25 | ☑ |
+| P4 | B6.5 | Bảng so sánh gốc / + mới / PCA / chọn đặc trưng | Việt | 0,25 | ☑ |
 | P4 | R2 | So với dự báo CND và mô hình cơ sở | Huấn | 0,25 | ☐ |
-| P4 | R3 | Sai số theo ngữ cảnh, phong tỏa, thích nghi | Phi | 0,25 | ☐ |
-| P4 | B9.1 | Chạy tập kiểm tra một lần, bootstrap ≥ 1.000 lần | Phi | 0,25 | ☐ |
+| P4 | R3 | Sai số theo ngữ cảnh, phong tỏa, thích nghi | Phi | 0,25 | ☑ |
+| P4 | B9.1 | Chạy tập kiểm tra một lần, bootstrap ≥ 1.000 lần | Phi | 0,25 | ☑ |
 | P5 | B9.2 | Phân tích lỗi, 4 câu hỏi nghiên cứu, khuyến nghị | Phi | 0,25 | ☐ |
 | P5 | B10.1 | Cấu trúc, chạy lại ≤ 60 phút, bảng truy vết | Phi (chạy lại), Huấn (cấu trúc báo cáo, Phụ lục D) | 0,25 | ☐ |
 | P5 | HS | Hồ sơ cuối: báo cáo .docx/.pdf, mã, README, slide ≤ 15 trang | Huấn ghép, Phi duyệt final | − | ☐ |
