@@ -33,7 +33,7 @@ Slide vấn đáp (mã HS) tối đa 15 trang, làm sau khi báo cáo chốt (T0
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-Bản v9 (22/12/2026, ngoài git) đủ 15 trang, số kết quả chính khớp `results/tables`. Còn sửa: slide 3 ghi "nước mây" cho TQL, báo cáo ghi "lượng mưa lỏng"; slide 12 ghi rõ "khởi tạo 0" là của mạng 64-32 tanh.
+Bản v10 (22/12/2026, ngoài git) đủ 15 trang, số kết quả chính khớp `results/tables`. Đã sửa: slide 3 và lời nói slide 5 ghi TQL là "lượng mưa lỏng" cho khớp báo cáo; slide 12 ghi rõ "khởi tạo 0" đo trên mạng 64-32 tanh. Còn: Phi xem lại, tự tick "Tôi giải thích được" rồi đặt done.
 Tự kiểm hiểu (model hỏi): không có (slide, không viết hàm trong `src/`).
 
 ## Ghi chú AI đã dùng
