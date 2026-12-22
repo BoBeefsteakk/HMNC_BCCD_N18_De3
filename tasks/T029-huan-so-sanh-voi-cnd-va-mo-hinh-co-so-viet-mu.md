@@ -4,7 +4,7 @@ title: So sánh với CND và mô hình cơ sở, viết mục 6.3
 phase: P4
 checklist: R2
 owner: huan
-status: review
+status: done
 due: 17/12/2026
 files: src/cnd_compare.py,tests/test_cnd_compare_huan.py,results/tables,docs/trace_huan.md
 depends: -

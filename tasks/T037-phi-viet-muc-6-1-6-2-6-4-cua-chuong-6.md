@@ -4,7 +4,7 @@ title: Viết mục 6.1, 6.2, 6.4 của Chương 6
 phase: P4
 checklist: R1
 owner: phi
-status: todo
+status: done
 due: 20/12/2026
 files: docs/trace_phi.md,docs/ai_usage_log.md
 depends: T030,T031
@@ -29,11 +29,11 @@ Phi tự viết kết quả tập kiểm tra, giao thức không rò rỉ và sa
 - Đủ 6.1, 6.2, 6.4, khớp `results/tables/6_*`.
 
 ## Tôi giải thích được
-- ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
+- ☑ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
-Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
+Đã viết 6.1, 6.2, 6.4 ngoài git và ghép vào bản báo cáo chung; số liệu đối chiếu với `results/tables/6_*`, `9_*`.
+Tự kiểm hiểu (model hỏi): không có (task viết báo cáo). Các hàm sinh số liệu đã tự kiểm ở T015, T030, T031.
 
 ## Ghi chú AI đã dùng
 Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".

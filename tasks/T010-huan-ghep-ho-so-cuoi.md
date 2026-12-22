@@ -4,7 +4,7 @@ title: Ghép hồ sơ cuối
 phase: P5
 checklist: HS
 owner: huan
-status: todo
+status: doing
 due: 20/12/2026
 files: docs/BAOCAO_DAN_Y.md,docs/trace_huan.md
 depends: T009
@@ -37,7 +37,7 @@ Việc ghép cụ thể (thêm 19/12/2026): rút phần thân về 25–35 trang
 - ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
+(Phi ghi 22/12/2026) Bản ghép rút gọn đã nhận và kiểm: thân 32 trang, Phụ lục A 3 trang, Phụ lục D khớp repo, đủ MSSV. Còn: 3 chữ ký Phụ lục B, cập nhật mục lục, xuất PDF và đặt tên `HMNC_BCCD_N18_De3`.
 Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
 
 ## Ghi chú AI đã dùng

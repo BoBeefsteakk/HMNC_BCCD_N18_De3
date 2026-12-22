@@ -52,7 +52,7 @@
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
 | T027 | phi | done | 17/12/2026 | B4.4 | [So sánh perceptron với tuyến tính và MLP](T027-phi-so-sanh-perceptron-voi-tuyen-tinh-va-mlp.md) |
-| T029 | huan | review | 17/12/2026 | R2 | [So sánh với CND và mô hình cơ sở, viết mục 6.3](T029-huan-so-sanh-voi-cnd-va-mo-hinh-co-so-viet-mu.md) |
+| T029 | huan | done | 17/12/2026 | R2 | [So sánh với CND và mô hình cơ sở, viết mục 6.3](T029-huan-so-sanh-voi-cnd-va-mo-hinh-co-so-viet-mu.md) |
 | T033 | huan | review | 17/12/2026 | B6.4 | [Viết Chương 3 Đặc trưng và giảm chiều](T033-huan-viet-chuong-3-dac-trung-va-giam-chieu.md) |
 | T034 | huan | review | 17/12/2026 | B3.4 | [Viết mục 4.1–4.4 Hồi quy tuyến tính và GD](T034-huan-viet-muc-4-1-4-4-hoi-quy-tuyen-tinh-va-g.md) |
 | T028 | phi | done | 18/12/2026 | B6.5 | [Bảng so sánh các bộ đặc trưng](T028-phi-bang-so-sanh-cac-bo-dac-trung.md) |
@@ -61,12 +61,12 @@
 | T031 | phi | done | 19/12/2026 | B9.1 | [Chạy tập kiểm tra một lần và bootstrap](T031-phi-chay-tap-kiem-tra-mot-lan-va-bootstrap.md) |
 | T035 | viet | done | 19/12/2026 | B4.3 | [Viết mục 4.5–4.8 Perceptron](T035-viet-viet-muc-4-5-4-8-perceptron.md) |
 | T032 | phi | done | 20/12/2026 | B9.2 | [Phân tích lỗi, mục 6.6 và Kết luận](T032-phi-phan-tich-loi-muc-6-6-va-ket-luan.md) |
-| T037 | phi | todo | 20/12/2026 | R1 | [Viết mục 6.1, 6.2, 6.4 của Chương 6](T037-phi-viet-muc-6-1-6-2-6-4-cua-chuong-6.md) |
+| T037 | phi | done | 20/12/2026 | R1 | [Viết mục 6.1, 6.2, 6.4 của Chương 6](T037-phi-viet-muc-6-1-6-2-6-4-cua-chuong-6.md) |
 
 ## P5
 
 | id | owner | status | due | checklist | tiêu đề |
 |---|---|---|---|---|---|
-| T009 | huan | review | 19/12/2026 | B10.1 | [Bảng truy vết (Phụ lục D) và kiểm cấu trúc báo cáo](T009-huan-bang-truy-vet-phu-luc-d-va-kiem-cau-truc.md) |
-| T010 | huan | todo | 20/12/2026 | HS | [Ghép hồ sơ cuối](T010-huan-ghep-ho-so-cuoi.md) |
-| T038 | phi | todo | 24/12/2026 | HS | [Slide vấn đáp tối đa 15 trang](T038-phi-slide-van-dap-toi-da-15-trang.md) |
+| T009 | huan | done | 19/12/2026 | B10.1 | [Bảng truy vết (Phụ lục D) và kiểm cấu trúc báo cáo](T009-huan-bang-truy-vet-phu-luc-d-va-kiem-cau-truc.md) |
+| T010 | huan | doing | 20/12/2026 | HS | [Ghép hồ sơ cuối](T010-huan-ghep-ho-so-cuoi.md) |
+| T038 | phi | done | 24/12/2026 | HS | [Slide vấn đáp tối đa 15 trang](T038-phi-slide-van-dap-toi-da-15-trang.md) |

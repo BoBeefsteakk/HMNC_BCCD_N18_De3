@@ -3,7 +3,7 @@
 Báo cáo chuyên đề học phần **Học máy nâng cao (004295)**, Trường Đại học Điện Lực. Dữ liệu: Panama, 48.048 bản ghi theo giờ
 (03/01/2015 – 27/06/2020), so sánh với dự báo chính thức của CND.
 
-> **Làm việc nhóm: đọc `TEAM.md` trước.** Trạng thái (24/11/2026): đã cài `data_prep`, `optim_linear` (GD, SGD, mini-batch, momentum, ridge), `perceptron` (`count_errors`, `pla`, `pocket`), `features` (`pca`, `fisher_score`). Còn stub: `mlp`, `lda_two_class`, `lda_multiclass`, `check_separable_lp`, `hand_calc`, `evaluate` và các hàm `run` của B4, B6, B7, B9. Mã nhóm G = 18, SEED = 2044 (`src/config.py`).
+> **Làm việc nhóm: đọc `TEAM.md` trước.** Trạng thái (22/12/2026): đã cài đặt đủ cả 7 bước của `run_all.py` (`data_prep`, `features`, `optim_linear`, `perceptron`, `mlp`, `evaluate`, `hand_calc`), không còn stub; đã chạy `--final` ngày 18/12/2026. Mã nhóm G = 18, SEED = 2044 (`src/config.py`).
 
 ## Môi trường
 Python 3.12 (phát triển trên 3.12.10), thư viện trong `requirements.txt`. Quy ước môi trường đầy đủ: mục "Thống nhất cách làm việc" bên dưới.
@@ -25,6 +25,9 @@ Mendeley có thể trả HTTP 403 cho client Python. Khi đó script không tả
 hoặc `curl -L -o <đích> <url>` vào `data/raw/` (tên tệp đích: `continuous.csv`, `forecast_cnd.csv`), rồi chạy lại
 `python data/download_data.py` để kiểm tra kích thước và SHA-256.
 
+**Trên Google Colab** (thử ngày 22/12/2026): Mendeley chặn cả script lẫn `curl` (tệp nhận về chỉ khoảng 5 KB, sai SHA-256). Hãy tải hai tệp
+bằng trình duyệt trên máy mình, đổi tên như trên, tải lên Colab vào `data/raw/`, rồi chạy `python data/download_data.py` để kiểm tra.
+
 | Tệp | Kích thước (byte) | SHA-256 |
 |---|---|---|
 | `continuous dataset.csv` | 10.524.179 | `ef52f68fc8989d02ff2f2565134014eaf9707318a8389d4022cd38d44656fbce` |
@@ -39,7 +42,14 @@ python run_all.py               # phát triển (train/val)
 python run_all.py --final       # chạy cuối, mở tập kiểm tra đúng một lần
 python -m pytest                # kiểm tra cấu trúc, quy tắc 72 giờ, hành vi các phần tự cài đặt
 ```
-Thời gian chạy ước tính: _điền sau_ (giới hạn của đề: 60 phút).
+Thời gian chạy đã đo (giới hạn của đề: 60 phút; máy đang bận việc khác thì lâu hơn):
+
+| Máy | Lệnh | Thời gian |
+|---|---|---|
+| Máy cá nhân (Windows), 18/12/2026 | `python run_all.py --final` | 1.616 s (khoảng 27 phút) |
+| Google Colab miễn phí (2 CPU, Python 3.13), 22/12/2026 | `python run_all.py` | 3.038 s (khoảng 51 phút) |
+
+Trên Colab chưa đo `--final`. Các bảng train/val chạy lại trên Colab khớp bản trong repo, chỉ khác do làm tròn.
 
 ## Thống nhất cách làm việc, cấu hình, môi trường
 Mục tiêu: ba người, ba AI vẫn ra cùng một con số. Quy tắc đầy đủ: [`TEAM.md`](TEAM.md) (đọc đầu tiên), [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).

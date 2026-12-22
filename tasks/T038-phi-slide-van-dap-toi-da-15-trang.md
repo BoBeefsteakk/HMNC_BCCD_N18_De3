@@ -4,7 +4,7 @@ title: Slide vấn đáp tối đa 15 trang
 phase: P5
 checklist: HS
 owner: phi
-status: todo
+status: done
 due: 24/12/2026
 files: docs/trace_phi.md,docs/ai_usage_log.md
 depends: T010
@@ -26,15 +26,15 @@ Slide vấn đáp (mã HS) tối đa 15 trang, làm sau khi báo cáo chốt (T0
 - Không tự đặt thông số ngoài `src/config.py`; thiếu thông số thì ghi vào task và báo Phi.
 
 ## Xong khi
-- (tiêu chí kiểm được; ưu tiên: test nào phải xanh KHÔNG SKIP, hình/bảng nào phải có)
+- Tối đa 15 trang kể cả bìa; số liệu khớp `results/tables` và báo cáo; trả lời đủ 4 câu hỏi nghiên cứu.
 - `python -m pytest` không có test đỏ.
 
 ## Tôi giải thích được
-- ☐ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
+- ☑ Tôi tự giải thích được từng dòng mã và từng con số trong task này (người làm tự tick).
 
 ## Kết quả (người làm điền)
-(Đã làm gì, lệnh đã chạy, kết quả test/số liệu, chỗ còn dở hoặc không chắc.)
-Tự kiểm hiểu (model hỏi): (mỗi hàm AI viết một dòng: `<hàm> | qua | <ngày>`; không có hàm AI viết thì ghi "không có")
+Bản v10 (22/12/2026, ngoài git) đủ 15 trang, số kết quả chính khớp `results/tables`. Đã sửa: slide 3 và lời nói slide 5 ghi TQL là "lượng mưa lỏng" cho khớp báo cáo; slide 12 ghi rõ "khởi tạo 0" đo trên mạng 64-32 tanh. Phi xác nhận tự giải thích được 22/12/2026.
+Tự kiểm hiểu (model hỏi): không có (slide, không viết hàm trong `src/`).
 
 ## Ghi chú AI đã dùng
 Nếu dùng AI: ghi vào `docs/ai_usage_log.md` mỗi loại việc một dòng, gộp mọi phiên của task (loại T/G/M/B/D/R, xem đầu file; việc M ghi tên hàm). Không dùng AI thì ghi "không".
