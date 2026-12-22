@@ -100,7 +100,7 @@ Nộp báo cáo tiến độ 2–3 trang (kết quả EDA, cách chia dữ liệ
 - ☑ Phụ lục A đủ ba phần tính tay, khớp mã đến 10⁻⁴.
 - ☑ Thân 25–35 trang; hình, bảng, công thức đánh số; trích dẫn [1], [2], [3], [7], [8].
 - ☑ Phụ lục D có bảng truy vết số liệu đầy đủ.
-- ☐ Đã chạy thử toàn bộ mã trên máy khác hoặc phiên Colab mới theo README.
+- ☑ Đã chạy thử toàn bộ mã trên máy khác hoặc phiên Colab mới theo README.
 - ☐ Bảng phân công có chữ ký; khai báo AI đầy đủ.
 - ☐ Tên tệp đúng quy định (`HMNC_BCCD_N18_De3`); nộp đúng hạn.
 

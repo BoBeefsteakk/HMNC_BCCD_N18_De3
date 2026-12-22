@@ -4,7 +4,7 @@ title: Bảng truy vết (Phụ lục D) và kiểm cấu trúc báo cáo
 phase: P5
 checklist: B10.1
 owner: huan
-status: review
+status: done
 due: 19/12/2026
 files: docs/BAOCAO_DAN_Y.md,docs/trace_huan.md
 depends: T008
